@@ -12,11 +12,13 @@ unchanged tempo. A new snapshot with an incompatible grid withdraws the old
 downbeat. The desktop regression covers generated 30 s and 600 s stereo WAVs
 through `apta-native analyze --music` and strict result validation.
 
-The next product integration step is a stopped-deck WAV waveform/BPM preview
-through the Ruzina worker on the host. Exercise progress before EOF, cancellation
-on PLAY, and stale-result rejection after a media or track change. Follow the
-[progress and publication contract](PRODUCT-GRID-CONTRACT.md). The legacy probe
-work below supplies a separate path to measurements on the actual device.
+Ruzina's [host preview branch](https://github.com/dvucinozd/Ruzina/commit/5630f8032c6c340d28cfa90d50396bdc9d7810d4)
+now exercises the stopped-deck WAV waveform/BPM preview before EOF, PLAY while a
+broker read is pending, replacement, media loss and ordinary verified delivery.
+The next product step is to measure the resident legacy firmware and bind the
+display preview to the actual deck owner. Use the
+[progress and publication contract](PRODUCT-GRID-CONTRACT.md) and the
+[s291 resident memory observations](PRODUCT-RESIDENT-MEMORY-20261210.md).
 
 ## Current continuation plan — 2026-10-31
 
