@@ -68,6 +68,14 @@ name = "libapta-runtime"
 version = "0.1.0"
 dependencies = [
  "libapta",
+ "libapta-trace",
+ "sha2",
+]
+
+[[package]]
+name = "libapta-trace"
+version = "0.1.0"
+dependencies = [
  "sha2",
 ]
 

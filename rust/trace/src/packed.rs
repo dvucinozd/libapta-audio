@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 use super::{allocate, Error, Graph};
+use alloc::vec::Vec;
 
 const SINGLE: u16 = u16::MAX;
 const UNREACHABLE: u8 = u8::MAX;

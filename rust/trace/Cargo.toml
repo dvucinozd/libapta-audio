@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: Apache-2.0
+[package]
+name = "libapta-trace"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.81"
+license = "Apache-2.0"
+publish = false
+
+[features]
+diagnostic-fixture = ["dep:sha2"]
+
+[dependencies]
+sha2 = { version = "0.10.9", default-features = false, optional = true }

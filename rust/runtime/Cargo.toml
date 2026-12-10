@@ -14,7 +14,7 @@ experimental-compact-neural = []
 experimental-compact-frontend = ["experimental-compact-resampler"]
 experimental-compact-resampler = []
 experimental-compact-grid = ["experimental-compact-hmm"]
-experimental-compact-hmm = []
+experimental-compact-hmm = ["dep:libapta-trace"]
 history-diagnostics = ["libapta/experimental-s6-attack-grid"]
 onset-diagnostics = ["history-diagnostics", "libapta/experimental-s6-onset-grid"]
 onset-trace-diagnostics = ["onset-diagnostics", "libapta/experimental-s6-onset-trace"]
@@ -58,3 +58,5 @@ required-features = ["history-diagnostics"]
 [dependencies]
 libapta = { path = ".." }
 sha2 = "0.10.9"
+
+libapta-trace = { path = "../trace", features = ["diagnostic-fixture"], optional = true }

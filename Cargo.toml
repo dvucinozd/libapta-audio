@@ -1,4 +1,4 @@
 # SPDX-License-Identifier: Apache-2.0
 [workspace]
-members = ["rust", "rust/runtime"]
+members = ["rust", "rust/runtime", "rust/trace"]
 resolver = "2"
