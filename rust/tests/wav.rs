@@ -178,6 +178,29 @@ fn streaming_framing_matches_borrowed_for_formats_boundaries_and_mutations() {
         }
     }
 }
+
+#[test]
+fn provisional_layout_is_available_before_pcm_and_does_not_authorize_finish() {
+    let mut bytes = riff(1, 16, 2, &[0; 24]);
+    bytes.extend(b"data\0\0\0\0"); // A duplicate after the first PCM chunk.
+    let riff_size = bytes.len() as u32 - 8;
+    bytes[4..8].copy_from_slice(&riff_size.to_le_bytes());
+    let mut scanner = libapta::wav::WavScanner::new(bytes.len() as u64);
+    for (i, byte) in bytes[..44].iter().enumerate() {
+        assert!(scanner.provisional_layout().unwrap().is_none(), "{i}");
+        scanner.push(core::slice::from_ref(byte)).unwrap();
+    }
+    let layout = scanner.provisional_layout().unwrap().unwrap();
+    assert_eq!(layout.data_offset(), 44);
+    assert_eq!(layout.source().total_frames, Some(6));
+    assert_eq!(layout.frame_bytes(), 4);
+    assert_eq!(scanner.push(&bytes[44..]), Err(Error::Corrupt));
+    assert!(matches!(
+        scanner.provisional_layout(),
+        Err(Error::InvalidState)
+    ));
+    assert!(scanner.finish().is_err());
+}
 #[test]
 fn streaming_data_before_fmt_ancillary_trailers_extensible_and_duplicates() {
     let base = riff(1, 24, 1, &[0, 0, 128]);

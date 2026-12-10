@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 //! Sequential framing inspection with constant storage. I/O and hashing belong
-//! to the caller. Data may precede fmt; no PCM is exposed until complete framing.
+//! to the caller. Data may precede fmt. Complete framing requires finish.
 use super::{parse_format, u32_at, Encoding, Format, Wav};
 use crate::{Error, SourceInfo};
 
@@ -165,17 +165,32 @@ impl WavScanner {
         }
         Ok(())
     }
+    /// Return the declared layout once both chunk headers and the required fmt
+    /// bytes are available. For provisional display only: unread framing can
+    /// still invalidate the object. A late fmt does not recover discarded PCM.
+    pub fn provisional_layout(&self) -> Result<Option<WavLayout>, Error> {
+        if self.failed {
+            return Err(Error::InvalidState);
+        }
+        let Some((offset, bytes)) = self.data else {
+            return Ok(None);
+        };
+        if !self.fmt_seen || self.fmt_len != self.fmt_limit {
+            return Ok(None);
+        }
+        let format = parse_format(&self.fmt[..self.fmt_len], bytes)?;
+        Ok(Some(WavLayout {
+            format,
+            offset,
+            bytes,
+        }))
+    }
+
     pub fn finish(self) -> Result<WavLayout, Error> {
         if self.failed || self.offset != self.length || self.end == 0 || self.remaining != 0 {
             return Err(Error::Corrupt);
         }
-        let (offset, bytes) = self.data.ok_or(Error::Corrupt)?;
-        let format = parse_format(&self.fmt[..self.fmt_len], bytes)?;
-        Ok(WavLayout {
-            format,
-            offset,
-            bytes,
-        })
+        self.provisional_layout()?.ok_or(Error::Corrupt)
     }
 }
 
