@@ -39,6 +39,7 @@ pub mod session;
 pub mod session_snapshot;
 pub mod sparse;
 pub mod sparse_pull;
+pub mod steady_grid;
 pub mod stream;
 pub mod stream_write;
 pub mod tempo;

@@ -1072,7 +1072,7 @@ pub(crate) fn refine(flux: &[f32], lag: u32) -> f32 {
     }
 }
 
-fn meter_phase(strengths: &[f32], meter: usize) -> (usize, f32) {
+pub(crate) fn meter_phase(strengths: &[f32], meter: usize) -> (usize, f32) {
     let mut phase = 0;
     let mut best = -1.0;
     for p in 0..meter {
