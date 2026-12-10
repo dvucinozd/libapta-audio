@@ -113,18 +113,18 @@ pub fn densities(rows: usize, meter: u8) -> Result<Vec<[f64; 3]>, Error> {
     }
     // Canonical f64 logs of the existing binary32 probabilities. This keeps
     // fixtures identical across libm or host-libc versions.
-    const LOG_02: f64 = f64::from_bits(0xc00f4bd2baac1bb0);
-    const LOG_96: f64 = f64::from_bits(0xbfa4e69f96d80ed2);
-    const LOG_01: f64 = f64::from_bits(0xc0126bb1bd355516);
-    const LOG_NON_02: f64 = f64::from_bits(0xc01a7af479fcb1e7);
-    const LOG_NON_98: f64 = f64::from_bits(0xc005d376402a4d63);
+    let log_02 = f64::from_bits(0xc00f4bd2baac1bb0);
+    let log_96 = f64::from_bits(0xbfa4e69f96d80ed2);
+    let log_01 = f64::from_bits(0xc0126bb1bd355516);
+    let log_non_02 = f64::from_bits(0xc01a7af479fcb1e7);
+    let log_non_98 = f64::from_bits(0xc005d376402a4d63);
     collect((0..rows).map(|row| {
         if row % (25 * usize::from(meter)) == 0 {
-            [LOG_NON_02, LOG_02, LOG_96]
+            [log_non_02, log_02, log_96]
         } else if row % 25 == 0 {
-            [LOG_NON_02, LOG_96, LOG_02]
+            [log_non_02, log_96, log_02]
         } else {
-            [LOG_NON_98, LOG_01, LOG_01]
+            [log_non_98, log_01, log_01]
         }
     }))
 }
