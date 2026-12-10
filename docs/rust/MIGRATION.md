@@ -5,6 +5,19 @@ no release, ABI replacement, full profile,
 DSP accuracy, or physical hardware qualification claim. C remains the working
 reference. This document owns the migration checklist and next-step handoff.
 
+## Product integration priority — 2026-12-10
+
+The native Rust analyzer now refreshes meter when the local grid moves at
+unchanged tempo. A new snapshot with an incompatible grid withdraws the old
+downbeat. The desktop regression covers generated 30 s and 600 s stereo WAVs
+through `apta-native analyze --music` and strict result validation.
+
+The next product integration step is a stopped-deck WAV waveform/BPM preview
+through the Ruzina worker on the host. Exercise progress before EOF, cancellation
+on PLAY, and stale-result rejection after a media or track change. Follow the
+[progress and publication contract](PRODUCT-GRID-CONTRACT.md). The legacy probe
+work below supplies a separate path to measurements on the actual device.
+
 ## Current continuation plan — 2026-10-31
 
 **BOARD_AVAILABLE; NATIVE_PACKAGE_INCOMPATIBLE.** The owner confirms COM3.

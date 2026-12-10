@@ -1,9 +1,90 @@
 // SPDX-License-Identifier: Apache-2.0
 use std::{
     fs,
+    io::{BufWriter, Write},
     path::Path,
     process::{Command, Output},
 };
+
+fn accented_click_track(path: &Path, seconds: u32) {
+    const SAMPLE_RATE: u32 = 48_000;
+    const HALF_SECOND: u32 = SAMPLE_RATE / 2;
+    let mut bar = Vec::new();
+    for frame in 0..4 * HALF_SECOND {
+        let offset = f64::from(frame % HALF_SECOND);
+        let amplitude = if frame < HALF_SECOND {
+            24_000.0
+        } else {
+            11_000.0
+        };
+        let sample = if offset < 720.0 {
+            (amplitude
+                * (-offset / 120.0).exp()
+                * (std::f64::consts::TAU * 400.0 * offset / f64::from(SAMPLE_RATE)).sin())
+                as i16
+        } else {
+            0
+        };
+        for _ in 0..2 {
+            bar.extend_from_slice(&sample.to_le_bytes());
+        }
+    }
+
+    let bytes = SAMPLE_RATE * seconds * 4;
+    let mut output = BufWriter::new(fs::File::create(path).unwrap());
+    output.write_all(b"RIFF").unwrap();
+    output.write_all(&(36 + bytes).to_le_bytes()).unwrap();
+    output.write_all(b"WAVEfmt ").unwrap();
+    output.write_all(&16u32.to_le_bytes()).unwrap();
+    output.write_all(&[1, 0, 2, 0]).unwrap(); // PCM16 stereo
+    output.write_all(&SAMPLE_RATE.to_le_bytes()).unwrap();
+    output.write_all(&(SAMPLE_RATE * 4).to_le_bytes()).unwrap();
+    output.write_all(&[4, 0, 16, 0]).unwrap();
+    output.write_all(b"data").unwrap();
+    output.write_all(&bytes.to_le_bytes()).unwrap();
+    for _ in 0..seconds / 2 {
+        output.write_all(&bar).unwrap();
+    }
+    output.flush().unwrap();
+}
+
+#[test]
+fn native_cli_meter_follows_refined_grid_at_eof() {
+    let directory = std::env::temp_dir().join(format!("apta-native-meter-{}", std::process::id()));
+    fs::create_dir(&directory).unwrap();
+    for seconds in [30, 600] {
+        let input = directory.join(format!("click-{seconds}.wav"));
+        let output = directory.join(format!("click-{seconds}.apta"));
+        accented_click_track(&input, seconds);
+        run(&[
+            "analyze".as_ref(),
+            input.as_os_str(),
+            output.as_os_str(),
+            "--music".as_ref(),
+        ]);
+        let bytes = fs::read(&output).unwrap();
+        let parsed = libapta::result::parse(&bytes, Default::default()).unwrap();
+        let meter = parsed.meter.unwrap().segment(0).unwrap();
+        let grid = parsed.local_grid.unwrap().segment;
+        assert_eq!(meter.state, libapta::FeatureState::Final);
+        assert_eq!(
+            libapta::grid::segment_position_at_ordinal(&grid, meter.downbeat_ordinal)
+                .unwrap()
+                .whole_frame,
+            meter.downbeat_frame
+        );
+        if let Some(validator) = std::env::var_os("APTA_C_VALIDATOR") {
+            let check = Command::new(validator).arg(&output).output().unwrap();
+            assert!(
+                check.status.success(),
+                "{}",
+                String::from_utf8_lossy(&check.stderr)
+            );
+        }
+    }
+    fs::remove_dir_all(&directory).unwrap();
+}
+
 fn command(args: &[&std::ffi::OsStr]) -> Output {
     Command::new(env!("CARGO_BIN_EXE_apta-native"))
         .args(args)

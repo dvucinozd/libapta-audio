@@ -3,7 +3,7 @@
 //! The default C profile uses 256-frame bins and a 4096-bin evidence ring.
 use crate::{
     Error, FeatureState, FractionalFrame, FramePeriod, FrameRange, GridSegment, LocalGrid,
-    TempoCandidate, TempoValue, TempoView,
+    MeterSegment, TempoCandidate, TempoValue, TempoView,
 };
 
 pub const BIN_FRAMES: u64 = 256;
@@ -261,22 +261,32 @@ where
         Ok(())
     }
     pub fn meter(&self) -> Option<crate::Meter<'_>> {
-        (if self.completed {
+        let segments = if self.completed {
             self.final_meter.as_ref()
         } else {
             self.meter.as_ref()
-        })
-        .map(|segments| {
-            let s = segments[0];
-            crate::Meter {
-                state: s.state,
-                confidence: s.confidence,
-                numerator: s.numerator,
-                denominator: s.denominator,
-                downbeat_frame: s.downbeat_frame,
-                downbeat_ordinal: s.downbeat_ordinal,
-                segments,
+        }?;
+        let s = segments[0];
+        // A bounded process call can publish the new grid before meter refresh.
+        // Keep the previous meter visible while its witness still fits.
+        if self.meter_pending() {
+            let grid = self.grid?;
+            if s.downbeat_frame < grid.applicability_range.first_frame
+                || s.downbeat_frame >= grid.applicability_range.end_frame
+                || !crate::grid::segment_position_at_ordinal(&grid.segment, s.downbeat_ordinal)
+                    .is_some_and(|position| position.whole_frame == s.downbeat_frame)
+            {
+                return None;
             }
+        }
+        Some(crate::Meter {
+            state: s.state,
+            confidence: s.confidence,
+            numerator: s.numerator,
+            denominator: s.denominator,
+            downbeat_frame: s.downbeat_frame,
+            downbeat_ordinal: s.downbeat_ordinal,
+            segments,
         })
     }
     pub fn meter_serial(&self) -> u64 {
@@ -289,7 +299,13 @@ where
         if steps == 0 || !self.meter_pending() {
             return Ok(0);
         }
+        let estimate = self.estimate_meter()?;
+        self.replace_meter(estimate)?;
         self.meter_source_serial = self.serial;
+        Ok(1)
+    }
+
+    fn estimate_meter(&self) -> Result<Option<MeterSegment>, Error> {
         let grid = self.grid.unwrap();
         let tempo = self.selected.unwrap().tempo_millibpm;
         let d = u64::from(tempo) * BIN_FRAMES;
@@ -300,9 +316,6 @@ where
         } else {
             anchor
         };
-        if first >= self.end {
-            return Ok(1);
-        }
         let mut strengths = [0.0f32; 128];
         let mut count = 0;
         for bin in (first..self.end).step_by(lag as usize).take(128) {
@@ -318,7 +331,7 @@ where
             count += 1;
         }
         if count < 12 {
-            return Ok(1);
+            return Ok(None);
         }
         let (phase3, score3) = meter_phase(&strengths[..count], 3);
         let (phase4, score4) = meter_phase(&strengths[..count], 4);
@@ -335,10 +348,21 @@ where
             runner = score3;
             confidence = meter_confidence(best, runner, count);
         }
-        let ordinal = grid.segment.anchor_ordinal + ((first - anchor) / lag) as i64 + phase as i64;
+        let offset = i64::try_from((first - anchor) / lag).map_err(|_| Error::LimitExceeded)?;
+        let ordinal = grid
+            .segment
+            .anchor_ordinal
+            .checked_add(offset)
+            .and_then(|ordinal| ordinal.checked_add(phase as i64))
+            .ok_or(Error::LimitExceeded)?;
         let position = crate::grid::segment_position_at_ordinal(&grid.segment, ordinal)
             .ok_or(Error::LimitExceeded)?;
-        let mut next = crate::MeterSegment {
+        if position.whole_frame < grid.applicability_range.first_frame
+            || position.whole_frame >= grid.applicability_range.end_frame
+        {
+            return Ok(None);
+        }
+        Ok(Some(MeterSegment {
             first_frame: grid.applicability_range.first_frame,
             end_frame: grid.applicability_range.end_frame,
             downbeat_frame: position.whole_frame,
@@ -352,19 +376,29 @@ where
             },
             confidence,
             segment_id: self.meter.map_or(0, |m| m[0].segment_id),
-        };
-        if self.meter != Some([next]) {
-            next.segment_id = next.segment_id.checked_add(1).ok_or(Error::LimitExceeded)?;
-            self.meter = Some([next]);
-            let mut final_segment = next;
-            final_segment.state = FeatureState::Final;
-            self.final_meter = Some([final_segment]);
-            self.meter_serial = self
-                .meter_serial
-                .checked_add(1)
-                .ok_or(Error::LimitExceeded)?;
+        }))
+    }
+
+    fn replace_meter(&mut self, next: Option<MeterSegment>) -> Result<(), Error> {
+        if self.meter == next.map(|segment| [segment]) {
+            return Ok(());
         }
-        Ok(1)
+        let serial = self
+            .meter_serial
+            .checked_add(1)
+            .ok_or(Error::LimitExceeded)?;
+        self.meter = next
+            .map(|mut segment| {
+                segment.segment_id = u32::try_from(serial).map_err(|_| Error::LimitExceeded)?;
+                Ok([segment])
+            })
+            .transpose()?;
+        self.final_meter = self.meter.map(|[mut segment]| {
+            segment.state = FeatureState::Final;
+            [segment]
+        });
+        self.meter_serial = serial;
+        Ok(())
     }
     fn bin(&self, index: u64) -> Option<&OnsetBin> {
         let b = &self.bins.as_ref()[index as usize % BIN_CAPACITY];
@@ -950,7 +984,7 @@ where
             revision: id,
         };
         segment.beat_count = beat_count(&segment);
-        self.grid = Some(LocalGrid {
+        let grid = LocalGrid {
             requested_range: requested,
             evidence_range: range,
             applicability_range: applicability,
@@ -959,16 +993,19 @@ where
             state,
             confidence: confidence as u8,
             flags,
-        });
+        };
+        // The fit can move the anchor without changing the selected tempo.
+        if old != Some(value) || self.grid != Some(grid) {
+            self.serial = self.serial.checked_add(1).ok_or(Error::LimitExceeded)?;
+        }
+        self.grid = Some(grid);
         self.selected = Some(value);
         self.candidates = candidates;
         self.count = count;
-        if old != Some(value) {
-            self.serial = self.serial.checked_add(1).ok_or(Error::LimitExceeded)?;
-        }
         Ok(())
     }
 }
+
 fn tempo_at_lag(rate: u32, lag: u32) -> u32 {
     let d = u64::from(lag) * BIN_FRAMES;
     ((u64::from(rate) * 60000 + d / 2) / d) as u32
@@ -1160,4 +1197,56 @@ fn best_fit(flux: &[f32], lag: u32) -> (f32, u32) {
         },
         phase,
     )
+}
+
+#[cfg(test)]
+mod tests {
+    extern crate std;
+
+    use super::*;
+
+    #[test]
+    fn meter_waits_for_new_grid_and_is_cleared_without_a_supported_witness() {
+        let mut bins = std::vec![OnsetBin::default(); BIN_CAPACITY];
+        let mut flux = std::vec![0.0; BIN_CAPACITY];
+        let mut analysis = Analysis::new(8_000, &mut bins, &mut flux).unwrap();
+        analysis.enable_meter().unwrap();
+        analysis.end = 1024;
+        analysis.lags[0] = 16;
+        analysis.scores[0] = 1.0;
+        analysis.fit = 1.0;
+        let range = Some((0, analysis.end));
+        analysis.commit(None, range).unwrap();
+        assert_eq!(analysis.refresh_meter(1), Ok(1));
+        let first = analysis.meter().unwrap().segments[0];
+        let tempo = analysis.tempo().unwrap().selected;
+        let initial_serial = analysis.mutation_serial();
+
+        analysis.phase = 1;
+        analysis.commit(None, range).unwrap();
+        assert_eq!(analysis.tempo().unwrap().selected, tempo);
+        assert_eq!(analysis.mutation_serial(), initial_serial + 1);
+        assert_eq!(analysis.refresh_meter(0), Ok(0));
+        assert!(analysis.meter().is_none());
+        assert_eq!(analysis.refresh_meter(1), Ok(1));
+        let shifted = analysis.meter().unwrap().segments[0];
+        assert_eq!(shifted.downbeat_ordinal, first.downbeat_ordinal);
+        assert_eq!(shifted.downbeat_frame, first.downbeat_frame + BIN_FRAMES);
+        assert!(shifted.segment_id > first.segment_id);
+
+        // A subsequent grid has too little in-range support for this witness.
+        analysis
+            .lock_range(FrameRange {
+                first_frame: 8192,
+                end_frame: 12288,
+            })
+            .unwrap();
+        let previous_meter_serial = analysis.meter_serial();
+        assert!(analysis.meter().is_none());
+        assert_eq!(analysis.refresh_meter(1), Ok(1));
+        assert_eq!(analysis.meter_serial(), previous_meter_serial + 1);
+        analysis.set_completed(true);
+        assert!(analysis.meter().is_none());
+        assert!(!analysis.meter_pending());
+    }
 }

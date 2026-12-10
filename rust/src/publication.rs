@@ -582,6 +582,13 @@ impl<'a> ResultPool<'a> {
         } else {
             changed
         };
+        // A grid publication can withdraw its previous meter before the
+        // cooperative meter stage has enough budget to compute a new one.
+        let changed = if input.meter.is_none() && self.acquire()?.meter().is_some() {
+            changed | crate::result::METER_DOWNBEAT
+        } else {
+            changed
+        };
         slot.replace_session(&input, self.limits, changed)?;
         if let Some(requested) = self.requested_features {
             slot.apply_session_capabilities(requested);
