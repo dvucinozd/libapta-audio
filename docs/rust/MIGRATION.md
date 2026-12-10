@@ -47,6 +47,13 @@ investigated the two inaccurate meterless grids from the COM3 development
 cohort. Whole-track tempo evidence recovered the half-tempo case. The
 prototype failed the phase accuracy gate, so target testing was skipped.
 
+The [two-band WAV phase pilot](PRODUCT-TWO-BAND-WAV-PHASE-HOST-20261211.md)
+recovered accurate grids for two previous abstentions. The host gate rejected
+the candidate because the strongest local phase shifted on the two previous
+publications. Its shared phase still agreed with the reference throughout
+those songs in a post-run diagnostic. Track phase hypotheses through all
+quarters before attempting the bounded target implementation.
+
 ## Current continuation plan — 2026-10-31
 
 **BOARD_AVAILABLE; NATIVE_PACKAGE_INCOMPATIBLE.** The owner confirms COM3.
