@@ -42,6 +42,11 @@ s292. USB fault cancellation and the full-source grid and meter handoff
 remain open under the [publication contract](PRODUCT-GRID-CONTRACT.md).
 [READ(10) trial report](https://github.com/dvucinozd/Ruzina/blob/e23d2c4b4f57fa9e5bdfbd8736894695637add6b/docs/reviews/2026-12-10-pcm-play-overlap.md)
 
+The [steady WAV phase host trial](PRODUCT-STEADY-WAV-PHASE-HOST-20261211.md)
+investigated the two inaccurate meterless grids from the COM3 development
+cohort. Whole-track tempo evidence recovered the half-tempo case. The
+prototype failed the phase accuracy gate, so target testing was skipped.
+
 ## Current continuation plan — 2026-10-31
 
 **BOARD_AVAILABLE; NATIVE_PACKAGE_INCOMPATIBLE.** The owner confirms COM3.
