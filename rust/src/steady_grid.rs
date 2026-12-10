@@ -2,6 +2,7 @@
 //! Bounded steady-tempo WAV analysis. Refuses unsupported tempo or meter evidence.
 use crate::{
     analysis::{correlation, meter_phase, prior, refine, BIN_FRAMES},
+    wav::Encoding,
     Error, FeatureState, FractionalFrame, FramePeriod, FrameRange, GridSegment, MeterSegment,
 };
 
@@ -106,15 +107,68 @@ impl<B: AsRef<[f32]> + AsMut<[f32]>, S: AsRef<[f32]> + AsMut<[f32]>> Analysis<B,
             self.count += 1;
             self.consumed += 1;
             if self.count == BIN_FRAMES as u32 || self.consumed == self.frames {
-                let mean = self.energy / self.count as f32;
-                self.bins.as_mut()[self.written] = (mean - self.previous_energy).max(0.0);
-                self.previous_energy = mean;
-                self.written += 1;
-                self.energy = 0.0;
-                self.count = 0;
+                self.finish_bin();
             }
         }
         Ok(())
+    }
+
+    /// Accumulate the mean absolute envelope directly from complete interleaved
+    /// little-endian integer WAV frames. Magnitudes use the signed format's
+    /// power-of-two scale, so positive full scale is one integer step below 1.
+    pub fn push_integer_pcm(
+        &mut self,
+        encoding: Encoding,
+        mut pcm: &[u8],
+        channels: usize,
+    ) -> Result<(), Error> {
+        let (width, scale) = match encoding {
+            Encoding::S16 => (2, 1.0 / 32_768.0),
+            Encoding::S24 => (3, 1.0 / 8_388_608.0),
+            Encoding::S32 => (4, 1.0 / 2_147_483_648.0),
+            Encoding::F32 => return Err(Error::Unsupported),
+        };
+        if !(1..=2).contains(&channels) {
+            return Err(Error::InvalidArgument);
+        }
+        let stride = width * channels;
+        if pcm.len() % stride != 0 || (pcm.len() / stride) as u64 > self.frames - self.consumed {
+            return Err(Error::InvalidArgument);
+        }
+        while !pcm.is_empty() {
+            let frames = (pcm.len() / stride).min(BIN_FRAMES as usize - self.count as usize);
+            let (block, tail) = pcm.split_at(frames * stride);
+            let magnitude = match encoding {
+                Encoding::S16 => u64::from(block.chunks_exact(2).fold(0u32, |sum, s| {
+                    sum + u32::from(i16::from_le_bytes([s[0], s[1]]).unsigned_abs())
+                })),
+                Encoding::S24 => block.chunks_exact(3).fold(0u64, |sum, s| {
+                    let value = i32::from_le_bytes([0, s[0], s[1], s[2]]) >> 8;
+                    sum + u64::from(value.unsigned_abs())
+                }),
+                Encoding::S32 => block.chunks_exact(4).fold(0u64, |sum, s| {
+                    sum + u64::from(i32::from_le_bytes([s[0], s[1], s[2], s[3]]).unsigned_abs())
+                }),
+                Encoding::F32 => unreachable!(),
+            };
+            self.energy += magnitude as f32 * (scale / channels as f32);
+            self.count += frames as u32;
+            self.consumed += frames as u64;
+            if self.count == BIN_FRAMES as u32 || self.consumed == self.frames {
+                self.finish_bin();
+            }
+            pcm = tail;
+        }
+        Ok(())
+    }
+
+    fn finish_bin(&mut self) {
+        let mean = self.energy / self.count as f32;
+        self.bins.as_mut()[self.written] = (mean - self.previous_energy).max(0.0);
+        self.previous_energy = mean;
+        self.written += 1;
+        self.energy = 0.0;
+        self.count = 0;
     }
 
     /// Advance the bounded post-EOF fit. Each unit searches one lag or one beat.
@@ -367,5 +421,40 @@ mod tests {
     fn refuses_silence_and_a_phase_discontinuity() {
         assert_eq!(analyze(48_000, 30, 0, false), Err(Error::NotAvailable));
         assert_eq!(analyze(48_000, 45, 4, true), Err(Error::NotAvailable));
+    }
+
+    #[test]
+    fn integer_wave_preserves_envelope_across_channel_counts_and_partial_bins() {
+        let frames = 531;
+        for channels in [1, 2] {
+            for (encoding, width) in [(Encoding::S16, 2), (Encoding::S24, 3), (Encoding::S32, 4)] {
+                let new =
+                    || Owned::new(48_000, frames, vec![0.0; 3], vec![0.0; MAX_BEATS]).unwrap();
+                let mut reference = new();
+                let mut direct = new();
+                for (length, magnitude) in [(193, 1i32), (91, 2), (247, 0)] {
+                    let mut normalized = vec![];
+                    let mut raw = vec![];
+                    for i in 0..length * channels {
+                        let signed = if i % 2 == 0 {
+                            -magnitude
+                        } else {
+                            magnitude.min(1)
+                        };
+                        let value = signed << (width * 8 - 2);
+                        normalized.push(signed as f32 * 0.5);
+                        raw.extend_from_slice(&value.to_le_bytes()[..width]);
+                    }
+                    reference.push(&normalized, channels).unwrap();
+                    direct.push_integer_pcm(encoding, &raw, channels).unwrap();
+                }
+                assert_eq!(direct.consumed, frames);
+                assert!(direct
+                    .bins
+                    .iter()
+                    .zip(reference.bins)
+                    .all(|(a, b)| (a - b).abs() < 1e-6));
+            }
+        }
     }
 }
