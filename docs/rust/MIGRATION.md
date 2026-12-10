@@ -20,9 +20,18 @@ The [COM3 packed trace trial](PRODUCT-S293-PACKED-TARGET-20261210.md) measured
 5.54 MB of free PSRAM with both decks playing and the compact workspace
 allocated. The forward pass reached 1.18% of the full workload by the 60 s stop.
 Deck underruns stayed at zero and the audio callback maximum reached 8,040 µs.
-Keep this decoder as a host reference. Wire the stopped-deck preview to the
-legacy media owner and display under the
-[progress and publication contract](PRODUCT-GRID-CONTRACT.md).
+Keep this decoder as a host reference.
+
+The legacy media owner now publishes an opt-in WAV prefix to the Slint
+waveform and provisional BPM label. COM3 on s294 showed the first waveform
+in 270–333 ms and the first BPM in 1.616–1.679 s across three loads of the
+44.1 kHz fixture. In three separate 48 kHz WAV trials, the media owner
+retired the preview within 0.819–1.516 ms of accepted PLAY, and the screen
+withdrew it in 32.317–61.781 ms. None of the three commands overlapped an
+observed in-flight PCM read. s292 was restored after the trial. The actual
+read-overlap case, the visible withdrawal tail and the full-source grid and
+meter handoff remain open under the [publication contract](PRODUCT-GRID-CONTRACT.md).
+[Ruzina COM3 report](https://github.com/dvucinozd/Ruzina/blob/97e8f76528a721b1498d1c28e3353894a21aec71/docs/reviews/2026-12-10-legacy-wav-preview.md)
 
 ## Current continuation plan — 2026-10-31
 
