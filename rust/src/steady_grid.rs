@@ -239,13 +239,10 @@ impl<B: AsRef<[f32]> + AsMut<[f32]>, S: AsRef<[f32]> + AsMut<[f32]>> Analysis<B,
         if period == 0 || (fitted - estimate).abs() > estimate * 0.018 {
             return Err(Error::NotAvailable);
         }
-        let seed_anchor = (u64::from(self.first_attack) * BIN_FRAMES) << 32;
-        let anchor = (seed_anchor % period).min((self.frames - 1) << 32);
-        let back = seed_anchor / period;
-        let count = ((self.frames << 32) - anchor).div_ceil(period);
-        if count > MAX_BEATS as u64 || count < MIN_BEATS as u64 {
-            return Err(Error::NotAvailable);
-        }
+        // The fit covers the observed interval. Extending it through the file
+        // edges can add an unsupported beat when the fitted period rounds down.
+        let anchor = u64::from(self.first_attack) * BIN_FRAMES;
+        let count = span + 1;
         let tempo = (((u64::from(self.rate) * 60_000) << 32) + period / 2) / period;
         if !(40_000..=300_000).contains(&tempo) {
             return Err(Error::NotAvailable);
@@ -260,8 +257,7 @@ impl<B: AsRef<[f32]> + AsMut<[f32]>, S: AsRef<[f32]> + AsMut<[f32]>> Analysis<B,
         if score3.max(score4) < 0.09 || (score3 - score4).abs() < 0.045 {
             return Err(Error::NotAvailable);
         }
-        let ordinal =
-            (phase as i64 + back as i64 - self.first_observed as i64).rem_euclid(i64::from(meter));
+        let ordinal = (phase as i64 - self.first_observed as i64).rem_euclid(i64::from(meter));
         let range = FrameRange {
             first_frame: 0,
             end_frame: self.frames,
@@ -269,8 +265,8 @@ impl<B: AsRef<[f32]> + AsMut<[f32]>, S: AsRef<[f32]> + AsMut<[f32]>> Analysis<B,
         let grid = GridSegment {
             applicability_range: range,
             anchor_position: FractionalFrame {
-                whole_frame: anchor >> 32,
-                fraction_q32: anchor as u32,
+                whole_frame: anchor,
+                fraction_q32: 0,
             },
             anchor_ordinal: 0,
             frames_per_beat: FramePeriod {
@@ -351,6 +347,7 @@ mod tests {
         for (rate, seconds, meter) in [(44_100, 30, 3), (48_000, 600, 4)] {
             let result = analyze(rate, seconds, meter, false).unwrap();
             assert_eq!(result.meter.numerator, meter as u16);
+            assert_eq!(result.grid.beat_count, seconds * 2);
             assert_eq!(
                 result.grid.applicability_range.end_frame,
                 u64::from(rate * seconds)
