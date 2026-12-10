@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-//! Bounded steady-tempo WAV analysis. Refuses unsupported tempo or meter evidence.
+//! Bounded steady-tempo WAV analysis with optional meter evidence.
 use crate::{
     analysis::{correlation, meter_phase, prior, refine, BIN_FRAMES},
     wav::Encoding,
@@ -13,7 +13,8 @@ pub const MAX_BEATS: usize = 3072;
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct SteadyGrid {
     pub grid: GridSegment,
-    pub meter: MeterSegment,
+    /// Present only when an independently supported meter owns a grid beat.
+    pub meter: Option<MeterSegment>,
 }
 
 pub struct Analysis<B, S> {
@@ -301,17 +302,6 @@ impl<B: AsRef<[f32]> + AsMut<[f32]>, S: AsRef<[f32]> + AsMut<[f32]>> Analysis<B,
         if !(40_000..=300_000).contains(&tempo) {
             return Err(Error::NotAvailable);
         }
-        let (phase3, score3) = meter_phase(&self.strengths.as_ref()[..self.measure], 3);
-        let (phase4, score4) = meter_phase(&self.strengths.as_ref()[..self.measure], 4);
-        let (meter, phase) = if score3 > score4 {
-            (3, phase3)
-        } else {
-            (4, phase4)
-        };
-        if score3.max(score4) < 0.09 || (score3 - score4).abs() < 0.045 {
-            return Err(Error::NotAvailable);
-        }
-        let ordinal = (phase as i64 - self.first_observed as i64).rem_euclid(i64::from(meter));
         let range = FrameRange {
             first_frame: 0,
             end_frame: self.frames,
@@ -335,24 +325,39 @@ impl<B: AsRef<[f32]> + AsMut<[f32]>, S: AsRef<[f32]> + AsMut<[f32]>> Analysis<B,
             segment_id: 1,
             revision: 1,
         };
-        let position = grid
-            .beat_at(ordinal as u32)?
-            .ok_or(Error::NotAvailable)?
-            .position;
         Ok(SteadyGrid {
             grid,
-            meter: MeterSegment {
-                first_frame: 0,
-                end_frame: self.frames,
-                downbeat_frame: position.whole_frame,
-                downbeat_ordinal: ordinal,
-                numerator: meter as u16,
-                denominator: 4,
-                state: FeatureState::Final,
-                confidence: 0,
-                segment_id: 1,
-            },
+            meter: self.finish_meter(&grid)?,
         })
+    }
+
+    fn finish_meter(&self, grid: &GridSegment) -> Result<Option<MeterSegment>, Error> {
+        let strengths = &self.strengths.as_ref()[..self.measure];
+        let (phase3, score3) = meter_phase(strengths, 3);
+        let (phase4, score4) = meter_phase(strengths, 4);
+        if score3.max(score4) < 0.09 || (score3 - score4).abs() < 0.045 {
+            return Ok(None);
+        }
+        let (meter, phase) = if score3 > score4 {
+            (3, phase3)
+        } else {
+            (4, phase4)
+        };
+        let ordinal = (phase as i64 - self.first_observed as i64).rem_euclid(i64::from(meter));
+        let Some(beat) = grid.beat_at(ordinal as u32)? else {
+            return Ok(None);
+        };
+        Ok(Some(MeterSegment {
+            first_frame: 0,
+            end_frame: self.frames,
+            downbeat_frame: beat.position.whole_frame,
+            downbeat_ordinal: ordinal,
+            numerator: meter as u16,
+            denominator: 4,
+            state: FeatureState::Final,
+            confidence: 0,
+            segment_id: 1,
+        }))
     }
 }
 
@@ -368,7 +373,12 @@ mod tests {
         let bin_count = Owned::required_bins(rate, frames)?;
         let mut analysis = Owned::new(rate, frames, vec![0.0; bin_count], vec![0.0; MAX_BEATS])?;
         assert_eq!(analysis.step(1), Err(Error::InvalidState));
-        let period = rate as usize / 2;
+        // The unaccented fixture aligns the clicks to detector bins so sampling adds no accents.
+        let period = if meter == 1 {
+            24_576
+        } else {
+            rate as usize / 2
+        };
         let mut pcm = [0.0; 512];
         for offset in (0..frames as usize).step_by(pcm.len()) {
             let count = pcm.len().min(frames as usize - offset);
@@ -400,7 +410,8 @@ mod tests {
     fn fits_full_source_and_owns_the_downbeat() {
         for (rate, seconds, meter) in [(44_100, 30, 3), (48_000, 600, 4)] {
             let result = analyze(rate, seconds, meter, false).unwrap();
-            assert_eq!(result.meter.numerator, meter as u16);
+            let actual_meter = result.meter.unwrap();
+            assert_eq!(actual_meter.numerator, meter as u16);
             assert_eq!(result.grid.beat_count, seconds * 2);
             assert_eq!(
                 result.grid.applicability_range.end_frame,
@@ -409,12 +420,20 @@ mod tests {
             assert!(result.grid.nominal_tempo_millibpm.abs_diff(120_000) < 400);
             let witness = result
                 .grid
-                .beat_at(result.meter.downbeat_ordinal as u32)
+                .beat_at(actual_meter.downbeat_ordinal as u32)
                 .unwrap()
                 .unwrap();
-            assert_eq!(witness.position.whole_frame, result.meter.downbeat_frame);
+            assert_eq!(witness.position.whole_frame, actual_meter.downbeat_frame);
             assert!(witness.position.whole_frame < u64::from(rate) / 25);
         }
+    }
+
+    #[test]
+    fn fits_steady_unaccented_beats_without_claiming_meter() {
+        let result = analyze(48_000, 32, 1, false).unwrap();
+        assert_eq!(result.grid.beat_count, 63);
+        assert_eq!(result.grid.nominal_tempo_millibpm, 117_188);
+        assert_eq!(result.meter, None);
     }
 
     #[test]
