@@ -96,7 +96,17 @@ fn decode(g: Graph<'_>, density: &[[f64; 3]], block: usize, quota: usize) -> (f6
         StoragePlan::new(g.classes.len(), density.len(), block, Mode::Trace).unwrap(),
     )
     .unwrap();
-    let mut d = Decoder::new(g, density, block, Mode::Trace, &mut work).unwrap();
+    decode_with_workspace(g, density, block, quota, &mut work)
+}
+
+fn decode_with_workspace(
+    g: Graph<'_>,
+    density: &[[f64; 3]],
+    block: usize,
+    quota: usize,
+    work: &mut Workspace,
+) -> (f64, Vec<u16>) {
+    let mut d = Decoder::new(g, density, block, Mode::Trace, work).unwrap();
     let cancel = AtomicBool::new(false);
     while d.status() == Status::Running {
         assert!(d.result().is_none());
@@ -118,9 +128,14 @@ fn exhaustive_oracle_ties_blocks_and_work_quota_invariance() {
         assert_eq!(oracle.1, vec![0; rows]);
         for block in [1, 2, 3, 256] {
             for quota in [1, 7, 256, 4096, usize::MAX] {
-                let actual = decode(g, &density, block, quota);
-                assert_eq!(actual.0.to_bits(), oracle.0.to_bits());
-                assert_eq!(actual.1, oracle.1);
+                let mut packed = Workspace::allocate_packed_trace(g, density.len(), block).unwrap();
+                for actual in [
+                    decode(g, &density, block, quota),
+                    decode_with_workspace(g, &density, block, quota, &mut packed),
+                ] {
+                    assert_eq!(actual.0.to_bits(), oracle.0.to_bits());
+                    assert_eq!(actual.1, oracle.1);
+                }
             }
         }
     }
@@ -154,6 +169,61 @@ fn full_graph_partial_blocks_match_monolithic_oracle() {
     }
 }
 #[test]
+fn packed_trace_matches_partial_and_full_length_oracles() {
+    for (meter, rows) in [(3, 257), (4, 513), (4, MAX_ROWS)] {
+        let graph = synthetic::load(meter).unwrap();
+        let graph = graph.graph();
+        let density = synthetic::densities(rows, meter).unwrap();
+        let expected = if rows <= 513 {
+            monolithic(graph, &density)
+        } else {
+            decode(graph, &density, MAX_BLOCK, 4096)
+        };
+        let mut packed = Workspace::allocate_packed_trace(graph, rows, MAX_PACKED_BLOCK).unwrap();
+        if rows == MAX_ROWS {
+            assert_eq!(packed.allocated_payload_bytes(), 6_411_304);
+        }
+        let actual = decode_with_workspace(graph, &density, MAX_PACKED_BLOCK, 4096, &mut packed);
+        assert_eq!(actual.0.to_bits(), expected.0.to_bits());
+        assert_eq!(actual.1, expected.1);
+    }
+}
+
+#[test]
+fn packed_trace_checks_layout_before_reuse_and_rejects_empty_paths() {
+    let branching = tiny(&[-0.5; 4]);
+    let single = Graph {
+        pointers: &[0, 1, 2],
+        previous: &[0, 1],
+        log_probabilities: &[0.; 2],
+        ..branching
+    };
+    let mut packed = Workspace::allocate_packed_trace(single, 3, 2).unwrap();
+    let density = [[-0.5; 3]; 3];
+    assert!(matches!(
+        Decoder::new(branching, &density, 2, Mode::Trace, &mut packed),
+        Err(Error::Capacity)
+    ));
+    let baseline = decode(single, &density, 2, 1);
+    for unavailable in [&[][..], &[[f64::NEG_INFINITY; 3]; 3][..]] {
+        let mut decoder = Decoder::new(single, unavailable, 2, Mode::Trace, &mut packed).unwrap();
+        decoder.step(usize::MAX, &AtomicBool::new(false)).unwrap();
+        assert_eq!(
+            decoder.status(),
+            if unavailable.is_empty() {
+                Status::NoEvidence
+            } else {
+                Status::NoPath
+            }
+        );
+        assert!(decoder.result().is_none());
+    }
+    let reused = decode_with_workspace(single, &density, 2, 1, &mut packed);
+    assert_eq!(reused.0.to_bits(), baseline.0.to_bits());
+    assert_eq!(reused.1, baseline.1);
+}
+
+#[test]
 fn cancellation_at_every_phase_fences_partial_path_and_cannot_resume() {
     let logs = [0.5_f64.ln(); 4];
     let g = tiny(&logs);
@@ -168,32 +238,35 @@ fn cancellation_at_every_phase_fences_partial_path_and_cannot_resume() {
         Phase::VerifyReplay,
         Phase::Traceback,
     ] {
-        let mut work =
-            Workspace::allocate(StoragePlan::new(2, 7, 2, Mode::Trace).unwrap()).unwrap();
-        let flag = AtomicBool::new(false);
-        {
-            let mut d = Decoder::new(g, &density, 2, Mode::Trace, &mut work).unwrap();
-            let mut steps = 0;
-            while d.phase() != phase {
-                d.step(1, &flag).unwrap();
-                steps += 1;
-                assert!(steps < 10000);
+        for mut work in [
+            Workspace::allocate(StoragePlan::new(2, 7, 2, Mode::Trace).unwrap()).unwrap(),
+            Workspace::allocate_packed_trace(g, density.len(), 2).unwrap(),
+        ] {
+            let flag = AtomicBool::new(false);
+            {
+                let mut d = Decoder::new(g, &density, 2, Mode::Trace, &mut work).unwrap();
+                let mut steps = 0;
+                while d.phase() != phase {
+                    d.step(1, &flag).unwrap();
+                    steps += 1;
+                    assert!(steps < 10000);
+                }
+                assert!(d.result().is_none());
+                flag.store(true, Ordering::Release);
+                d.step(usize::MAX, &flag).unwrap();
+                assert_eq!(d.status(), Status::Cancelled);
+                assert!(d.result().is_none());
+                flag.store(false, Ordering::Release);
+                d.step(100, &flag).unwrap();
+                assert_eq!(d.status(), Status::Cancelled);
+                assert!(d.result().is_none());
             }
-            assert!(d.result().is_none());
-            flag.store(true, Ordering::Release);
-            d.step(usize::MAX, &flag).unwrap();
-            assert_eq!(d.status(), Status::Cancelled);
-            assert!(d.result().is_none());
-            flag.store(false, Ordering::Release);
-            d.step(100, &flag).unwrap();
-            assert_eq!(d.status(), Status::Cancelled);
-            assert!(d.result().is_none());
+            let mut next = Decoder::new(g, &density, 2, Mode::Trace, &mut work).unwrap();
+            while next.status() == Status::Running {
+                next.step(256, &flag).unwrap();
+            }
+            assert_eq!(next.status(), Status::Decoded);
         }
-        let mut next = Decoder::new(g, &density, 2, Mode::Trace, &mut work).unwrap();
-        while next.status() == Status::Running {
-            next.step(256, &flag).unwrap();
-        }
-        assert_eq!(next.status(), Status::Decoded);
     }
 }
 #[test]

@@ -1,11 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 //! HS-01 synthetic host experiment. No model, file I/O, product publication or core changes.
+mod packed;
+
+use self::packed::PackedParents;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 pub const MAX_STATES: usize = 11220;
 pub const MAX_EDGES: usize = 28380;
 pub const MAX_ROWS: usize = 30000;
 pub const MAX_BLOCK: usize = 256;
+pub const MAX_PACKED_BLOCK: usize = 512;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Error {
@@ -80,11 +84,17 @@ pub struct StoragePlan {
 }
 impl StoragePlan {
     pub fn new(states: usize, rows: usize, block: usize, mode: Mode) -> Result<Self, Error> {
-        if states == 0
-            || states > MAX_STATES
-            || rows > MAX_ROWS
-            || !(1..=MAX_BLOCK).contains(&block)
-        {
+        Self::for_block_limit(states, rows, block, mode, MAX_BLOCK)
+    }
+
+    fn for_block_limit(
+        states: usize,
+        rows: usize,
+        block: usize,
+        mode: Mode,
+        limit: usize,
+    ) -> Result<Self, Error> {
+        if states == 0 || states > MAX_STATES || rows > MAX_ROWS || !(1..=limit).contains(&block) {
             return Err(Error::Capacity);
         }
         let trace = mode == Mode::Trace;
@@ -118,9 +128,15 @@ pub struct Workspace {
     a: Vec<f64>,
     b: Vec<f64>,
     checkpoints: Vec<f64>,
-    parents: Vec<u16>,
+    parents: Parents,
     path: Vec<u16>,
 }
+
+enum Parents {
+    Dense(Vec<u16>),
+    Packed(PackedParents),
+}
+
 fn allocate<T: Clone>(n: usize, value: T) -> Result<Vec<T>, Error> {
     let mut v = Vec::new();
     v.try_reserve_exact(n).map_err(|_| Error::Allocation)?;
@@ -138,24 +154,87 @@ impl Workspace {
         {
             return Err(Error::Capacity);
         }
+        let parents = Parents::Dense(allocate(plan.parent_values, u16::MAX)?);
+        Self::with_parents(plan, parents)
+    }
+
+    /// Opt-in host traceback with the same f64 recurrence and tie order. The
+    /// compact layout supports at most 255 incoming edges per state.
+    pub fn allocate_packed_trace(
+        graph: Graph<'_>,
+        rows: usize,
+        block: usize,
+    ) -> Result<Self, Error> {
+        graph.validate()?;
+        let plan = StoragePlan::for_block_limit(
+            graph.classes.len(),
+            rows,
+            block,
+            Mode::Trace,
+            MAX_PACKED_BLOCK,
+        )?;
+        let parents = Parents::Packed(PackedParents::allocate(graph, block.min(rows))?);
+        Self::with_parents(plan, parents)
+    }
+
+    fn with_parents(plan: StoragePlan, parents: Parents) -> Result<Self, Error> {
         Ok(Self {
             a: allocate(plan.states, 0.0)?,
             b: allocate(plan.states, 0.0)?,
             checkpoints: allocate(plan.checkpoint_values, 0.0)?,
-            parents: allocate(plan.parent_values, u16::MAX)?,
+            parents,
             path: allocate(plan.path_values, u16::MAX)?,
         })
     }
+
     pub fn allocated_payload_bytes(&self) -> usize {
+        let parents = match &self.parents {
+            Parents::Dense(parents) => parents.capacity() * 2,
+            Parents::Packed(parents) => parents.payload_bytes(),
+        };
         (self.a.capacity() + self.b.capacity() + self.checkpoints.capacity()) * 8
-            + (self.parents.capacity() + self.path.capacity()) * 2
+            + parents
+            + self.path.capacity() * 2
     }
-    fn fits(&self, p: StoragePlan) -> bool {
-        self.a.len() >= p.states
-            && self.b.len() >= p.states
-            && self.checkpoints.len() >= p.checkpoint_values
-            && self.parents.len() >= p.parent_values
-            && self.path.len() >= p.path_values
+
+    fn block_limit(&self) -> usize {
+        match self.parents {
+            Parents::Dense(_) => MAX_BLOCK,
+            Parents::Packed(_) => MAX_PACKED_BLOCK,
+        }
+    }
+
+    fn fits(&self, plan: StoragePlan, graph: Graph<'_>) -> bool {
+        self.a.len() >= plan.states
+            && self.b.len() >= plan.states
+            && self.checkpoints.len() >= plan.checkpoint_values
+            && self.path.len() >= plan.path_values
+            && match &self.parents {
+                Parents::Dense(parents) => parents.len() >= plan.parent_values,
+                Parents::Packed(parents) => parents.fits(graph, plan.parent_values / plan.states),
+            }
+    }
+
+    fn write_parent(&mut self, graph: Graph<'_>, row: usize, state: usize, edge: Option<usize>) {
+        match &mut self.parents {
+            Parents::Dense(parents) => {
+                parents[row * graph.classes.len() + state] =
+                    edge.map_or(u16::MAX, |index| graph.previous[index]);
+            }
+            Parents::Packed(parents) => {
+                parents.write(row, state, graph.pointers[state] as usize, edge);
+            }
+        }
+    }
+
+    fn read_parent(&self, graph: Graph<'_>, row: usize, state: usize) -> Option<u16> {
+        match &self.parents {
+            Parents::Dense(parents) => {
+                let previous = parents[row * graph.classes.len() + state];
+                (usize::from(previous) < graph.classes.len()).then_some(previous)
+            }
+            Parents::Packed(parents) => parents.read(graph, row, state),
+        }
     }
 }
 
@@ -206,7 +285,7 @@ pub struct Decoder<'g, 'd, 'w> {
     edge: usize,
     started: bool,
     best: f64,
-    parent: u16,
+    parent_edge: Option<usize>,
     copy: usize,
     block_index: usize,
     block_start: usize,
@@ -226,7 +305,13 @@ impl<'g, 'd, 'w> Decoder<'g, 'd, 'w> {
         workspace: &'w mut Workspace,
     ) -> Result<Self, Error> {
         graph.validate()?;
-        let plan = StoragePlan::new(graph.classes.len(), densities.len(), block, mode)?;
+        let plan = StoragePlan::for_block_limit(
+            graph.classes.len(),
+            densities.len(),
+            block,
+            mode,
+            workspace.block_limit(),
+        )?;
         if densities
             .iter()
             .flatten()
@@ -234,7 +319,7 @@ impl<'g, 'd, 'w> Decoder<'g, 'd, 'w> {
         {
             return Err(Error::InvalidDensity);
         }
-        if !workspace.fits(plan) {
+        if !workspace.fits(plan, graph) {
             return Err(Error::Capacity);
         }
         let empty = densities.is_empty();
@@ -260,7 +345,7 @@ impl<'g, 'd, 'w> Decoder<'g, 'd, 'w> {
             edge: 0,
             started: false,
             best: f64::NEG_INFINITY,
-            parent: u16::MAX,
+            parent_edge: None,
             copy: 0,
             block_index: 0,
             block_start: 0,
@@ -370,7 +455,7 @@ impl<'g, 'd, 'w> Decoder<'g, 'd, 'w> {
                     }
                 } else if !self.started {
                     self.best = f64::NEG_INFINITY;
-                    self.parent = u16::MAX;
+                    self.parent_edge = None;
                     self.edge = self.graph.pointers[self.state] as usize;
                     self.started = true;
                 } else if self.edge < self.graph.pointers[self.state + 1] as usize {
@@ -380,7 +465,7 @@ impl<'g, 'd, 'w> Decoder<'g, 'd, 'w> {
                         + self.densities[self.row][self.graph.classes[self.state] as usize];
                     if value > self.best {
                         self.best = value;
-                        self.parent = p;
+                        self.parent_edge = Some(self.edge);
                     }
                     self.edge += 1;
                 } else {
@@ -390,8 +475,12 @@ impl<'g, 'd, 'w> Decoder<'g, 'd, 'w> {
                         self.workspace.a[self.state] = self.best;
                     }
                     if replay {
-                        self.workspace.parents[(self.row - self.block_start) * s + self.state] =
-                            self.parent;
+                        self.workspace.write_parent(
+                            self.graph,
+                            self.row - self.block_start,
+                            self.state,
+                            self.parent_edge,
+                        );
                     }
                     self.state += 1;
                     self.started = false;
@@ -447,12 +536,14 @@ impl<'g, 'd, 'w> Decoder<'g, 'd, 'w> {
             Phase::Traceback => {
                 self.workspace.path[self.trace_row] = self.trace_state;
                 if self.trace_row != 0 {
-                    let p = self.workspace.parents
-                        [(self.trace_row - self.block_start) * s + self.trace_state as usize];
-                    if p as usize >= s {
-                        return Err(Error::ReplayMismatch);
-                    }
-                    self.trace_state = p;
+                    self.trace_state = self
+                        .workspace
+                        .read_parent(
+                            self.graph,
+                            self.trace_row - self.block_start,
+                            self.trace_state as usize,
+                        )
+                        .ok_or(Error::ReplayMismatch)?;
                 }
                 if self.trace_row == self.block_start {
                     if self.block_start == 0 {

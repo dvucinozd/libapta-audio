@@ -15,10 +15,11 @@ through `apta-native analyze --music` and strict result validation.
 Ruzina's [host preview branch](https://github.com/dvucinozd/Ruzina/commit/5630f8032c6c340d28cfa90d50396bdc9d7810d4)
 now exercises the stopped-deck WAV waveform/BPM preview before EOF, PLAY while a
 broker read is pending, replacement, media loss and ordinary verified delivery.
-The next product step is to measure the resident legacy firmware and bind the
-display preview to the actual deck owner. Use the
-[progress and publication contract](PRODUCT-GRID-CONTRACT.md) and the
-[s291 resident memory observations](PRODUCT-RESIDENT-MEMORY-20261210.md).
+The [s292 resident observation](PRODUCT-S292-RESIDENT-20261210.md) confirms the
+current traceback allocation exceeds free PSRAM and records the smaller
+packed host workspace. The next measurement is target throughput and
+coexistence. The display preview still needs wiring to the actual deck owner
+under the [progress and publication contract](PRODUCT-GRID-CONTRACT.md).
 
 ## Current continuation plan — 2026-10-31
 
