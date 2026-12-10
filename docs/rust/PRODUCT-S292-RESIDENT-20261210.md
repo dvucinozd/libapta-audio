@@ -62,9 +62,8 @@ against the existing 256-row workspace, and partial blocks against an
 independent monolithic reference. The host checks also cover ties,
 cancellation in each phase, workspace reuse and unavailable paths.
 
-Next measure the actual target compute and concurrent-owner budget before
-enabling this path in firmware. Measure callback tail latency, underruns,
-PSRAM/internal/DMA free and largest blocks, and memory reclaimed on PLAY.
-The target needs an explicit reserve before admitting a job. Musical accuracy,
-checkpoint rights/provenance and the 5 s / 60 s / 50 ms product deadlines
-remain separate open gates.
+The [s293 target follow-up](PRODUCT-S293-PACKED-TARGET-20261210.md) measured
+the allocation, throughput, audio callback tail and memory recovery with
+both decks playing. It records the measured compute shortfall and the
+decision to continue with the stopped-deck preview. Musical accuracy,
+checkpoint provenance and the product deadlines remain open.

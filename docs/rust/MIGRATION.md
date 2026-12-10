@@ -12,14 +12,17 @@ unchanged tempo. A new snapshot with an incompatible grid withdraws the old
 downbeat. The desktop regression covers generated 30 s and 600 s stereo WAVs
 through `apta-native analyze --music` and strict result validation.
 
-Ruzina's [host preview branch](https://github.com/dvucinozd/Ruzina/commit/5630f8032c6c340d28cfa90d50396bdc9d7810d4)
+Ruzina's [host preview branch](https://github.com/dvucinozd/Ruzina/commit/c297032ac005ed5299806cbcb0686beddb9abee1)
 now exercises the stopped-deck WAV waveform/BPM preview before EOF, PLAY while a
-broker read is pending, replacement, media loss and ordinary verified delivery.
-The [s292 resident observation](PRODUCT-S292-RESIDENT-20261210.md) confirms the
-current traceback allocation exceeds free PSRAM and records the smaller
-packed host workspace. The next measurement is target throughput and
-coexistence. The display preview still needs wiring to the actual deck owner
-under the [progress and publication contract](PRODUCT-GRID-CONTRACT.md).
+broker read is pending, replacement, media loss and ordinary verified delivery
+with a ten-minute stereo input. The adapter also checks on the RV32 target.
+The [COM3 packed trace trial](PRODUCT-S293-PACKED-TARGET-20261210.md) measured
+5.54 MB of free PSRAM with both decks playing and the compact workspace
+allocated. The forward pass reached 1.18% of the full workload by the 60 s stop.
+Deck underruns stayed at zero and the audio callback maximum reached 8,040 µs.
+Keep this decoder as a host reference. Wire the stopped-deck preview to the
+legacy media owner and display under the
+[progress and publication contract](PRODUCT-GRID-CONTRACT.md).
 
 ## Current continuation plan — 2026-10-31
 
