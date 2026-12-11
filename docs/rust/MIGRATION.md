@@ -111,6 +111,13 @@ fallback recovered 129.84 BPM with identical results on all six prior
 WAVs. Two phases remained supported and the candidate emitted no
 grid. The host grid gate failed and COM3 was skipped.
 
+The [s315 waveform recurrence trial](PRODUCT-REAL-WAV-KICK-RECURRENCE-HOST-20261211.md)
+kept 129.84 BPM and the same two possible phases. Repeated centered
+kick-like waveforms selected the half-beat rival in all four quarters,
+with zero matched beats against the export at ±70 ms. All six earlier
+WAV receipts remained identical. The new cue was rejected on the host
+and COM3 timing was not run.
+
 ## Current continuation plan — 2026-10-31
 
 **BOARD_AVAILABLE; NATIVE_PACKAGE_INCOMPATIBLE.** The owner confirms COM3.
