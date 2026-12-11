@@ -181,6 +181,14 @@ with zero recorded deck underruns. The slower s326 scratch copy was
 reverted and signed s292 was restored.
 [Ruzina parallel PCM COM3 report](https://github.com/dvucinozd/Ruzina/blob/e167e0d848d5271e4b64a784f157a190a5a12d38/docs/reviews/2026-12-11-legacy-native-parallel-pcm.md)
 
+On 2026-12-12, s327 exercised USB and nine active worker cancellation
+phases with deck 2 playing. The longest worker stop was 17.434 ms,
+owner retirement 31.923 ms and panel withdrawal 46.273 ms. No task
+watchdog or deck underrun was recorded. One additional USB packet
+error remains open. WAV 02 expired at 70.632 s. The next performance
+work must preserve cooperative cancellation and audio priority.
+[Ruzina s327 COM3 report](https://github.com/dvucinozd/Ruzina/blob/e83cf9bf81ab9a2b8f6ed5c981378174237022d8/docs/reviews/2026-12-12-legacy-pcm-cancellation.md)
+
 ## Current continuation plan — 2026-10-31
 
 **BOARD_AVAILABLE; NATIVE_PACKAGE_INCOMPATIBLE.** The owner confirms COM3.
