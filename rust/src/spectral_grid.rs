@@ -27,7 +27,7 @@ const ZERO_PCM: [u8; 256] = [0; 256];
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct Result {
     pub tempo_millibpm: u32,
-    /// Absent when two supported beat phases remain ambiguous.
+    /// Absent when tempo has support but no grid phase can be admitted.
     pub grid: Option<SteadyGrid>,
 }
 
@@ -92,6 +92,8 @@ pub struct Analysis<B, S, M = PortableSqrt> {
     means: [f32; 2],
     best: (u32, f32),
     spectral_best: (u32, f32),
+    fundamental_tempo: u32,
+    quarter_tempi: [f32; 4],
     magnitude: core::marker::PhantomData<M>,
 }
 
@@ -99,7 +101,17 @@ pub struct Analysis<B, S, M = PortableSqrt> {
 enum Stage {
     Feed,
     Lag(u32),
-    Frequency { at: u32, last: u32, harmonic: bool },
+    Frequency {
+        at: u32,
+        last: u32,
+        harmonic: bool,
+    },
+    Quarter {
+        quarter: u8,
+        at: u32,
+        first: u32,
+        last: u32,
+    },
     Done(Result),
 }
 
@@ -155,6 +167,8 @@ where
             means: [0.0; 2],
             best: (0, 0.0),
             spectral_best: (0, 0.0),
+            fundamental_tempo: 0,
+            quarter_tempi: [0.0; 4],
             magnitude: core::marker::PhantomData,
         })
     }
@@ -382,7 +396,7 @@ where
                 Stage::Feed => self.finish_input()?,
                 Stage::Lag(lag) => self.score_lag(lag)?,
                 Stage::Frequency { at, last, harmonic } => {
-                    let power = self.power(at);
+                    let power = power(&self.bins.as_ref()[..self.written], at);
                     if power > self.spectral_best.1 {
                         self.spectral_best = (at, power);
                     }
@@ -394,6 +408,27 @@ where
                         };
                     } else {
                         self.finish_frequency(harmonic)?;
+                    }
+                }
+                Stage::Quarter {
+                    quarter,
+                    at,
+                    first,
+                    last,
+                } => {
+                    let power = power(self.quarter(quarter), at);
+                    if power > self.spectral_best.1 {
+                        self.spectral_best = (at, power);
+                    }
+                    if at < last {
+                        self.stage = Stage::Quarter {
+                            quarter,
+                            at: at + 1,
+                            first,
+                            last,
+                        };
+                    } else {
+                        self.finish_quarter(quarter, first, last)?;
                     }
                 }
             }
@@ -471,36 +506,15 @@ where
         Ok(())
     }
 
-    fn power(&self, k: u32) -> f32 {
-        let angle = core::f64::consts::TAU * f64::from(k) / (self.written as f64 * 4.0);
-        let coeff = (2.0 * libm::cos(angle)) as f32;
-        let (mut current, mut last) = (0.0, 0.0);
-        for bin in &self.bins.as_ref()[..self.written] {
-            let value = bin[2] + coeff * current - last;
-            last = current;
-            current = value;
-        }
-        current * current + last * last - coeff * current * last
-    }
-
     #[inline(never)]
     fn finish_frequency(&mut self, harmonic: bool) -> Fallible<(), Error> {
-        let (index, power) = self.spectral_best;
-        if index == 0 || power <= 0.0 {
+        let (index, peak_power) = self.spectral_best;
+        if index == 0 || peak_power <= 0.0 {
             return Err(Error::NotAvailable);
         }
-        let before = libm::sqrtf(self.power(index - 1).max(0.0));
-        let peak = libm::sqrtf(power);
-        let after = libm::sqrtf(self.power(index + 1).max(0.0));
-        let denom = before - 2.0 * peak + after;
-        let correction = if denom < 0.0 {
-            (0.5 * (before - after) / denom).clamp(-0.5, 0.5)
-        } else {
-            0.0
-        };
         let harmonic_order = if harmonic { 2.0 } else { 1.0 };
-        let period =
-            self.written as f64 * 4.0 * harmonic_order / (f64::from(index) + f64::from(correction));
+        let frequency = refine_bin(&self.bins.as_ref()[..self.written], index, peak_power);
+        let period = self.written as f64 * 4.0 * harmonic_order / frequency;
         let tempo = (f64::from(BPM_PER_HOP) / period * 1000.0 + 0.5) as u32;
         if !(40_000..=300_000).contains(&tempo) {
             return Err(Error::NotAvailable);
@@ -517,6 +531,7 @@ where
                 if at > last {
                     return Err(Error::NotAvailable);
                 }
+                self.fundamental_tempo = tempo;
                 self.spectral_best = (0, 0.0);
                 self.stage = Stage::Frequency {
                     at,
@@ -525,6 +540,7 @@ where
                 };
                 return Ok(());
             }
+            Err(Error::NotAvailable) => return self.start_quarter(0),
             other => other?,
         };
         let grid = match phase {
@@ -535,6 +551,55 @@ where
         self.stage = Stage::Done(Result {
             tempo_millibpm: tempo,
             grid,
+        });
+        Ok(())
+    }
+
+    fn quarter(&self, quarter: u8) -> &[[f32; 3]] {
+        let quarter = usize::from(quarter);
+        &self.bins.as_ref()[quarter * self.written / 4..(quarter + 1) * self.written / 4]
+    }
+
+    fn start_quarter(&mut self, quarter: u8) -> Fallible<(), Error> {
+        let bins = self.quarter(quarter).len() as f64;
+        let center =
+            f64::from(self.fundamental_tempo) * (bins * 4.0) / (1000.0 * f64::from(BPM_PER_HOP));
+        let first = libm::ceil(center * 0.99) as u32;
+        let last = (center * 1.01) as u32;
+        if first + 1 >= last {
+            return Err(Error::NotAvailable);
+        }
+        self.spectral_best = (0, 0.0);
+        self.stage = Stage::Quarter {
+            quarter,
+            at: first,
+            first,
+            last,
+        };
+        Ok(())
+    }
+
+    fn finish_quarter(&mut self, quarter: u8, first: u32, last: u32) -> Fallible<(), Error> {
+        let (index, peak_power) = self.spectral_best;
+        if index <= first || index >= last {
+            return Err(Error::NotAvailable);
+        }
+        let bins = self.quarter(quarter);
+        let energy = bins.iter().map(|bin| bin[2] * bin[2]).sum::<f32>();
+        if energy <= 0.0 || 2.0 * peak_power < 0.02 * bins.len() as f32 * energy {
+            return Err(Error::NotAvailable);
+        }
+        let refined = refine_bin(bins, index, peak_power);
+        let tempo = f64::from(BPM_PER_HOP) * refined / (bins.len() as f64 * 4.0);
+        self.quarter_tempi[usize::from(quarter)] = tempo as f32;
+        if quarter < 3 {
+            return self.start_quarter(quarter + 1);
+        }
+        let tempo = agreed_tempo(self.quarter_tempi)?;
+        // Local periodicity supports a tempo without requiring a shared grid phase.
+        self.stage = Stage::Done(Result {
+            tempo_millibpm: tempo,
+            grid: None,
         });
         Ok(())
     }
@@ -614,6 +679,41 @@ where
         };
         Ok(SteadyGrid { grid, meter })
     }
+}
+
+fn power(bins: &[[f32; 3]], k: u32) -> f32 {
+    let angle = core::f64::consts::TAU * f64::from(k) / (bins.len() as f64 * 4.0);
+    let coeff = (2.0 * libm::cos(angle)) as f32;
+    let (mut current, mut last) = (0.0, 0.0);
+    for bin in bins {
+        let value = bin[2] + coeff * current - last;
+        last = current;
+        current = value;
+    }
+    current * current + last * last - coeff * current * last
+}
+
+fn refine_bin(bins: &[[f32; 3]], index: u32, peak_power: f32) -> f64 {
+    let before = libm::sqrtf(power(bins, index - 1).max(0.0));
+    let peak = libm::sqrtf(peak_power);
+    let after = libm::sqrtf(power(bins, index + 1).max(0.0));
+    let denom = before - 2.0 * peak + after;
+    let correction = if denom < 0.0 {
+        (0.5 * (before - after) / denom).clamp(-0.5, 0.5)
+    } else {
+        0.0
+    };
+    f64::from(index) + f64::from(correction)
+}
+
+fn agreed_tempo(tempi: [f32; 4]) -> Fallible<u32, Error> {
+    let mean = tempi.iter().sum::<f32>() * 0.25;
+    let low = tempi.into_iter().fold(f32::INFINITY, f32::min);
+    let high = tempi.into_iter().fold(0.0, f32::max);
+    if !(40.0..=300.0).contains(&mean) || high - low > 0.01 * mean {
+        return Err(Error::NotAvailable);
+    }
+    Ok((mean * 1000.0 + 0.5) as u32)
 }
 
 #[inline(always)]
@@ -760,6 +860,50 @@ fn select_phase(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn quarter_tempo_needs_local_periodicity_and_agreement() {
+        const BINS: usize = 16_384;
+        let run = |tone: Option<f64>| {
+            let mut analyzer = Analysis::<_, _, PortableSqrt>::new(
+                48_000,
+                48_000,
+                [[0.0; 3]; BINS],
+                [0.0; MAX_BEATS],
+            )
+            .unwrap();
+            let mut random = 1u32;
+            for (index, bin) in analyzer.bins.iter_mut().enumerate() {
+                random = random.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+                bin[2] = match tone {
+                    Some(bpm) => {
+                        let phase = (index as f64 * bpm / f64::from(BPM_PER_HOP))
+                            + 0.3 * (index / (BINS / 4)) as f64;
+                        libm::cos(phase * core::f64::consts::TAU) as f32
+                    }
+                    None => random as i32 as f32 / i32::MAX as f32,
+                };
+            }
+            analyzer.written = BINS;
+            analyzer.consumed = analyzer.frames;
+            analyzer.fundamental_tempo = 120_000;
+            analyzer.start_quarter(0)?;
+            loop {
+                if let Some(result) = analyzer.step(1)? {
+                    return Ok(result);
+                }
+            }
+        };
+        let result = run(Some(120.0)).unwrap();
+        assert!(result.tempo_millibpm.abs_diff(120_000) < 50);
+        assert!(result.grid.is_none());
+        assert_eq!(run(Some(121.24)), Err(Error::NotAvailable));
+        assert_eq!(run(None), Err(Error::NotAvailable));
+        assert_eq!(
+            agreed_tempo([119.3, 119.5, 120.5, 120.7]),
+            Err(Error::NotAvailable)
+        );
+    }
 
     #[test]
     fn packed_stereo_groups_match_samplewise_ingest_across_reads() {
