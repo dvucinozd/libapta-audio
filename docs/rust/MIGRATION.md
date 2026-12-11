@@ -71,6 +71,11 @@ picked the true phase when only that phase had periodic accents, and
 picked the rival when only the rival did. The GTZAN development scan
 provided eight two-phase comparisons and zero publication ties.
 
+The [harmonic phrase check](PRODUCT-WAV-HARMONIC-PHRASE-PHASE-20261211.md)
+selected the half-beat rival on the fourth song. Deliberately syncopated
+harmonic controls reproduced that failure, and the separate GTZAN and
+ASAP development pools yielded no new correct resolutions.
+
 ## Current continuation plan — 2026-10-31
 
 **BOARD_AVAILABLE; NATIVE_PACKAGE_INCOMPATIBLE.** The owner confirms COM3.
