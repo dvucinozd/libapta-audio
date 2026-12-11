@@ -8,16 +8,19 @@ use crate::{
 };
 
 const RATE: u32 = 12_000;
-const HOP: usize = 64;
+const HOP: usize = 128;
 const FFT: usize = 512;
 const HALF: usize = FFT / 2;
 const WINDOW_START: usize = FFT;
 const TWIDDLE_START: usize = WINDOW_START + FFT;
 const PREVIOUS_START: usize = TWIDDLE_START + FFT;
-const ANALYZED_BINS: usize = 214;
+const LAST_BASS: usize = 250 * FFT / RATE as usize;
+const ANALYZED_BINS: usize = 5_000 * FFT / RATE as usize + 1;
 const SCRATCH_END: usize = PREVIOUS_START + ANALYZED_BINS;
 const BPM_PER_HOP: f32 = 60.0 * RATE as f32 / HOP as f32;
-const MAX_PHASE: usize = 282;
+const MIN_LAG: u32 = (60 * RATE).div_ceil(300 * HOP as u32);
+const MAX_LAG: u32 = 60 * RATE / (40 * HOP as u32);
+const MAX_PHASE: usize = MAX_LAG as usize + 1;
 const Q32: f64 = 4_294_967_296.0;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -58,7 +61,20 @@ impl Complex {
     }
 }
 
-pub struct Analysis<B, S> {
+/// Square root for finite, nonnegative spectral power.
+pub trait MagnitudeSqrt {
+    fn sqrt(value: f32) -> f32;
+}
+
+pub struct PortableSqrt;
+
+impl MagnitudeSqrt for PortableSqrt {
+    fn sqrt(value: f32) -> f32 {
+        libm::sqrtf(value)
+    }
+}
+
+pub struct Analysis<B, S, M = PortableSqrt> {
     bins: B,
     strengths: S,
     rate: u32,
@@ -74,6 +90,7 @@ pub struct Analysis<B, S> {
     means: [f32; 2],
     best: (u32, f32),
     spectral_best: (u32, f32),
+    magnitude: core::marker::PhantomData<M>,
 }
 
 #[derive(Clone, Copy)]
@@ -84,7 +101,12 @@ enum Stage {
     Done(Result),
 }
 
-impl<B: AsRef<[[f32; 3]]> + AsMut<[[f32; 3]]>, S: AsRef<[f32]> + AsMut<[f32]>> Analysis<B, S> {
+impl<B, S, M> Analysis<B, S, M>
+where
+    B: AsRef<[[f32; 3]]> + AsMut<[[f32; 3]]>,
+    S: AsRef<[f32]> + AsMut<[f32]>,
+    M: MagnitudeSqrt,
+{
     pub fn required_bins(rate: u32, frames: u64) -> Fallible<usize, Error> {
         if !matches!(rate, 44_100 | 48_000) || frames == 0 || frames > u64::from(rate) * 600 {
             return Err(Error::InvalidArgument);
@@ -130,6 +152,7 @@ impl<B: AsRef<[[f32; 3]]> + AsMut<[[f32; 3]]>, S: AsRef<[f32]> + AsMut<[f32]>> A
             means: [0.0; 2],
             best: (0, 0.0),
             spectral_best: (0, 0.0),
+            magnitude: core::marker::PhantomData,
         })
     }
 
@@ -232,7 +255,7 @@ impl<B: AsRef<[[f32; 3]]> + AsMut<[[f32; 3]]>, S: AsRef<[f32]> + AsMut<[f32]>> A
         let mut spectrum = [Complex::default(); HALF];
         for i in 0..HALF {
             let even = i * 2;
-            let j = (i as u8).reverse_bits() as usize;
+            let j = i.reverse_bits() >> (usize::BITS - HALF.ilog2());
             spectrum[j] = Complex {
                 re: tables[(self.pcm_index + even) & (FFT - 1)] * tables[WINDOW_START + even],
                 im: tables[(self.pcm_index + even + 1) & (FFT - 1)]
@@ -242,10 +265,11 @@ impl<B: AsRef<[[f32; 3]]> + AsMut<[[f32; 3]]>, S: AsRef<[f32]> + AsMut<[f32]>> A
         let mut width = 2;
         while width <= HALF {
             let half = width / 2;
+            let stride = FFT / width;
             for block in spectrum.chunks_exact_mut(width) {
                 for i in 0..half {
                     let left = block[i];
-                    let right = block[i + half].mul(twiddle(i * FFT / width));
+                    let right = block[i + half].mul(twiddle(i * stride));
                     block[i] = left.add(right);
                     block[i + half] = left.sub(right);
                 }
@@ -267,17 +291,20 @@ impl<B: AsRef<[[f32; 3]]> + AsMut<[[f32; 3]]>, S: AsRef<[f32]> + AsMut<[f32]>> A
                 im: -w.re,
             });
             let joined = sum.add(dif);
-            let value =
-                log_one_plus(0.5 * libm::sqrtf(joined.re * joined.re + joined.im * joined.im));
+            let value = log_one_plus(0.5 * M::sqrt(joined.re * joined.re + joined.im * joined.im));
             let change = (value - *last).max(0.0);
             *last = value;
-            if k <= 10 {
+            if k <= LAST_BASS {
                 bass += change;
             } else {
                 upper += change;
             }
         }
-        self.bins.as_mut()[self.written] = [bass * 0.1, upper / 203.0, 0.0];
+        self.bins.as_mut()[self.written] = [
+            bass / LAST_BASS as f32,
+            upper / (ANALYZED_BINS - 1 - LAST_BASS) as f32,
+            0.0,
+        ];
         self.written += 1;
     }
 
@@ -334,7 +361,7 @@ impl<B: AsRef<[[f32; 3]]> + AsMut<[[f32; 3]]>, S: AsRef<[f32]> + AsMut<[f32]>> A
             bin[1] *= self.means[1];
             bin[2] = bin[0] + bin[1];
         }
-        self.stage = Stage::Lag(38);
+        self.stage = Stage::Lag(MIN_LAG);
         Ok(())
     }
 
@@ -353,7 +380,7 @@ impl<B: AsRef<[[f32; 3]]> + AsMut<[[f32; 3]]>, S: AsRef<[f32]> + AsMut<[f32]>> A
         if score > self.best.1 {
             self.best = (lag, score);
         }
-        if lag < 281 {
+        if lag < MAX_LAG {
             self.stage = Stage::Lag(lag + 1);
             return Ok(());
         }
