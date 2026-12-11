@@ -76,6 +76,16 @@ selected the half-beat rival on the fourth song. Deliberately syncopated
 harmonic controls reproduced that failure, and the separate GTZAN and
 ASAP development pools yielded no new correct resolutions.
 
+The Ruzina legacy Rust WAV path publishes final tempo alone when two beat
+phases remain supported. On the four-song host and COM3 cohort, three grids
+matched the reference at beat F1 1.000 (±70 ms). The fourth displayed
+142.04 BPM with no grid or meter. All four panel updates arrived within
+39 s. Across these WAVs and the ten-minute 24-bit control, PLAY during an
+active read cleared the preview within 45.855 ms. The control matched the
+host fingerprint but its final candidate expired at 71.622 s. The
+ten-minute deadline and wider music validation remain open.
+[Ruzina COM3 report](https://github.com/dvucinozd/Ruzina/blob/d54318ed70e64a21e8ab9f8892aa6d8c80ae98ba/docs/reviews/2026-12-11-legacy-wav-tempo-only.md)
+
 ## Current continuation plan — 2026-10-31
 
 **BOARD_AVAILABLE; NATIVE_PACKAGE_INCOMPATIBLE.** The owner confirms COM3.
