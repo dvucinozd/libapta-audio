@@ -99,7 +99,7 @@ pub struct Analysis<B, S, M = PortableSqrt> {
 enum Stage {
     Feed,
     Lag(u32),
-    Frequency { at: u32, last: u32 },
+    Frequency { at: u32, last: u32, harmonic: bool },
     Done(Result),
 }
 
@@ -211,12 +211,40 @@ where
             self.silence(pcm.len() / (WIDTH * channels));
             return Ok(());
         }
+        if WIDTH == 3 && channels == 2 && self.rate == 4 * RATE {
+            self.push_s24_stereo_48k(pcm);
+            return Ok(());
+        }
         for frame in pcm.chunks_exact(WIDTH * channels) {
             let first = decode(frame);
             let last = decode(&frame[(channels - 1) * WIDTH..]);
             self.sample((first as f32 + last as f32) * (scale * 0.5));
         }
         Ok(())
+    }
+
+    fn push_s24_stereo_48k(&mut self, mut pcm: &[u8]) {
+        fn mono(frame: &[u8]) -> f32 {
+            let left = i32::from_le_bytes([0, frame[0], frame[1], frame[2]]) >> 8;
+            let right = i32::from_le_bytes([0, frame[3], frame[4], frame[5]]) >> 8;
+            (left as f32 + right as f32) * (0.5 / 8_388_608.0)
+        }
+
+        while !pcm.is_empty() && self.input_count != 0 {
+            let (frame, remaining) = pcm.split_at(6);
+            self.sample(mono(frame));
+            pcm = remaining;
+        }
+        let groups = pcm.chunks_exact(24);
+        let remainder = groups.remainder();
+        self.consumed += ((pcm.len() - remainder.len()) / 6) as u64;
+        for group in groups {
+            let sum = ((0.0 + mono(group)) + mono(&group[6..])) + mono(&group[12..]);
+            self.append((sum + mono(&group[18..])) * 0.25);
+        }
+        for frame in remainder.chunks_exact(6) {
+            self.sample(mono(frame));
+        }
     }
 
     fn silence(&mut self, mut frames: usize) {
@@ -304,20 +332,14 @@ where
                     * tables[WINDOW_START + even + 1],
             };
         }
-        let mut width = 2;
-        while width <= HALF {
-            let half = width / 2;
-            let stride = FFT / width;
-            for block in spectrum.chunks_exact_mut(width) {
-                for i in 0..half {
-                    let left = block[i];
-                    let right = block[i + half].mul(twiddle(i * stride));
-                    block[i] = left.add(right);
-                    block[i + half] = left.sub(right);
-                }
-            }
-            width *= 2;
-        }
+        fft_stage::<2>(&mut spectrum, &twiddle);
+        fft_stage::<4>(&mut spectrum, &twiddle);
+        fft_stage::<8>(&mut spectrum, &twiddle);
+        fft_stage::<16>(&mut spectrum, &twiddle);
+        fft_stage::<32>(&mut spectrum, &twiddle);
+        fft_stage::<64>(&mut spectrum, &twiddle);
+        fft_stage::<128>(&mut spectrum, &twiddle);
+        fft_stage::<256>(&mut spectrum, &twiddle);
         let mut bass = 0.0;
         let mut upper = 0.0;
         for (k, last) in previous.iter_mut().enumerate().skip(1) {
@@ -359,15 +381,19 @@ where
                 Stage::Done(result) => return Ok(Some(result)),
                 Stage::Feed => self.finish_input()?,
                 Stage::Lag(lag) => self.score_lag(lag)?,
-                Stage::Frequency { at, last } => {
+                Stage::Frequency { at, last, harmonic } => {
                     let power = self.power(at);
                     if power > self.spectral_best.1 {
                         self.spectral_best = (at, power);
                     }
                     if at < last {
-                        self.stage = Stage::Frequency { at: at + 1, last };
+                        self.stage = Stage::Frequency {
+                            at: at + 1,
+                            last,
+                            harmonic,
+                        };
                     } else {
-                        self.stage = Stage::Done(self.finish()?);
+                        self.finish_frequency(harmonic)?;
                     }
                 }
             }
@@ -440,6 +466,7 @@ where
         self.stage = Stage::Frequency {
             at: libm::ceilf(centre * 0.975).max(1.0) as u32,
             last: (centre * 1.025) as u32,
+            harmonic: false,
         };
         Ok(())
     }
@@ -457,7 +484,7 @@ where
     }
 
     #[inline(never)]
-    fn finish(&mut self) -> Fallible<Result, Error> {
+    fn finish_frequency(&mut self, harmonic: bool) -> Fallible<(), Error> {
         let (index, power) = self.spectral_best;
         if index == 0 || power <= 0.0 {
             return Err(Error::NotAvailable);
@@ -471,19 +498,55 @@ where
         } else {
             0.0
         };
-        let period = self.written as f64 * 4.0 / (f64::from(index) + f64::from(correction));
+        let harmonic_order = if harmonic { 2.0 } else { 1.0 };
+        let period =
+            self.written as f64 * 4.0 * harmonic_order / (f64::from(index) + f64::from(correction));
         let tempo = (f64::from(BPM_PER_HOP) / period * 1000.0 + 0.5) as u32;
         if !(40_000..=300_000).contains(&tempo) {
             return Err(Error::NotAvailable);
         }
         let cells = (period + 0.5) as usize;
         let profiles = fold(&self.bins.as_ref()[..self.written], period, cells);
-        let Some(phase) = select_phase(&profiles, period, cells)? else {
-            return Ok(Result {
-                tempo_millibpm: tempo,
-                grid: None,
-            });
+        let phase = match select_phase(&profiles, period, cells) {
+            Err(Error::NotAvailable) if !harmonic => {
+                // Subdivisions can have a sharper spectral peak than the beat.
+                // Recheck support at the implied period before retaining its tempo.
+                let center = 8.0 * self.written as f64 / period;
+                let at = libm::ceil(center * 0.995) as u32;
+                let last = (center * 1.005) as u32;
+                if at > last {
+                    return Err(Error::NotAvailable);
+                }
+                self.spectral_best = (0, 0.0);
+                self.stage = Stage::Frequency {
+                    at,
+                    last,
+                    harmonic: true,
+                };
+                return Ok(());
+            }
+            other => other?,
         };
+        let grid = match phase {
+            Some(phase) if !harmonic => Some(self.grid_for_phase(period, cells, tempo, phase)?),
+            // Only the original search can admit a grid. The retry supplies tempo.
+            _ => None,
+        };
+        self.stage = Stage::Done(Result {
+            tempo_millibpm: tempo,
+            grid,
+        });
+        Ok(())
+    }
+
+    #[inline(never)]
+    fn grid_for_phase(
+        &mut self,
+        period: f64,
+        cells: usize,
+        tempo: u32,
+        phase: usize,
+    ) -> Fallible<SteadyGrid, Error> {
         let frames_per_bin = f64::from(self.rate) * HOP as f64 / f64::from(RATE);
         let period_frames = period * frames_per_bin;
         let anchor = phase as f64 / cells as f64 * period_frames;
@@ -549,10 +612,23 @@ where
         } else {
             None
         };
-        Ok(Result {
-            tempo_millibpm: tempo,
-            grid: Some(SteadyGrid { grid, meter }),
-        })
+        Ok(SteadyGrid { grid, meter })
+    }
+}
+
+#[inline(always)]
+fn fft_stage<const WIDTH: usize>(
+    spectrum: &mut [Complex; HALF],
+    twiddle: &impl Fn(usize) -> Complex,
+) {
+    for block in spectrum.chunks_exact_mut(WIDTH) {
+        let (left, right) = block.split_at_mut(WIDTH / 2);
+        for (i, (left, right)) in left.iter_mut().zip(right).enumerate() {
+            let a = *left;
+            let b = right.mul(twiddle(i * (FFT / WIDTH)));
+            *left = a.add(b);
+            *right = a.sub(b);
+        }
     }
 }
 
@@ -684,6 +760,44 @@ fn select_phase(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn packed_stereo_groups_match_samplewise_ingest_across_reads() {
+        let chunks = [1, 2, 1, 3, 5, 2047, 17, 1001];
+        let frame_count = chunks.iter().sum::<usize>();
+        let new_analyzer = || {
+            Analysis::<_, _, PortableSqrt>::new(
+                48_000,
+                frame_count as u64,
+                [[0.0; 3]; 16],
+                [0.0; MAX_BEATS],
+            )
+            .unwrap()
+        };
+        let mut fast = new_analyzer();
+        let mut reference = new_analyzer();
+        let mut random = 1u32;
+        let mut pcm = [0; 2047 * 6];
+        let mut decoded = [0.0; 2047 * 2];
+        for count in chunks {
+            for (packed, sample) in pcm[..count * 6].chunks_exact_mut(3).zip(&mut decoded) {
+                random = random.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+                let value = (random as i32) >> 8;
+                packed.copy_from_slice(&value.to_le_bytes()[..3]);
+                *sample = value as f32 * (1.0 / 8_388_608.0);
+            }
+            fast.push_integer_pcm(Encoding::S24, &pcm[..count * 6], 2)
+                .unwrap();
+            reference.push(&decoded[..count * 2], 2).unwrap();
+            assert_eq!(fast.consumed, reference.consumed);
+            assert_eq!(fast.input_phase, reference.input_phase);
+            assert_eq!(fast.input_count, reference.input_count);
+            assert_eq!(fast.input_sum, reference.input_sum);
+            assert_eq!(fast.pending, reference.pending);
+            assert_eq!(fast.bins, reference.bins);
+            assert_eq!(fast.strengths[..FFT], reference.strengths[..FFT]);
+        }
+    }
 
     #[test]
     fn integer_silence_preserves_resampling_across_uneven_reads() {
