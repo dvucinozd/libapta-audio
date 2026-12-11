@@ -22,6 +22,7 @@ const MIN_LAG: u32 = (60 * RATE).div_ceil(300 * HOP as u32);
 const MAX_LAG: u32 = 60 * RATE / (40 * HOP as u32);
 const MAX_PHASE: usize = MAX_LAG as usize + 1;
 const Q32: f64 = 4_294_967_296.0;
+const ZERO_PCM: [u8; 256] = [0; 256];
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct Result {
@@ -84,6 +85,7 @@ pub struct Analysis<B, S, M = PortableSqrt> {
     input_sum: f32,
     input_count: u32,
     pcm_index: usize,
+    quiet_samples: usize,
     pending: usize,
     written: usize,
     stage: Stage,
@@ -146,6 +148,7 @@ where
             input_sum: 0.0,
             input_count: 0,
             pcm_index: 0,
+            quiet_samples: FFT,
             pending: FFT / 2,
             written: 0,
             stage: Stage::Feed,
@@ -201,12 +204,39 @@ where
             return Err(Error::InvalidArgument);
         }
         self.check_input(pcm.len() / WIDTH, channels)?;
+        if pcm
+            .chunks(ZERO_PCM.len())
+            .all(|block| block == &ZERO_PCM[..block.len()])
+        {
+            self.silence(pcm.len() / (WIDTH * channels));
+            return Ok(());
+        }
         for frame in pcm.chunks_exact(WIDTH * channels) {
             let first = decode(frame);
             let last = decode(&frame[(channels - 1) * WIDTH..]);
             self.sample((first as f32 + last as f32) * (scale * 0.5));
         }
         Ok(())
+    }
+
+    fn silence(&mut self, mut frames: usize) {
+        // Finish the resampler group containing earlier PCM before advancing the zero run.
+        while frames != 0 && self.input_count != 0 {
+            self.sample(0.0);
+            frames -= 1;
+        }
+        if frames == 0 {
+            return;
+        }
+        let advance = u64::from(self.input_phase) + frames as u64 * u64::from(RATE);
+        let rate = u64::from(self.rate);
+        self.input_phase = (advance % rate) as u32;
+        // The remainder at the last output was strictly less than RATE.
+        self.input_count = self.input_phase / RATE;
+        self.consumed += frames as u64;
+        for _ in 0..advance / rate {
+            self.append(0.0);
+        }
     }
 
     fn check_input(&self, samples: usize, channels: usize) -> Fallible<(), Error> {
@@ -236,12 +266,24 @@ where
     fn append(&mut self, sample: f32) {
         self.strengths.as_mut()[self.pcm_index] = sample;
         self.pcm_index = (self.pcm_index + 1) & (FFT - 1);
+        self.quiet_samples = if sample == 0.0 {
+            (self.quiet_samples + 1).min(FFT)
+        } else {
+            0
+        };
         self.pending -= 1;
         if self.pending != 0 {
             return;
         }
         self.pending = HOP;
-        self.write_spectrum();
+        if self.quiet_samples == FFT {
+            // A zero window has no positive flux, including the first one after sound.
+            self.strengths.as_mut()[PREVIOUS_START..SCRATCH_END].fill(0.0);
+            self.bins.as_mut()[self.written] = [0.0; 3];
+            self.written += 1;
+        } else {
+            self.write_spectrum();
+        }
     }
 
     #[inline(never)]
@@ -642,6 +684,42 @@ fn select_phase(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn integer_silence_preserves_resampling_across_uneven_reads() {
+        let chunks = [(3, true), (2, false), (1, false), (4093, false), (7, true)];
+        let frames = chunks.iter().map(|(frames, _)| frames).sum::<usize>();
+        for rate in [44_100, 48_000] {
+            let new_analyzer = || {
+                Analysis::<_, _, PortableSqrt>::new(
+                    rate,
+                    frames as u64,
+                    [[0.0; 3]; 16],
+                    [0.0; MAX_BEATS],
+                )
+                .unwrap()
+            };
+            let mut fast = new_analyzer();
+            let mut reference = new_analyzer();
+            let mut pcm = [0; 4093 * 3];
+            for (count, impulse) in chunks {
+                pcm[2] = if impulse { 0x40 } else { 0 };
+                fast.push_integer_pcm(Encoding::S24, &pcm[..count * 3], 1)
+                    .unwrap();
+                for frame in 0..count {
+                    reference.sample(if frame == 0 && impulse { 0.5 } else { 0.0 });
+                }
+                assert_eq!(fast.consumed, reference.consumed);
+                assert_eq!(fast.input_phase, reference.input_phase);
+                assert_eq!(fast.input_count, reference.input_count);
+                assert_eq!(fast.input_sum, reference.input_sum);
+                assert_eq!(fast.pending, reference.pending);
+                assert_eq!(fast.written, reference.written);
+                assert_eq!(fast.bins, reference.bins);
+                assert_eq!(fast.strengths[..FFT], reference.strengths[..FFT]);
+            }
+        }
+    }
 
     #[test]
     fn withholds_grid_when_both_phases_have_nearly_equal_support() {
