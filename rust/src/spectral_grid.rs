@@ -11,6 +11,11 @@ const RATE: u32 = 12_000;
 const HOP: usize = 64;
 const FFT: usize = 512;
 const HALF: usize = FFT / 2;
+const WINDOW_START: usize = FFT;
+const TWIDDLE_START: usize = WINDOW_START + FFT;
+const PREVIOUS_START: usize = TWIDDLE_START + FFT;
+const ANALYZED_BINS: usize = 214;
+const SCRATCH_END: usize = PREVIOUS_START + ANALYZED_BINS;
 const BPM_PER_HOP: f32 = 60.0 * RATE as f32 / HOP as f32;
 const MAX_PHASE: usize = 282;
 const Q32: f64 = 4_294_967_296.0;
@@ -62,12 +67,8 @@ pub struct Analysis<B, S> {
     input_phase: u32,
     input_sum: f32,
     input_count: u32,
-    pcm: [f32; FFT],
     pcm_index: usize,
     pending: usize,
-    window: [f32; FFT],
-    twiddle: [Complex; HALF],
-    previous: [f32; 214],
     written: usize,
     stage: Stage,
     means: [f32; 2],
@@ -91,22 +92,28 @@ impl<B: AsRef<[[f32; 3]]> + AsMut<[[f32; 3]]>, S: AsRef<[f32]> + AsMut<[f32]>> A
         Ok((frames * u64::from(RATE) / u64::from(rate)) as usize / HOP + 1)
     }
 
-    pub fn new(rate: u32, frames: u64, bins: B, strengths: S) -> Fallible<Self, Error> {
+    pub fn new(rate: u32, frames: u64, bins: B, mut strengths: S) -> Fallible<Self, Error> {
         if bins.as_ref().len() < Self::required_bins(rate, frames)?
-            || strengths.as_ref().len() < MAX_BEATS
+            || strengths.as_ref().len() < MAX_BEATS.max(SCRATCH_END)
         {
             return Err(Error::BufferTooSmall);
         }
-        let window = core::array::from_fn(|i| {
-            0.5 - 0.5 * libm::cosf(core::f32::consts::TAU * i as f32 / FFT as f32)
-        });
-        let twiddle = core::array::from_fn(|i| {
+        // The FFT workspace shares the caller's beat-strength buffer. Strength
+        // measurement starts after the last spectrum, when these tables are dead.
+        let scratch = strengths.as_mut();
+        scratch[..WINDOW_START].fill(0.0);
+        scratch[PREVIOUS_START..SCRATCH_END].fill(0.0);
+        for (i, value) in scratch[WINDOW_START..TWIDDLE_START].iter_mut().enumerate() {
+            *value = 0.5 - 0.5 * libm::cosf(core::f32::consts::TAU * i as f32 / FFT as f32);
+        }
+        for (i, pair) in scratch[TWIDDLE_START..PREVIOUS_START]
+            .chunks_exact_mut(2)
+            .enumerate()
+        {
             let angle = -core::f32::consts::TAU * i as f32 / FFT as f32;
-            Complex {
-                re: libm::cosf(angle),
-                im: libm::sinf(angle),
-            }
-        });
+            pair[0] = libm::cosf(angle);
+            pair[1] = libm::sinf(angle);
+        }
         Ok(Self {
             bins,
             strengths,
@@ -116,12 +123,8 @@ impl<B: AsRef<[[f32; 3]]> + AsMut<[[f32; 3]]>, S: AsRef<[f32]> + AsMut<[f32]>> A
             input_phase: 0,
             input_sum: 0.0,
             input_count: 0,
-            pcm: [0.0; FFT],
             pcm_index: 0,
             pending: FFT / 2,
-            window,
-            twiddle,
-            previous: [0.0; 214],
             written: 0,
             stage: Stage::Feed,
             means: [0.0; 2],
@@ -208,20 +211,32 @@ impl<B: AsRef<[[f32; 3]]> + AsMut<[[f32; 3]]>, S: AsRef<[f32]> + AsMut<[f32]>> A
     }
 
     fn append(&mut self, sample: f32) {
-        self.pcm[self.pcm_index] = sample;
+        self.strengths.as_mut()[self.pcm_index] = sample;
         self.pcm_index = (self.pcm_index + 1) & (FFT - 1);
         self.pending -= 1;
         if self.pending != 0 {
             return;
         }
         self.pending = HOP;
+        self.write_spectrum();
+    }
+
+    #[inline(never)]
+    fn write_spectrum(&mut self) {
+        let (tables, previous) =
+            self.strengths.as_mut()[..SCRATCH_END].split_at_mut(PREVIOUS_START);
+        let twiddle = |k| Complex {
+            re: tables[TWIDDLE_START + 2 * k],
+            im: tables[TWIDDLE_START + 2 * k + 1],
+        };
         let mut spectrum = [Complex::default(); HALF];
         for i in 0..HALF {
             let even = i * 2;
             let j = (i as u8).reverse_bits() as usize;
             spectrum[j] = Complex {
-                re: self.pcm[(self.pcm_index + even) & (FFT - 1)] * self.window[even],
-                im: self.pcm[(self.pcm_index + even + 1) & (FFT - 1)] * self.window[even + 1],
+                re: tables[(self.pcm_index + even) & (FFT - 1)] * tables[WINDOW_START + even],
+                im: tables[(self.pcm_index + even + 1) & (FFT - 1)]
+                    * tables[WINDOW_START + even + 1],
             };
         }
         let mut width = 2;
@@ -230,7 +245,7 @@ impl<B: AsRef<[[f32; 3]]> + AsMut<[[f32; 3]]>, S: AsRef<[f32]> + AsMut<[f32]>> A
             for block in spectrum.chunks_exact_mut(width) {
                 for i in 0..half {
                     let left = block[i];
-                    let right = block[i + half].mul(self.twiddle[i * FFT / width]);
+                    let right = block[i + half].mul(twiddle(i * FFT / width));
                     block[i] = left.add(right);
                     block[i + half] = left.sub(right);
                 }
@@ -239,22 +254,23 @@ impl<B: AsRef<[[f32; 3]]> + AsMut<[[f32; 3]]>, S: AsRef<[f32]> + AsMut<[f32]>> A
         }
         let mut bass = 0.0;
         let mut upper = 0.0;
-        for k in 1..self.previous.len() {
+        for (k, last) in previous.iter_mut().enumerate().skip(1) {
             let a = spectrum[k];
             let b = Complex {
                 re: spectrum[HALF - k].re,
                 im: -spectrum[HALF - k].im,
             };
             let sum = a.add(b);
+            let w = twiddle(k);
             let dif = a.sub(b).mul(Complex {
-                re: self.twiddle[k].im,
-                im: -self.twiddle[k].re,
+                re: w.im,
+                im: -w.re,
             });
             let joined = sum.add(dif);
             let value =
                 log_one_plus(0.5 * libm::sqrtf(joined.re * joined.re + joined.im * joined.im));
-            let change = (value - self.previous[k]).max(0.0);
-            self.previous[k] = value;
+            let change = (value - *last).max(0.0);
+            *last = value;
             if k <= 10 {
                 bass += change;
             } else {
@@ -371,6 +387,7 @@ impl<B: AsRef<[[f32; 3]]> + AsMut<[[f32; 3]]>, S: AsRef<[f32]> + AsMut<[f32]>> A
         current * current + last * last - coeff * current * last
     }
 
+    #[inline(never)]
     fn finish(&mut self) -> Fallible<Result, Error> {
         let (index, power) = self.spectral_best;
         if index == 0 || power <= 0.0 {
