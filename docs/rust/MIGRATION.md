@@ -136,6 +136,15 @@ result in 58.624 s, as on host. All three active READ(10) cancellations
 withdrew the preview within 46.737 ms. Signed s292 was restored.
 [Ruzina s317 COM3 report](https://github.com/dvucinozd/Ruzina/blob/39c3820f3d046a38a6f99edd451aa765b69690bb/docs/reviews/2026-12-11-legacy-wav-real-music-cohort.md)
 
+The s318 COM3 follow-up recovered 123.10 BPM for WAV 02 (reference
+123.08). The whole-track phase checks failed, but all four quarter
+period estimates agreed closely enough to publish tempo without grid
+or meter. Nine other WAV receipts stayed byte-identical on the host.
+COM3 drew the final BPM in 57.571 s and 57.542 s. PLAY during active
+READ(10) withdrew the two previews in 34.480 ms and 44.718 ms.
+Signed s292 was restored.
+[Ruzina s318 COM3 report](https://github.com/dvucinozd/Ruzina/blob/66a87c2a6feb9d6edfc5fd96226a6e016afeec21/docs/reviews/2026-12-11-legacy-wav02-tempo-only.md)
+
 ## Current continuation plan — 2026-10-31
 
 **BOARD_AVAILABLE; NATIVE_PACKAGE_INCOMPATIBLE.** The owner confirms COM3.
