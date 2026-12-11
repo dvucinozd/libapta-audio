@@ -104,6 +104,13 @@ Both active READ(10) cancellations passed at 35.793 ms and 41.078 ms
 to the panel. Signed s292 was restored.
 [Ruzina s313 COM3 report](https://github.com/dvucinozd/Ruzina/blob/018b9c668f02ffc10e975d2c778b327fc06a3474/docs/reviews/2026-12-11-legacy-wav-real-music-24bit.md)
 
+The [s314 host diagnosis](PRODUCT-REAL-WAV-HARMONIC-FALLBACK-HOST-20261211.md)
+found that a small period error broke whole-track phase support and
+caused the analyzer to discard its tempo estimate. A second-harmonic
+fallback recovered 129.84 BPM with identical results on all six prior
+WAVs. Two phases remained supported and the candidate emitted no
+grid. The host grid gate failed and COM3 was skipped.
+
 ## Current continuation plan — 2026-10-31
 
 **BOARD_AVAILABLE; NATIVE_PACKAGE_INCOMPATIBLE.** The owner confirms COM3.
