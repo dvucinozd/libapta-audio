@@ -54,6 +54,12 @@ publications. Its shared phase still agreed with the reference throughout
 those songs in a post-run diagnostic. Track phase hypotheses through all
 quarters before attempting the bounded target implementation.
 
+The [persistent-phase host pilot](PRODUCT-PERSISTENT-WAV-PHASE-HOST-20261211.md)
+distinguished louder subdivisions from true synthetic phase shifts and
+accepted three of the four development songs. Its ambiguity gate withheld
+the fourth song because two phases retained support through every quarter.
+COM3 remains gated on a passing host candidate.
+
 ## Current continuation plan — 2026-10-31
 
 **BOARD_AVAILABLE; NATIVE_PACKAGE_INCOMPATIBLE.** The owner confirms COM3.
