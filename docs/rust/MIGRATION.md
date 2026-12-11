@@ -82,9 +82,17 @@ matched the reference at beat F1 1.000 (±70 ms). The fourth displayed
 142.04 BPM with no grid or meter. All four panel updates arrived within
 39 s. Across these WAVs and the ten-minute 24-bit control, PLAY during an
 active read cleared the preview within 45.855 ms. The control matched the
-host fingerprint but its final candidate expired at 71.622 s. The
-ten-minute deadline and wider music validation remain open.
+host fingerprint but its final candidate expired at 71.622 s.
 [Ruzina COM3 report](https://github.com/dvucinozd/Ruzina/blob/d54318ed70e64a21e8ab9f8892aa6d8c80ae98ba/docs/reviews/2026-12-11-legacy-wav-tempo-only.md)
+
+The s312 follow-up skips exact digital silence during Rust PCM and FFT
+processing while preserving the original timing bins. Six host receipts
+matched s311 byte for byte. COM3 confirmed the ten-minute 24-bit control
+at 120.00 BPM, 1,200 beats and 3/4 in 56.365 s. Its PCM processing fell
+from 18.152 s to 4.222 s. Three music grids again matched the reference
+and WAV 04 displayed only 142.04 BPM. Every READ(10) PLAY trial cleared
+the panel within 43.420 ms. The board returned to s292.
+[Ruzina s312 COM3 report](https://github.com/dvucinozd/Ruzina/blob/b3dfb1dc784ccaf3910bf461e07deb471c9cc2e2/docs/reviews/2026-12-11-legacy-wav-silence-throughput.md)
 
 ## Current continuation plan — 2026-10-31
 
