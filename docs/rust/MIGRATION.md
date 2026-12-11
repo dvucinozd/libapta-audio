@@ -152,6 +152,14 @@ three final results were drawn in 56.331–57.970 s. PLAY during active
 READ(10) hid the previews in 31.929–39.783 ms. Signed s292 was restored.
 [Ruzina s319 COM3 report](https://github.com/dvucinozd/Ruzina/blob/41d1110e59aaab24c9320448d445e9b1feddfd8f/docs/reviews/2026-12-11-legacy-s318-three-wav-com3.md)
 
+The s320 COM3 trial reused the same s318 image with deck 2 playing.
+All three WAVs reached READY and remained without a native preview or
+final result for 60 s. Legacy media-owner admission requires both
+decks stopped. Mixer underrun counters stayed at zero. In separate
+trials starting deck 2 during an active scan withdrew the previews in
+37.481–45.739 ms. Signed s292 was restored.
+[Ruzina s320 COM3 report](https://github.com/dvucinozd/Ruzina/blob/d714431adc05498f17e4d7c6307679698f24bc77/docs/reviews/2026-12-11-legacy-s318-deck2-playing-com3.md)
+
 ## Current continuation plan — 2026-10-31
 
 **BOARD_AVAILABLE; NATIVE_PACKAGE_INCOMPATIBLE.** The owner confirms COM3.
