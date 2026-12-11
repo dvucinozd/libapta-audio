@@ -160,6 +160,17 @@ trials starting deck 2 during an active scan withdrew the previews in
 37.481–45.739 ms. Signed s292 was restored.
 [Ruzina s320 COM3 report](https://github.com/dvucinozd/Ruzina/blob/d714431adc05498f17e4d7c6307679698f24bc77/docs/reviews/2026-12-11-legacy-s318-deck2-playing-com3.md)
 
+The s321 and s322 COM3 trials enabled stopped-deck native analysis
+during playback on the other deck. The legacy owner guards each
+background turn with 250 ms of pitch-adjusted playback reserve.
+With 32 KiB high-speed USB reads, s322 processed 141.02–143.63 MB of
+172.80 MB per WAV before the deadline. None of the three results
+reached final BPM or grid. All active-read PLAY trials hid the
+preview in 36.170–43.339 ms with zero recorded deck underruns.
+The remaining limit is full-source throughput with playback active.
+Signed s292 was restored.
+[Ruzina s321/s322 COM3 report](https://github.com/dvucinozd/Ruzina/blob/89db9f5bbf5930cc03306f3529e0952966d43359/docs/reviews/2026-12-11-legacy-native-analysis-while-playing.md)
+
 ## Current continuation plan — 2026-10-31
 
 **BOARD_AVAILABLE; NATIVE_PACKAGE_INCOMPATIBLE.** The owner confirms COM3.
