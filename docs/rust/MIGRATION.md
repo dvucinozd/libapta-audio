@@ -145,6 +145,13 @@ READ(10) withdrew the two previews in 34.480 ms and 44.718 ms.
 Signed s292 was restored.
 [Ruzina s318 COM3 report](https://github.com/dvucinozd/Ruzina/blob/66a87c2a6feb9d6edfc5fd96226a6e016afeec21/docs/reviews/2026-12-11-legacy-wav02-tempo-only.md)
 
+The s319 three-WAV regression reused the exact s318 image. WAV 01 and
+03 retained their matching native grids (beat F1 at ±70 ms of 0.9996
+and 1.0000). WAV 02 displayed 123.10 BPM without grid or meter. All
+three final results were drawn in 56.331–57.970 s. PLAY during active
+READ(10) hid the previews in 31.929–39.783 ms. Signed s292 was restored.
+[Ruzina s319 COM3 report](https://github.com/dvucinozd/Ruzina/blob/41d1110e59aaab24c9320448d445e9b1feddfd8f/docs/reviews/2026-12-11-legacy-s318-three-wav-com3.md)
+
 ## Current continuation plan — 2026-10-31
 
 **BOARD_AVAILABLE; NATIVE_PACKAGE_INCOMPATIBLE.** The owner confirms COM3.
