@@ -171,6 +171,16 @@ The remaining limit is full-source throughput with playback active.
 Signed s292 was restored.
 [Ruzina s321/s322 COM3 report](https://github.com/dvucinozd/Ruzina/blob/89db9f5bbf5930cc03306f3529e0952966d43359/docs/reviews/2026-12-11-legacy-native-analysis-while-playing.md)
 
+In the s325 COM3 trial, the legacy media owner read USB while a
+lower-priority worker processed PCM. With deck 2 playing, all three
+WAVs reached EOF after 59.994–60.410 s. Internal grids for 01 and 03
+matched the host reference cohort and 02 remained tempo-only at
+123.10 BPM. Final results arrived after 66.186–68.004 s and missed
+the publication deadline. PLAY hid the previews in 35.587–44.044 ms
+with zero recorded deck underruns. The slower s326 scratch copy was
+reverted and signed s292 was restored.
+[Ruzina parallel PCM COM3 report](https://github.com/dvucinozd/Ruzina/blob/e167e0d848d5271e4b64a784f157a190a5a12d38/docs/reviews/2026-12-11-legacy-native-parallel-pcm.md)
+
 ## Current continuation plan — 2026-10-31
 
 **BOARD_AVAILABLE; NATIVE_PACKAGE_INCOMPATIBLE.** The owner confirms COM3.
