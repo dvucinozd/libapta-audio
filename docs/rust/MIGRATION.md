@@ -65,6 +65,12 @@ kept the fourth song's ambiguity. On the separate 40-song Ballroom
 development set the tested rule recovered no additional grids.
 The host gates did not authorize COM3 measurement.
 
+The [bar-periodicity check](PRODUCT-WAV-BAR-ACCENT-PHASE-20261211.md)
+kept the fourth song's ambiguity. In separate generated ties the rule
+picked the true phase when only that phase had periodic accents, and
+picked the rival when only the rival did. The GTZAN development scan
+provided eight two-phase comparisons and zero publication ties.
+
 ## Current continuation plan — 2026-10-31
 
 **BOARD_AVAILABLE; NATIVE_PACKAGE_INCOMPATIBLE.** The owner confirms COM3.
