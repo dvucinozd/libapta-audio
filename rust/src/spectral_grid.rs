@@ -1,0 +1,631 @@
+// SPDX-License-Identifier: Apache-2.0
+//! Bounded full-source two-band tempo and phase analysis for WAV.
+use crate::{
+    analysis::{meter_phase, prior},
+    steady_grid::{SteadyGrid, MAX_BEATS},
+    wav::Encoding,
+    Error, FeatureState, FractionalFrame, FramePeriod, FrameRange, GridSegment, MeterSegment,
+};
+
+const RATE: u32 = 12_000;
+const HOP: usize = 64;
+const FFT: usize = 512;
+const HALF: usize = FFT / 2;
+const BPM_PER_HOP: f32 = 60.0 * RATE as f32 / HOP as f32;
+const MAX_PHASE: usize = 282;
+const Q32: f64 = 4_294_967_296.0;
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct Result {
+    pub tempo_millibpm: u32,
+    /// Absent when two supported beat phases remain ambiguous.
+    pub grid: Option<SteadyGrid>,
+}
+
+use core::result::Result as Fallible;
+
+#[derive(Clone, Copy, Default)]
+struct Complex {
+    re: f32,
+    im: f32,
+}
+
+impl Complex {
+    fn mul(self, other: Self) -> Self {
+        Self {
+            re: self.re * other.re - self.im * other.im,
+            im: self.re * other.im + self.im * other.re,
+        }
+    }
+
+    fn add(self, other: Self) -> Self {
+        Self {
+            re: self.re + other.re,
+            im: self.im + other.im,
+        }
+    }
+
+    fn sub(self, other: Self) -> Self {
+        Self {
+            re: self.re - other.re,
+            im: self.im - other.im,
+        }
+    }
+}
+
+pub struct Analysis<B, S> {
+    bins: B,
+    strengths: S,
+    rate: u32,
+    frames: u64,
+    consumed: u64,
+    input_phase: u32,
+    input_sum: f32,
+    input_count: u32,
+    pcm: [f32; FFT],
+    pcm_index: usize,
+    pending: usize,
+    window: [f32; FFT],
+    twiddle: [Complex; HALF],
+    previous: [f32; 214],
+    written: usize,
+    stage: Stage,
+    means: [f32; 2],
+    best: (u32, f32),
+    spectral_best: (u32, f32),
+}
+
+#[derive(Clone, Copy)]
+enum Stage {
+    Feed,
+    Lag(u32),
+    Frequency { at: u32, last: u32 },
+    Done(Result),
+}
+
+impl<B: AsRef<[[f32; 3]]> + AsMut<[[f32; 3]]>, S: AsRef<[f32]> + AsMut<[f32]>> Analysis<B, S> {
+    pub fn required_bins(rate: u32, frames: u64) -> Fallible<usize, Error> {
+        if !matches!(rate, 44_100 | 48_000) || frames == 0 || frames > u64::from(rate) * 600 {
+            return Err(Error::InvalidArgument);
+        }
+        Ok((frames * u64::from(RATE) / u64::from(rate)) as usize / HOP + 1)
+    }
+
+    pub fn new(rate: u32, frames: u64, bins: B, strengths: S) -> Fallible<Self, Error> {
+        if bins.as_ref().len() < Self::required_bins(rate, frames)?
+            || strengths.as_ref().len() < MAX_BEATS
+        {
+            return Err(Error::BufferTooSmall);
+        }
+        let window = core::array::from_fn(|i| {
+            0.5 - 0.5 * libm::cosf(core::f32::consts::TAU * i as f32 / FFT as f32)
+        });
+        let twiddle = core::array::from_fn(|i| {
+            let angle = -core::f32::consts::TAU * i as f32 / FFT as f32;
+            Complex {
+                re: libm::cosf(angle),
+                im: libm::sinf(angle),
+            }
+        });
+        Ok(Self {
+            bins,
+            strengths,
+            rate,
+            frames,
+            consumed: 0,
+            input_phase: 0,
+            input_sum: 0.0,
+            input_count: 0,
+            pcm: [0.0; FFT],
+            pcm_index: 0,
+            pending: FFT / 2,
+            window,
+            twiddle,
+            previous: [0.0; 214],
+            written: 0,
+            stage: Stage::Feed,
+            means: [0.0; 2],
+            best: (0, 0.0),
+            spectral_best: (0, 0.0),
+        })
+    }
+
+    pub fn push(&mut self, pcm: &[f32], channels: usize) -> Fallible<(), Error> {
+        self.check_input(pcm.len(), channels)?;
+        if pcm
+            .iter()
+            .any(|sample| !sample.is_finite() || sample.abs() > 1.0)
+        {
+            return Err(Error::InvalidArgument);
+        }
+        for frame in pcm.chunks_exact(channels) {
+            self.sample((frame[0] + frame[channels - 1]) * 0.5);
+        }
+        Ok(())
+    }
+
+    pub fn push_integer_pcm(
+        &mut self,
+        encoding: Encoding,
+        pcm: &[u8],
+        channels: usize,
+    ) -> Fallible<(), Error> {
+        match encoding {
+            Encoding::S16 => self.integer::<2>(pcm, channels, 1.0 / 32768.0, |s| {
+                i32::from(i16::from_le_bytes([s[0], s[1]]))
+            }),
+            Encoding::S24 => self.integer::<3>(pcm, channels, 1.0 / 8_388_608.0, |s| {
+                i32::from_le_bytes([0, s[0], s[1], s[2]]) >> 8
+            }),
+            Encoding::S32 => self.integer::<4>(pcm, channels, 1.0 / 2_147_483_648.0, |s| {
+                i32::from_le_bytes([s[0], s[1], s[2], s[3]])
+            }),
+            Encoding::F32 => Err(Error::Unsupported),
+        }
+    }
+
+    fn integer<const WIDTH: usize>(
+        &mut self,
+        pcm: &[u8],
+        channels: usize,
+        scale: f32,
+        decode: impl Fn(&[u8]) -> i32,
+    ) -> Fallible<(), Error> {
+        if pcm.len() % WIDTH != 0 {
+            return Err(Error::InvalidArgument);
+        }
+        self.check_input(pcm.len() / WIDTH, channels)?;
+        for frame in pcm.chunks_exact(WIDTH * channels) {
+            let first = decode(frame);
+            let last = decode(&frame[(channels - 1) * WIDTH..]);
+            self.sample((first as f32 + last as f32) * (scale * 0.5));
+        }
+        Ok(())
+    }
+
+    fn check_input(&self, samples: usize, channels: usize) -> Fallible<(), Error> {
+        if !(1..=2).contains(&channels)
+            || samples % channels != 0
+            || (samples / channels) as u64 > self.frames - self.consumed
+            || !matches!(self.stage, Stage::Feed)
+        {
+            return Err(Error::InvalidArgument);
+        }
+        Ok(())
+    }
+
+    fn sample(&mut self, mono: f32) {
+        self.consumed += 1;
+        self.input_sum += mono;
+        self.input_count += 1;
+        self.input_phase += RATE;
+        if self.input_phase >= self.rate {
+            self.input_phase -= self.rate;
+            self.append(self.input_sum / self.input_count as f32);
+            self.input_sum = 0.0;
+            self.input_count = 0;
+        }
+    }
+
+    fn append(&mut self, sample: f32) {
+        self.pcm[self.pcm_index] = sample;
+        self.pcm_index = (self.pcm_index + 1) & (FFT - 1);
+        self.pending -= 1;
+        if self.pending != 0 {
+            return;
+        }
+        self.pending = HOP;
+        let mut spectrum = [Complex::default(); HALF];
+        for i in 0..HALF {
+            let even = i * 2;
+            let j = (i as u8).reverse_bits() as usize;
+            spectrum[j] = Complex {
+                re: self.pcm[(self.pcm_index + even) & (FFT - 1)] * self.window[even],
+                im: self.pcm[(self.pcm_index + even + 1) & (FFT - 1)] * self.window[even + 1],
+            };
+        }
+        let mut width = 2;
+        while width <= HALF {
+            let half = width / 2;
+            for block in spectrum.chunks_exact_mut(width) {
+                for i in 0..half {
+                    let left = block[i];
+                    let right = block[i + half].mul(self.twiddle[i * FFT / width]);
+                    block[i] = left.add(right);
+                    block[i + half] = left.sub(right);
+                }
+            }
+            width *= 2;
+        }
+        let mut bass = 0.0;
+        let mut upper = 0.0;
+        for k in 1..self.previous.len() {
+            let a = spectrum[k];
+            let b = Complex {
+                re: spectrum[HALF - k].re,
+                im: -spectrum[HALF - k].im,
+            };
+            let sum = a.add(b);
+            let dif = a.sub(b).mul(Complex {
+                re: self.twiddle[k].im,
+                im: -self.twiddle[k].re,
+            });
+            let joined = sum.add(dif);
+            let value =
+                log_one_plus(0.5 * libm::sqrtf(joined.re * joined.re + joined.im * joined.im));
+            let change = (value - self.previous[k]).max(0.0);
+            self.previous[k] = value;
+            if k <= 10 {
+                bass += change;
+            } else {
+                upper += change;
+            }
+        }
+        self.bins.as_mut()[self.written] = [bass * 0.1, upper / 203.0, 0.0];
+        self.written += 1;
+    }
+
+    pub fn step(&mut self, units: usize) -> Fallible<Option<Result>, Error> {
+        if self.consumed != self.frames || units == 0 {
+            return Err(Error::InvalidState);
+        }
+        for _ in 0..units {
+            match self.stage {
+                Stage::Done(result) => return Ok(Some(result)),
+                Stage::Feed => self.finish_input()?,
+                Stage::Lag(lag) => self.score_lag(lag)?,
+                Stage::Frequency { at, last } => {
+                    let power = self.power(at);
+                    if power > self.spectral_best.1 {
+                        self.spectral_best = (at, power);
+                    }
+                    if at < last {
+                        self.stage = Stage::Frequency { at: at + 1, last };
+                    } else {
+                        self.stage = Stage::Done(self.finish()?);
+                    }
+                }
+            }
+        }
+        Ok(None)
+    }
+
+    fn finish_input(&mut self) -> Fallible<(), Error> {
+        for _ in 0..HALF {
+            self.append(0.0);
+        }
+        if self.written < 4 * MAX_PHASE {
+            return Err(Error::NotAvailable);
+        }
+        let bins = &mut self.bins.as_mut()[..self.written];
+        for bin in bins.iter() {
+            self.means[0] += bin[0];
+            self.means[1] += bin[1];
+        }
+        self.means = self.means.map(|sum| {
+            let mean = sum / self.written as f32;
+            if mean > 1e-7 {
+                mean.recip()
+            } else {
+                0.0
+            }
+        });
+        if self.means == [0.0; 2] {
+            return Err(Error::NotAvailable);
+        }
+        for bin in bins.iter_mut() {
+            bin[0] *= self.means[0];
+            bin[1] *= self.means[1];
+            bin[2] = bin[0] + bin[1];
+        }
+        self.stage = Stage::Lag(38);
+        Ok(())
+    }
+
+    fn score_lag(&mut self, lag: u32) -> Fallible<(), Error> {
+        let bins = &self.bins.as_ref()[..self.written];
+        let mut dot = 0.0;
+        let mut left = 0.0;
+        let mut right = 0.0;
+        for (a, b) in bins.iter().zip(&bins[lag as usize..]) {
+            dot += a[2] * b[2];
+            left += a[2] * a[2];
+            right += b[2] * b[2];
+        }
+        let bpm = BPM_PER_HOP / lag as f32;
+        let score = dot / libm::sqrtf(left * right) * prior((bpm * 1000.0) as u32);
+        if score > self.best.1 {
+            self.best = (lag, score);
+        }
+        if lag < 281 {
+            self.stage = Stage::Lag(lag + 1);
+            return Ok(());
+        }
+        if self.best.1 < 0.14 {
+            return Err(Error::NotAvailable);
+        }
+        let bins = &mut self.bins.as_mut()[..self.written];
+        let mean = bins.iter().map(|bin| bin[2]).sum::<f32>() / self.written as f32;
+        for (i, bin) in bins.iter_mut().enumerate() {
+            let window =
+                0.5 - 0.5 * libm::cosf(core::f32::consts::TAU * i as f32 / self.written as f32);
+            bin[2] = (bin[2] - mean) * window;
+        }
+        let centre = self.written as f32 * 4.0 / self.best.0 as f32;
+        self.stage = Stage::Frequency {
+            at: libm::ceilf(centre * 0.975).max(1.0) as u32,
+            last: (centre * 1.025) as u32,
+        };
+        Ok(())
+    }
+
+    fn power(&self, k: u32) -> f32 {
+        let angle = core::f64::consts::TAU * f64::from(k) / (self.written as f64 * 4.0);
+        let coeff = (2.0 * libm::cos(angle)) as f32;
+        let (mut current, mut last) = (0.0, 0.0);
+        for bin in &self.bins.as_ref()[..self.written] {
+            let value = bin[2] + coeff * current - last;
+            last = current;
+            current = value;
+        }
+        current * current + last * last - coeff * current * last
+    }
+
+    fn finish(&mut self) -> Fallible<Result, Error> {
+        let (index, power) = self.spectral_best;
+        if index == 0 || power <= 0.0 {
+            return Err(Error::NotAvailable);
+        }
+        let before = libm::sqrtf(self.power(index - 1).max(0.0));
+        let peak = libm::sqrtf(power);
+        let after = libm::sqrtf(self.power(index + 1).max(0.0));
+        let denom = before - 2.0 * peak + after;
+        let correction = if denom < 0.0 {
+            (0.5 * (before - after) / denom).clamp(-0.5, 0.5)
+        } else {
+            0.0
+        };
+        let period = self.written as f64 * 4.0 / (f64::from(index) + f64::from(correction));
+        let tempo = (f64::from(BPM_PER_HOP) / period * 1000.0 + 0.5) as u32;
+        if !(40_000..=300_000).contains(&tempo) {
+            return Err(Error::NotAvailable);
+        }
+        let cells = (period + 0.5) as usize;
+        let profiles = fold(&self.bins.as_ref()[..self.written], period, cells);
+        let Some(phase) = select_phase(&profiles, period, cells)? else {
+            return Ok(Result {
+                tempo_millibpm: tempo,
+                grid: None,
+            });
+        };
+        let frames_per_bin = f64::from(self.rate) * HOP as f64 / f64::from(RATE);
+        let period_frames = period * frames_per_bin;
+        let anchor = phase as f64 / cells as f64 * period_frames;
+        let count = libm::ceil((self.frames as f64 - anchor) / period_frames) as usize;
+        if !(12..=MAX_BEATS).contains(&count) {
+            return Err(Error::NotAvailable);
+        }
+        let anchor_q32 = (anchor * Q32 + 0.5) as u64;
+        let period_q32 = (period_frames * Q32 + 0.5) as u64;
+        let range = FrameRange {
+            first_frame: 0,
+            end_frame: self.frames,
+        };
+        let grid = GridSegment {
+            applicability_range: range,
+            anchor_position: FractionalFrame {
+                whole_frame: anchor_q32 >> 32,
+                fraction_q32: anchor_q32 as u32,
+            },
+            anchor_ordinal: 0,
+            frames_per_beat: FramePeriod {
+                whole_frames: period_q32 >> 32,
+                fraction_q32: period_q32 as u32,
+            },
+            beat_count: count as u32,
+            nominal_tempo_millibpm: tempo,
+            confidence: 0,
+            state: FeatureState::Final,
+            flags: 0,
+            segment_id: 1,
+            revision: 1,
+        };
+        let bins = &self.bins.as_ref()[..self.written];
+        let strength = &mut self.strengths.as_mut()[..count];
+        let radius = (0.06 * RATE as f64 / HOP as f64 + 0.5) as usize;
+        for (beat, value) in strength.iter_mut().enumerate() {
+            let bin = ((anchor / frames_per_bin + beat as f64 * period) + 0.5) as usize;
+            *value = bins[bin.saturating_sub(radius)..(bin + radius + 1).min(bins.len())]
+                .iter()
+                .map(|x| x[0] + x[1])
+                .fold(0.0, f32::max);
+        }
+        let (phase3, score3) = meter_phase(strength, 3);
+        let (phase4, score4) = meter_phase(strength, 4);
+        let meter = if score3.max(score4) >= 0.09 && (score3 - score4).abs() >= 0.045 {
+            let (numerator, ordinal) = if score3 > score4 {
+                (3, phase3)
+            } else {
+                (4, phase4)
+            };
+            let beat = grid.beat_at(ordinal as u32)?.ok_or(Error::NotAvailable)?;
+            Some(MeterSegment {
+                first_frame: 0,
+                end_frame: self.frames,
+                downbeat_frame: beat.position.whole_frame,
+                downbeat_ordinal: ordinal as i64,
+                numerator,
+                denominator: 4,
+                state: FeatureState::Final,
+                confidence: 0,
+                segment_id: 1,
+            })
+        } else {
+            None
+        };
+        Ok(Result {
+            tempo_millibpm: tempo,
+            grid: Some(SteadyGrid { grid, meter }),
+        })
+    }
+}
+
+fn log_one_plus(x: f32) -> f32 {
+    let bits = (1.0 + x).to_bits();
+    let exp = (bits >> 23) as i32 - 127;
+    let mantissa = f32::from_bits((127 << 23) | (bits & 0x7f_ffff));
+    let t = (mantissa - 1.0) / (mantissa + 1.0);
+    let square = t * t;
+    exp as f32 * core::f32::consts::LN_2 + 2.0 * t * (1.0 + square * (1.0 / 3.0 + square * 0.2))
+}
+
+fn fold(bins: &[[f32; 3]], period: f64, cells: usize) -> [[f32; MAX_PHASE]; 4] {
+    let mut output = [[0.0; MAX_PHASE]; 4];
+    for (quarter, output) in output.iter_mut().enumerate() {
+        let first = quarter * bins.len() / 4;
+        let last = (quarter + 1) * bins.len() / 4;
+        let mut masses = [[0.0; MAX_PHASE]; 2];
+        let mut weights = [0.0; MAX_PHASE];
+        for (i, bin) in bins[first..last].iter().enumerate() {
+            let cycles = (i + first) as f64 / period;
+            let phase = (cycles - cycles as u64 as f64) * cells as f64;
+            let at = phase as usize;
+            let fraction = (phase - at as f64) as f32;
+            let a = at % cells;
+            let b = (at + 1) % cells;
+            weights[a] += 1.0 - fraction;
+            weights[b] += fraction;
+            for lane in 0..2 {
+                masses[lane][a] += bin[lane] * (1.0 - fraction);
+                masses[lane][b] += bin[lane] * fraction;
+            }
+        }
+        for mut band in masses {
+            for (value, weight) in band.iter_mut().zip(weights) {
+                *value /= weight.max(1e-9);
+            }
+            let mean = band[..cells].iter().sum::<f32>() / cells as f32;
+            if mean > 0.0 {
+                let weights = [
+                    0.004_431_86,
+                    0.053_991_13,
+                    0.241_971_45,
+                    0.398_943_48,
+                    0.241_971_45,
+                    0.053_991_13,
+                    0.004_431_86,
+                ];
+                for (i, value) in output[..cells].iter_mut().enumerate() {
+                    for (j, weight) in weights.iter().enumerate() {
+                        *value += band[(i + cells + j - 3) % cells] * weight / mean;
+                    }
+                }
+            }
+        }
+        let mean = output[..cells].iter().sum::<f32>() / cells as f32;
+        if mean > 0.0 {
+            for value in &mut output[..cells] {
+                *value /= mean;
+            }
+        }
+    }
+    output
+}
+
+fn select_phase(
+    quarters: &[[f32; MAX_PHASE]; 4],
+    period: f64,
+    cells: usize,
+) -> Fallible<Option<usize>, Error> {
+    let mut shared = [0.0; MAX_PHASE];
+    for band in quarters {
+        for (sum, value) in shared[..cells].iter_mut().zip(band) {
+            *sum += value;
+        }
+    }
+    let peak = |values: &[f32], j: usize| {
+        values[j] >= values[(j + cells - 1) % cells] && values[j] > values[(j + 1) % cells]
+    };
+    let distance = |a: usize, b: usize| a.abs_diff(b).min(cells - a.abs_diff(b)) as f64;
+    let mut choices = [None; 2];
+    let mut first = None;
+    for choice in &mut choices {
+        let Some(point) = (0..cells)
+            .filter(|&j| {
+                peak(&shared, j)
+                    && first.map_or(true, |first| distance(first, j) >= 0.2 * cells as f64)
+            })
+            .max_by(|&a, &b| shared[a].total_cmp(&shared[b]))
+        else {
+            break;
+        };
+        first = Some(point);
+        let mut product = 1.0;
+        for band in quarters {
+            let best = band[..cells].iter().copied().fold(0.0, f32::max);
+            let at = (0..cells)
+                .filter(|&j| {
+                    peak(band, j)
+                        && distance(point, j) * period / cells as f64 * HOP as f64 / f64::from(RATE)
+                            <= 0.05
+                })
+                .map(|j| band[j])
+                .fold(0.0, f32::max);
+            if at < 1.2 || at < 0.60 * best {
+                product = 0.0;
+                break;
+            }
+            product *= at / best;
+        }
+        if product > 0.0 {
+            *choice = Some((point, product));
+        }
+    }
+    match choices {
+        [None, None] => Err(Error::NotAvailable),
+        [Some((phase, _)), None] | [None, Some((phase, _))] => Ok(Some(phase)),
+        [Some((a, x)), Some((b, y))] => {
+            const MARGIN_FOURTH_POWER: f32 = 1.262_476_9; // 1.06^4
+            if x.max(y) < x.min(y) * MARGIN_FOURTH_POWER {
+                Ok(None)
+            } else {
+                Ok(Some(if x > y { a } else { b }))
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn withholds_grid_when_both_phases_have_nearly_equal_support() {
+        let mut sections = [[1.0; MAX_PHASE]; 4];
+        for section in &mut sections {
+            section[10] = 2.0;
+            section[60] = 2.0;
+        }
+        assert_eq!(select_phase(&sections, 100.0, 100), Ok(None));
+
+        for section in &mut sections {
+            section[10] = 4.0;
+        }
+        assert_eq!(select_phase(&sections, 100.0, 100), Ok(Some(10)));
+
+        sections[2][10] = 1.0;
+        sections[3][60] = 1.0;
+        assert_eq!(
+            select_phase(&sections, 100.0, 100),
+            Err(Error::NotAvailable)
+        );
+    }
+
+    #[test]
+    fn logarithm_matches_novelty_scale() {
+        for i in 0..1024 {
+            let value = i as f32 * 0.125;
+            assert!((log_one_plus(value) - libm::log1pf(value)).abs() < 0.0002);
+        }
+    }
+}
