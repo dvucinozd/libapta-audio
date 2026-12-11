@@ -22,6 +22,15 @@ const MIN_LAG: u32 = (60 * RATE).div_ceil(300 * HOP as u32);
 const MAX_LAG: u32 = 60 * RATE / (40 * HOP as u32);
 const MAX_PHASE: usize = MAX_LAG as usize + 1;
 const Q32: f64 = 4_294_967_296.0;
+const REVERSED_PAIRS: [u8; HALF / 4] = {
+    let mut indices = [0; HALF / 4];
+    let mut i = 0;
+    while i < indices.len() {
+        indices[i] = (i as u8).reverse_bits() >> 1;
+        i += 1;
+    }
+    indices
+};
 const ZERO_PCM: [u8; 256] = [0; 256];
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -251,10 +260,12 @@ where
     }
 
     fn push_s24_stereo_48k(&mut self, mut pcm: &[u8]) {
+        #[inline(always)]
         fn mono(frame: &[u8]) -> f32 {
             let left = i32::from_le_bytes([0, frame[0], frame[1], frame[2]]) >> 8;
             let right = i32::from_le_bytes([0, frame[3], frame[4], frame[5]]) >> 8;
-            (left as f32 + right as f32) * (0.5 / 8_388_608.0)
+            // The sum of two S24 samples fits exactly in the f32 significand.
+            (left + right) as f32 * (0.5 / 8_388_608.0)
         }
 
         while !pcm.is_empty() && self.input_count != 0 {
@@ -265,9 +276,32 @@ where
         let groups = pcm.chunks_exact(24);
         let remainder = groups.remainder();
         self.consumed += ((pcm.len() - remainder.len()) / 6) as u64;
-        for group in groups {
-            let sum = ((0.0 + mono(group)) + mono(&group[6..])) + mono(&group[12..]);
-            self.append((sum + mono(&group[18..])) * 0.25);
+        // The first half-window and every subsequent hop divide FFT, so
+        // each batch lands in a contiguous part of the ring.
+        let mut groups = groups;
+        while groups.len() != 0 {
+            let count = groups.len().min(self.pending);
+            let end = self.pcm_index + count;
+            let mut quiet = self.quiet_samples;
+            for (slot, group) in self.strengths.as_mut()[self.pcm_index..end]
+                .iter_mut()
+                .zip(&mut groups)
+            {
+                let sum = ((0.0 + mono(group)) + mono(&group[6..])) + mono(&group[12..]);
+                let sample = (sum + mono(&group[18..])) * 0.25;
+                *slot = sample;
+                quiet = if sample == 0.0 {
+                    (quiet + 1).min(FFT)
+                } else {
+                    0
+                };
+            }
+            self.quiet_samples = quiet;
+            self.pcm_index = end & (FFT - 1);
+            self.pending -= count;
+            if self.pending == 0 {
+                self.finish_hop();
+            }
         }
         for frame in remainder.chunks_exact(6) {
             self.sample(mono(frame));
@@ -330,6 +364,10 @@ where
         if self.pending != 0 {
             return;
         }
+        self.finish_hop();
+    }
+
+    fn finish_hop(&mut self) {
         self.pending = HOP;
         if self.quiet_samples == FFT {
             // A zero window has no positive flux, including the first one after sound.
@@ -350,17 +388,32 @@ where
             im: tables[TWIDDLE_START + 2 * k + 1],
         };
         let mut spectrum = [Complex::default(); HALF];
-        for i in 0..HALF {
-            let even = i * 2;
-            let j = i.reverse_bits() >> (usize::BITS - HALF.ilog2());
-            spectrum[j] = Complex {
-                re: tables[(self.pcm_index + even) & (FFT - 1)] * tables[WINDOW_START + even],
-                im: tables[(self.pcm_index + even + 1) & (FFT - 1)]
-                    * tables[WINDOW_START + even + 1],
+        // A group of four adjacent bit-reversed slots uses four equally
+        // spaced pairs. Fuse windowing and the two smallest butterfly stages.
+        let quarter_turn = twiddle(FFT / 4);
+        for (i, block) in spectrum.chunks_exact_mut(4).enumerate() {
+            let even = usize::from(REVERSED_PAIRS[i]);
+            let pair = |offset: usize| {
+                let pos = even + offset;
+                let input = (self.pcm_index + pos) & (FFT - 1);
+                Complex {
+                    re: tables[input] * tables[WINDOW_START + pos],
+                    im: tables[input + 1] * tables[WINDOW_START + pos + 1],
+                }
             };
+            let a = pair(0);
+            let b = pair(HALF);
+            let c = pair(HALF / 2);
+            let d = pair(HALF + HALF / 2);
+            let ab = a.add(b);
+            let cd = c.add(d);
+            let diff = a.sub(b);
+            let rotated = c.sub(d).mul(quarter_turn);
+            block[0] = ab.add(cd);
+            block[1] = diff.add(rotated);
+            block[2] = ab.sub(cd);
+            block[3] = diff.sub(rotated);
         }
-        fft_stage::<2>(&mut spectrum, &twiddle);
-        fft_stage::<4>(&mut spectrum, &twiddle);
         fft_stage::<8>(&mut spectrum, &twiddle);
         fft_stage::<16>(&mut spectrum, &twiddle);
         fft_stage::<32>(&mut spectrum, &twiddle);
@@ -413,28 +466,39 @@ where
         if self.consumed != self.frames || units == 0 {
             return Err(Error::InvalidState);
         }
-        for _ in 0..units {
+        let mut remaining = units;
+        while remaining != 0 {
+            remaining -= 1;
             match self.stage {
                 Stage::Done(result) => return Ok(Some(result)),
                 Stage::Feed => self.finish_input(check)?,
                 Stage::Lag(lag) => self.score_lag(lag, check)?,
                 Stage::Frequency { at, last, harmonic } => {
-                    let power = power(
-                        &self.bins.as_ref()[..self.written],
-                        at,
-                        if harmonic {
-                            Phase::Harmonic
-                        } else {
-                            Phase::Frequency
-                        },
-                        check,
-                    )?;
-                    if power > self.spectral_best.1 {
-                        self.spectral_best = (at, power);
-                    }
-                    if at < last {
+                    let phase = if harmonic {
+                        Phase::Harmonic
+                    } else {
+                        Phase::Frequency
+                    };
+                    let bins = &self.bins.as_ref()[..self.written];
+                    let count = if remaining >= 3 && last - at >= 3 {
+                        let powers = powers::<4>(bins, at, phase, check)?;
+                        for (offset, value) in powers.into_iter().enumerate() {
+                            if value > self.spectral_best.1 {
+                                self.spectral_best = (at + offset as u32, value);
+                            }
+                        }
+                        remaining -= 3;
+                        4
+                    } else {
+                        let value = power(bins, at, phase, check)?;
+                        if value > self.spectral_best.1 {
+                            self.spectral_best = (at, value);
+                        }
+                        1
+                    };
+                    if at + count <= last {
                         self.stage = Stage::Frequency {
-                            at: at + 1,
+                            at: at + count,
                             last,
                             harmonic,
                         };
@@ -764,18 +828,45 @@ fn power(
     phase: Phase,
     check: &mut impl FnMut(Phase) -> Fallible<(), Error>,
 ) -> Fallible<f32, Error> {
-    let angle = core::f64::consts::TAU * f64::from(k) / (bins.len() as f64 * 4.0);
-    let coeff = (2.0 * libm::cos(angle)) as f32;
-    let (mut current, mut last) = (0.0, 0.0);
-    for (i, bin) in bins.iter().enumerate() {
-        if i % 2048 == 0 {
-            check(phase)?;
+    Ok(powers::<1>(bins, k, phase, check)?[0])
+}
+
+// Reuse each input load across independent Goertzel recurrences. Each
+// frequency retains its scalar accumulation order and the same work budget.
+fn powers<const N: usize>(
+    bins: &[[f32; 3]],
+    first: u32,
+    phase: Phase,
+    check: &mut impl FnMut(Phase) -> Fallible<(), Error>,
+) -> Fallible<[f32; N], Error> {
+    let coeff: [f32; N] = core::array::from_fn(|i| {
+        let angle =
+            core::f64::consts::TAU * f64::from(first + i as u32) / (bins.len() as f64 * 4.0);
+        (2.0 * libm::cos(angle)) as f32
+    });
+    let mut current = [0.0; N];
+    let mut last = [0.0; N];
+    for chunk in bins.chunks(2048 / N) {
+        check(phase)?;
+        for bin in chunk {
+            let mut update = |i: usize| {
+                let value = bin[2] + coeff[i] * current[i] - last[i];
+                last[i] = current[i];
+                current[i] = value;
+            };
+            // Keep the four states independent even in size-optimized firmware.
+            const { assert!(N == 1 || N == 4) };
+            update(0);
+            if N == 4 {
+                update(1);
+                update(2);
+                update(3);
+            }
         }
-        let value = bin[2] + coeff * current - last;
-        last = current;
-        current = value;
     }
-    Ok(current * current + last * last - coeff * current * last)
+    Ok(core::array::from_fn(|i| {
+        current[i] * current[i] + last[i] * last[i] - coeff[i] * current[i] * last[i]
+    }))
 }
 
 fn refine_bin(
@@ -823,6 +914,7 @@ fn fft_stage<const WIDTH: usize>(
     }
 }
 
+#[inline(always)]
 fn log_one_plus(x: f32) -> f32 {
     let bits = (1.0 + x).to_bits();
     let exp = (bits >> 23) as i32 - 127;
@@ -959,6 +1051,22 @@ fn select_phase(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn four_frequencies_match_scalar_passes_and_checkpoint_budget() {
+        let bins: [[f32; 3]; 5001] = core::array::from_fn(|i| [0.0, 0.0, (i % 31) as f32]);
+        let mut checks = 0;
+        let batch = powers::<4>(&bins, 7, Phase::Frequency, &mut |_| {
+            checks += 1;
+            Ok(())
+        })
+        .unwrap();
+        assert_eq!(checks, bins.len().div_ceil(512));
+        for (i, actual) in batch.into_iter().enumerate() {
+            let scalar = power(&bins, 7 + i as u32, Phase::Frequency, &mut |_| Ok(())).unwrap();
+            assert_eq!(actual.to_bits(), scalar.to_bits());
+        }
+    }
 
     #[test]
     fn cancellation_interrupts_a_single_frequency_scan() {
