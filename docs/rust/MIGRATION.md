@@ -118,6 +118,16 @@ with zero matched beats against the export at ±70 ms. All six earlier
 WAV receipts remained identical. The new cue was rejected on the host
 and COM3 timing was not run.
 
+The s316 Rust fallback recovers tempo when the original phase search
+finds no supported hypothesis. The retry checks phase support at the
+second harmonic and publishes tempo alone. Packed 48 kHz stereo S24
+ingest and constant-width FFT stages reduced processing time. All six
+prior WAV receipts matched byte for byte. COM3 displayed 129.84 BPM
+with no grid or meter in 57.220 s and 57.537 s on the real-music WAV.
+PLAY withdrew both previews in 41.361 ms and 34.649 ms. Signed s292
+was restored after the trial.
+[Ruzina s316 COM3 report](https://github.com/dvucinozd/Ruzina/blob/c25b24acb04affb02963cbb794f17024688e2910/docs/reviews/2026-12-11-legacy-wav-real-music-tempo-only.md)
+
 ## Current continuation plan — 2026-10-31
 
 **BOARD_AVAILABLE; NATIVE_PACKAGE_INCOMPATIBLE.** The owner confirms COM3.
