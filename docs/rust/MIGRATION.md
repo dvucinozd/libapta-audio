@@ -128,6 +128,14 @@ PLAY withdrew both previews in 41.361 ms and 34.649 ms. Signed s292
 was restored after the trial.
 [Ruzina s316 COM3 report](https://github.com/dvucinozd/Ruzina/blob/c25b24acb04affb02963cbb794f17024688e2910/docs/reviews/2026-12-11-legacy-wav-real-music-tempo-only.md)
 
+The s317 COM3 trial reused the same analyzer on three more ten-minute
+24-bit music WAVs without their exported grids. It published two
+reference-matching grids at 57.267 s and 57.427 s, with beat F1 of
+0.9996 and 1.0000 at ±70 ms. The third WAV reached an unavailable
+result in 58.624 s, as on host. All three active READ(10) cancellations
+withdrew the preview within 46.737 ms. Signed s292 was restored.
+[Ruzina s317 COM3 report](https://github.com/dvucinozd/Ruzina/blob/39c3820f3d046a38a6f99edd451aa765b69690bb/docs/reviews/2026-12-11-legacy-wav-real-music-cohort.md)
+
 ## Current continuation plan — 2026-10-31
 
 **BOARD_AVAILABLE; NATIVE_PACKAGE_INCOMPATIBLE.** The owner confirms COM3.
