@@ -94,6 +94,16 @@ and WAV 04 displayed only 142.04 BPM. Every READ(10) PLAY trial cleared
 the panel within 43.420 ms. The board returned to s292.
 [Ruzina s312 COM3 report](https://github.com/dvucinozd/Ruzina/blob/b3dfb1dc784ccaf3910bf461e07deb471c9cc2e2/docs/reviews/2026-12-11-legacy-wav-silence-throughput.md)
 
+The s313 COM3 trial extended the same analysis to one continuous
+ten-minute 24-bit music excerpt without its exported track grid.
+Rekordbox supplied a 129.84 BPM 4/4 reference. The host and both complete
+board loads reported no final native tempo or grid. Complete EOF arrived
+in 57.191–57.537 s and the diagnostic reported unavailable in
+61.417–61.789 s. The real-music 60 s publication goal remains open.
+Both active READ(10) cancellations passed at 35.793 ms and 41.078 ms
+to the panel. Signed s292 was restored.
+[Ruzina s313 COM3 report](https://github.com/dvucinozd/Ruzina/blob/018b9c668f02ffc10e975d2c778b327fc06a3474/docs/reviews/2026-12-11-legacy-wav-real-music-24bit.md)
+
 ## Current continuation plan — 2026-10-31
 
 **BOARD_AVAILABLE; NATIVE_PACKAGE_INCOMPATIBLE.** The owner confirms COM3.
