@@ -60,6 +60,11 @@ accepted three of the four development songs. Its ambiguity gate withheld
 the fourth song because two phases retained support through every quarter.
 COM3 remains gated on a passing host candidate.
 
+The [coincident-accent check](PRODUCT-WAV-ACCENT-PHASE-TRANSFER-20261211.md)
+kept the fourth song's ambiguity. On the separate 40-song Ballroom
+development set the tested rule recovered no additional grids.
+The host gates did not authorize COM3 measurement.
+
 ## Current continuation plan — 2026-10-31
 
 **BOARD_AVAILABLE; NATIVE_PACKAGE_INCOMPATIBLE.** The owner confirms COM3.
