@@ -97,6 +97,19 @@ pub struct Analysis<B, S, M = PortableSqrt> {
     magnitude: core::marker::PhantomData<M>,
 }
 
+/// Active work at a cooperative cancellation checkpoint.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Phase {
+    Normalize,
+    Correlation,
+    Window,
+    Frequency,
+    Harmonic,
+    Fold,
+    Quarter,
+    Grid,
+}
+
 #[derive(Clone, Copy)]
 enum Stage {
     Feed,
@@ -387,16 +400,35 @@ where
     }
 
     pub fn step(&mut self, units: usize) -> Fallible<Option<Result>, Error> {
+        self.step_checked(units, &mut |_| Ok(()))
+    }
+
+    /// The callback may yield or abort work. Discard the analysis on error,
+    /// since normalization and windowing modify the input in place.
+    pub fn step_checked(
+        &mut self,
+        units: usize,
+        check: &mut impl FnMut(Phase) -> Fallible<(), Error>,
+    ) -> Fallible<Option<Result>, Error> {
         if self.consumed != self.frames || units == 0 {
             return Err(Error::InvalidState);
         }
         for _ in 0..units {
             match self.stage {
                 Stage::Done(result) => return Ok(Some(result)),
-                Stage::Feed => self.finish_input()?,
-                Stage::Lag(lag) => self.score_lag(lag)?,
+                Stage::Feed => self.finish_input(check)?,
+                Stage::Lag(lag) => self.score_lag(lag, check)?,
                 Stage::Frequency { at, last, harmonic } => {
-                    let power = power(&self.bins.as_ref()[..self.written], at);
+                    let power = power(
+                        &self.bins.as_ref()[..self.written],
+                        at,
+                        if harmonic {
+                            Phase::Harmonic
+                        } else {
+                            Phase::Frequency
+                        },
+                        check,
+                    )?;
                     if power > self.spectral_best.1 {
                         self.spectral_best = (at, power);
                     }
@@ -407,7 +439,7 @@ where
                             harmonic,
                         };
                     } else {
-                        self.finish_frequency(harmonic)?;
+                        self.finish_frequency(harmonic, check)?;
                     }
                 }
                 Stage::Quarter {
@@ -416,7 +448,7 @@ where
                     first,
                     last,
                 } => {
-                    let power = power(self.quarter(quarter), at);
+                    let power = power(self.quarter(quarter), at, Phase::Quarter, check)?;
                     if power > self.spectral_best.1 {
                         self.spectral_best = (at, power);
                     }
@@ -428,7 +460,7 @@ where
                             last,
                         };
                     } else {
-                        self.finish_quarter(quarter, first, last)?;
+                        self.finish_quarter(quarter, first, last, check)?;
                     }
                 }
             }
@@ -436,7 +468,10 @@ where
         Ok(None)
     }
 
-    fn finish_input(&mut self) -> Fallible<(), Error> {
+    fn finish_input(
+        &mut self,
+        check: &mut impl FnMut(Phase) -> Fallible<(), Error>,
+    ) -> Fallible<(), Error> {
         for _ in 0..HALF {
             self.append(0.0);
         }
@@ -444,7 +479,10 @@ where
             return Err(Error::NotAvailable);
         }
         let bins = &mut self.bins.as_mut()[..self.written];
-        for bin in bins.iter() {
+        for (i, bin) in bins.iter().enumerate() {
+            if i % 2048 == 0 {
+                check(Phase::Normalize)?;
+            }
             self.means[0] += bin[0];
             self.means[1] += bin[1];
         }
@@ -459,7 +497,10 @@ where
         if self.means == [0.0; 2] {
             return Err(Error::NotAvailable);
         }
-        for bin in bins.iter_mut() {
+        for (i, bin) in bins.iter_mut().enumerate() {
+            if i % 2048 == 0 {
+                check(Phase::Normalize)?;
+            }
             bin[0] *= self.means[0];
             bin[1] *= self.means[1];
             bin[2] = bin[0] + bin[1];
@@ -468,12 +509,19 @@ where
         Ok(())
     }
 
-    fn score_lag(&mut self, lag: u32) -> Fallible<(), Error> {
+    fn score_lag(
+        &mut self,
+        lag: u32,
+        check: &mut impl FnMut(Phase) -> Fallible<(), Error>,
+    ) -> Fallible<(), Error> {
         let bins = &self.bins.as_ref()[..self.written];
         let mut dot = 0.0;
         let mut left = 0.0;
         let mut right = 0.0;
-        for (a, b) in bins.iter().zip(&bins[lag as usize..]) {
+        for (i, (a, b)) in bins.iter().zip(&bins[lag as usize..]).enumerate() {
+            if i % 2048 == 0 {
+                check(Phase::Correlation)?;
+            }
             dot += a[2] * b[2];
             left += a[2] * a[2];
             right += b[2] * b[2];
@@ -493,6 +541,9 @@ where
         let bins = &mut self.bins.as_mut()[..self.written];
         let mean = bins.iter().map(|bin| bin[2]).sum::<f32>() / self.written as f32;
         for (i, bin) in bins.iter_mut().enumerate() {
+            if i % 512 == 0 {
+                check(Phase::Window)?;
+            }
             let window =
                 0.5 - 0.5 * libm::cosf(core::f32::consts::TAU * i as f32 / self.written as f32);
             bin[2] = (bin[2] - mean) * window;
@@ -507,20 +558,34 @@ where
     }
 
     #[inline(never)]
-    fn finish_frequency(&mut self, harmonic: bool) -> Fallible<(), Error> {
+    fn finish_frequency(
+        &mut self,
+        harmonic: bool,
+        check: &mut impl FnMut(Phase) -> Fallible<(), Error>,
+    ) -> Fallible<(), Error> {
         let (index, peak_power) = self.spectral_best;
         if index == 0 || peak_power <= 0.0 {
             return Err(Error::NotAvailable);
         }
         let harmonic_order = if harmonic { 2.0 } else { 1.0 };
-        let frequency = refine_bin(&self.bins.as_ref()[..self.written], index, peak_power);
+        let frequency = refine_bin(
+            &self.bins.as_ref()[..self.written],
+            index,
+            peak_power,
+            if harmonic {
+                Phase::Harmonic
+            } else {
+                Phase::Frequency
+            },
+            check,
+        )?;
         let period = self.written as f64 * 4.0 * harmonic_order / frequency;
         let tempo = (f64::from(BPM_PER_HOP) / period * 1000.0 + 0.5) as u32;
         if !(40_000..=300_000).contains(&tempo) {
             return Err(Error::NotAvailable);
         }
         let cells = (period + 0.5) as usize;
-        let profiles = fold(&self.bins.as_ref()[..self.written], period, cells);
+        let profiles = fold(&self.bins.as_ref()[..self.written], period, cells, check)?;
         let phase = match select_phase(&profiles, period, cells) {
             Err(Error::NotAvailable) if !harmonic => {
                 // Subdivisions can have a sharper spectral peak than the beat.
@@ -544,7 +609,9 @@ where
             other => other?,
         };
         let grid = match phase {
-            Some(phase) if !harmonic => Some(self.grid_for_phase(period, cells, tempo, phase)?),
+            Some(phase) if !harmonic => {
+                Some(self.grid_for_phase(period, cells, tempo, phase, check)?)
+            }
             // Only the original search can admit a grid. The retry supplies tempo.
             _ => None,
         };
@@ -579,7 +646,13 @@ where
         Ok(())
     }
 
-    fn finish_quarter(&mut self, quarter: u8, first: u32, last: u32) -> Fallible<(), Error> {
+    fn finish_quarter(
+        &mut self,
+        quarter: u8,
+        first: u32,
+        last: u32,
+        check: &mut impl FnMut(Phase) -> Fallible<(), Error>,
+    ) -> Fallible<(), Error> {
         let (index, peak_power) = self.spectral_best;
         if index <= first || index >= last {
             return Err(Error::NotAvailable);
@@ -589,7 +662,7 @@ where
         if energy <= 0.0 || 2.0 * peak_power < 0.02 * bins.len() as f32 * energy {
             return Err(Error::NotAvailable);
         }
-        let refined = refine_bin(bins, index, peak_power);
+        let refined = refine_bin(bins, index, peak_power, Phase::Quarter, check)?;
         let tempo = f64::from(BPM_PER_HOP) * refined / (bins.len() as f64 * 4.0);
         self.quarter_tempi[usize::from(quarter)] = tempo as f32;
         if quarter < 3 {
@@ -611,6 +684,7 @@ where
         cells: usize,
         tempo: u32,
         phase: usize,
+        check: &mut impl FnMut(Phase) -> Fallible<(), Error>,
     ) -> Fallible<SteadyGrid, Error> {
         let frames_per_bin = f64::from(self.rate) * HOP as f64 / f64::from(RATE);
         let period_frames = period * frames_per_bin;
@@ -648,6 +722,9 @@ where
         let strength = &mut self.strengths.as_mut()[..count];
         let radius = (0.06 * RATE as f64 / HOP as f64 + 0.5) as usize;
         for (beat, value) in strength.iter_mut().enumerate() {
+            if beat % 128 == 0 {
+                check(Phase::Grid)?;
+            }
             let bin = ((anchor / frames_per_bin + beat as f64 * period) + 0.5) as usize;
             *value = bins[bin.saturating_sub(radius)..(bin + radius + 1).min(bins.len())]
                 .iter()
@@ -681,29 +758,43 @@ where
     }
 }
 
-fn power(bins: &[[f32; 3]], k: u32) -> f32 {
+fn power(
+    bins: &[[f32; 3]],
+    k: u32,
+    phase: Phase,
+    check: &mut impl FnMut(Phase) -> Fallible<(), Error>,
+) -> Fallible<f32, Error> {
     let angle = core::f64::consts::TAU * f64::from(k) / (bins.len() as f64 * 4.0);
     let coeff = (2.0 * libm::cos(angle)) as f32;
     let (mut current, mut last) = (0.0, 0.0);
-    for bin in bins {
+    for (i, bin) in bins.iter().enumerate() {
+        if i % 2048 == 0 {
+            check(phase)?;
+        }
         let value = bin[2] + coeff * current - last;
         last = current;
         current = value;
     }
-    current * current + last * last - coeff * current * last
+    Ok(current * current + last * last - coeff * current * last)
 }
 
-fn refine_bin(bins: &[[f32; 3]], index: u32, peak_power: f32) -> f64 {
-    let before = libm::sqrtf(power(bins, index - 1).max(0.0));
+fn refine_bin(
+    bins: &[[f32; 3]],
+    index: u32,
+    peak_power: f32,
+    phase: Phase,
+    check: &mut impl FnMut(Phase) -> Fallible<(), Error>,
+) -> Fallible<f64, Error> {
+    let before = libm::sqrtf(power(bins, index - 1, phase, check)?.max(0.0));
     let peak = libm::sqrtf(peak_power);
-    let after = libm::sqrtf(power(bins, index + 1).max(0.0));
+    let after = libm::sqrtf(power(bins, index + 1, phase, check)?.max(0.0));
     let denom = before - 2.0 * peak + after;
     let correction = if denom < 0.0 {
         (0.5 * (before - after) / denom).clamp(-0.5, 0.5)
     } else {
         0.0
     };
-    f64::from(index) + f64::from(correction)
+    Ok(f64::from(index) + f64::from(correction))
 }
 
 fn agreed_tempo(tempi: [f32; 4]) -> Fallible<u32, Error> {
@@ -741,7 +832,12 @@ fn log_one_plus(x: f32) -> f32 {
     exp as f32 * core::f32::consts::LN_2 + 2.0 * t * (1.0 + square * (1.0 / 3.0 + square * 0.2))
 }
 
-fn fold(bins: &[[f32; 3]], period: f64, cells: usize) -> [[f32; MAX_PHASE]; 4] {
+fn fold(
+    bins: &[[f32; 3]],
+    period: f64,
+    cells: usize,
+    check: &mut impl FnMut(Phase) -> Fallible<(), Error>,
+) -> Fallible<[[f32; MAX_PHASE]; 4], Error> {
     let mut output = [[0.0; MAX_PHASE]; 4];
     for (quarter, output) in output.iter_mut().enumerate() {
         let first = quarter * bins.len() / 4;
@@ -749,6 +845,9 @@ fn fold(bins: &[[f32; 3]], period: f64, cells: usize) -> [[f32; MAX_PHASE]; 4] {
         let mut masses = [[0.0; MAX_PHASE]; 2];
         let mut weights = [0.0; MAX_PHASE];
         for (i, bin) in bins[first..last].iter().enumerate() {
+            if i % 256 == 0 {
+                check(Phase::Fold)?;
+            }
             let cycles = (i + first) as f64 / period;
             let phase = (cycles - cycles as u64 as f64) * cells as f64;
             let at = phase as usize;
@@ -791,7 +890,7 @@ fn fold(bins: &[[f32; 3]], period: f64, cells: usize) -> [[f32; MAX_PHASE]; 4] {
             }
         }
     }
-    output
+    Ok(output)
 }
 
 fn select_phase(
@@ -860,6 +959,23 @@ fn select_phase(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn cancellation_interrupts_a_single_frequency_scan() {
+        let bins = [[1.0; 3]; 5000];
+        let mut calls = 0;
+        let result = power(&bins, 17, Phase::Frequency, &mut |phase| {
+            assert_eq!(phase, Phase::Frequency);
+            calls += 1;
+            if calls == 2 {
+                Err(Error::Cancelled)
+            } else {
+                Ok(())
+            }
+        });
+        assert_eq!(result, Err(Error::Cancelled));
+        assert_eq!(calls, 2);
+    }
 
     #[test]
     fn quarter_tempo_needs_local_periodicity_and_agreement() {
