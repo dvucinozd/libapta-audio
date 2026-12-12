@@ -472,7 +472,15 @@ where
             match self.stage {
                 Stage::Done(result) => return Ok(Some(result)),
                 Stage::Feed => self.finish_input(check)?,
-                Stage::Lag(lag) => self.score_lag(lag, check)?,
+                Stage::Lag(lag) => {
+                    let count = if remaining >= 3 && lag + 3 <= MAX_LAG {
+                        remaining -= 3;
+                        4
+                    } else {
+                        1
+                    };
+                    self.score_lags(lag, count, check)?;
+                }
                 Stage::Frequency { at, last, harmonic } => {
                     let phase = if harmonic {
                         Phase::Harmonic
@@ -480,22 +488,16 @@ where
                         Phase::Frequency
                     };
                     let bins = &self.bins.as_ref()[..self.written];
-                    let count = if remaining >= 3 && last - at >= 3 {
-                        let powers = powers::<4>(bins, at, phase, check)?;
-                        for (offset, value) in powers.into_iter().enumerate() {
-                            if value > self.spectral_best.1 {
-                                self.spectral_best = (at + offset as u32, value);
-                            }
-                        }
-                        remaining -= 3;
-                        4
-                    } else {
-                        let value = power(bins, at, phase, check)?;
-                        if value > self.spectral_best.1 {
-                            self.spectral_best = (at, value);
-                        }
-                        1
-                    };
+                    let count = search(
+                        bins,
+                        at,
+                        last,
+                        phase,
+                        &mut self.spectral_best,
+                        remaining,
+                        check,
+                    )?;
+                    remaining -= count as usize - 1;
                     if at + count <= last {
                         self.stage = Stage::Frequency {
                             at: at + count,
@@ -512,14 +514,21 @@ where
                     first,
                     last,
                 } => {
-                    let power = power(self.quarter(quarter), at, Phase::Quarter, check)?;
-                    if power > self.spectral_best.1 {
-                        self.spectral_best = (at, power);
-                    }
-                    if at < last {
+                    let bins = quarter_bins(&self.bins.as_ref()[..self.written], quarter);
+                    let count = search(
+                        bins,
+                        at,
+                        last,
+                        Phase::Quarter,
+                        &mut self.spectral_best,
+                        remaining,
+                        check,
+                    )?;
+                    remaining -= count as usize - 1;
+                    if at + count <= last {
                         self.stage = Stage::Quarter {
                             quarter,
-                            at: at + 1,
+                            at: at + count,
                             first,
                             last,
                         };
@@ -573,30 +582,25 @@ where
         Ok(())
     }
 
-    fn score_lag(
+    fn score_lags(
         &mut self,
-        lag: u32,
+        first: u32,
+        count: u32,
         check: &mut impl FnMut(Phase) -> Fallible<(), Error>,
     ) -> Fallible<(), Error> {
         let bins = &self.bins.as_ref()[..self.written];
-        let mut dot = 0.0;
-        let mut left = 0.0;
-        let mut right = 0.0;
-        for (i, (a, b)) in bins.iter().zip(&bins[lag as usize..]).enumerate() {
-            if i % 2048 == 0 {
-                check(Phase::Correlation)?;
+        let scores = if count == 4 {
+            correlations::<4>(bins, first, check)?
+        } else {
+            [correlations::<1>(bins, first, check)?[0], 0.0, 0.0, 0.0]
+        };
+        for (i, &score) in scores[..count as usize].iter().enumerate() {
+            if score > self.best.1 {
+                self.best = (first + i as u32, score);
             }
-            dot += a[2] * b[2];
-            left += a[2] * a[2];
-            right += b[2] * b[2];
         }
-        let bpm = BPM_PER_HOP / lag as f32;
-        let score = dot / libm::sqrtf(left * right) * prior((bpm * 1000.0) as u32);
-        if score > self.best.1 {
-            self.best = (lag, score);
-        }
-        if lag < MAX_LAG {
-            self.stage = Stage::Lag(lag + 1);
+        if first + count <= MAX_LAG {
+            self.stage = Stage::Lag(first + count);
             return Ok(());
         }
         if self.best.1 < 0.14 {
@@ -687,8 +691,7 @@ where
     }
 
     fn quarter(&self, quarter: u8) -> &[[f32; 3]] {
-        let quarter = usize::from(quarter);
-        &self.bins.as_ref()[quarter * self.written / 4..(quarter + 1) * self.written / 4]
+        quarter_bins(&self.bins.as_ref()[..self.written], quarter)
     }
 
     fn start_quarter(&mut self, quarter: u8) -> Fallible<(), Error> {
@@ -819,6 +822,78 @@ where
             None
         };
         Ok(SteadyGrid { grid, meter })
+    }
+}
+
+fn quarter_bins(bins: &[[f32; 3]], quarter: u8) -> &[[f32; 3]] {
+    let q = usize::from(quarter);
+    &bins[q * bins.len() / 4..(q + 1) * bins.len() / 4]
+}
+
+// Four adjacent lags share the left energy and a sliding right window.
+// Each lane retains the scalar addition order, including its own short tail.
+fn correlations<const N: usize>(
+    bins: &[[f32; 3]],
+    first: u32,
+    check: &mut impl FnMut(Phase) -> Fallible<(), Error>,
+) -> Fallible<[f32; N], Error> {
+    const { assert!(N == 1 || N == 4) };
+    let shifted = &bins[first as usize..];
+    let common = shifted.len() - (N - 1);
+    let mut left = 0.0;
+    let mut dots = [0.0; N];
+    let mut rights = [0.0; N];
+    for (block, a) in bins[..common].chunks(2048 / N).enumerate() {
+        check(Phase::Correlation)?;
+        let start = block * (2048 / N);
+        for (x, window) in a.iter().zip(shifted[start..].windows(N)) {
+            let x = x[2];
+            left += x * x;
+            for k in 0..N {
+                let y = window[k][2];
+                dots[k] += x * y;
+                rights[k] += y * y;
+            }
+        }
+    }
+    let mut scores = [0.0; N];
+    for k in 0..N {
+        let mut energy = left;
+        for i in common..shifted.len() - k {
+            let x = bins[i][2];
+            let y = shifted[i + k][2];
+            dots[k] += x * y;
+            energy += x * x;
+            rights[k] += y * y;
+        }
+        let bpm = BPM_PER_HOP / (first + k as u32) as f32;
+        scores[k] = dots[k] / libm::sqrtf(energy * rights[k]) * prior((bpm * 1000.0) as u32);
+    }
+    Ok(scores)
+}
+
+fn search(
+    bins: &[[f32; 3]],
+    at: u32,
+    last: u32,
+    phase: Phase,
+    best: &mut (u32, f32),
+    remaining: usize,
+    check: &mut impl FnMut(Phase) -> Fallible<(), Error>,
+) -> Fallible<u32, Error> {
+    if remaining >= 3 && last - at >= 3 {
+        for (offset, value) in powers::<4>(bins, at, phase, check)?.into_iter().enumerate() {
+            if value > best.1 {
+                *best = (at + offset as u32, value);
+            }
+        }
+        Ok(4)
+    } else {
+        let value = power(bins, at, phase, check)?;
+        if value > best.1 {
+            *best = (at, value);
+        }
+        Ok(1)
     }
 }
 
@@ -1051,6 +1126,32 @@ fn select_phase(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn adjacent_lags_preserve_scalar_order_and_tails() {
+        let mut bins = [[0.0; 3]; 2307];
+        for (i, bin) in bins.iter_mut().enumerate() {
+            bin[2] = ((i * 127) % 491) as f32 / 491.0;
+        }
+        for lag in MIN_LAG..=MAX_LAG - 3 {
+            let mut calls = 0;
+            let scores = correlations::<4>(&bins, lag, &mut |phase| {
+                assert_eq!(phase, Phase::Correlation);
+                calls += 1;
+                Ok(())
+            })
+            .unwrap();
+            assert_eq!(calls, 5);
+            for (k, score) in scores.into_iter().enumerate() {
+                let single = correlations::<1>(&bins, lag + k as u32, &mut |_| Ok(())).unwrap();
+                assert_eq!(score.to_bits(), single[0].to_bits());
+            }
+        }
+        assert_eq!(
+            correlations::<4>(&bins, MIN_LAG, &mut |_| Err(Error::Cancelled)),
+            Err(Error::Cancelled)
+        );
+    }
 
     #[test]
     fn four_frequencies_match_scalar_passes_and_checkpoint_budget() {
