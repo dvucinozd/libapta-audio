@@ -189,6 +189,17 @@ error remains open. WAV 02 expired at 70.632 s. The next performance
 work must preserve cooperative cancellation and audio priority.
 [Ruzina s327 COM3 report](https://github.com/dvucinozd/Ruzina/blob/e83cf9bf81ab9a2b8f6ed5c981378174237022d8/docs/reviews/2026-12-12-legacy-pcm-cancellation.md)
 
+On 2026-12-12, e515025 batched the 48 kHz stereo S24 path, fused FFT
+input stages and shared four frequency scans. Ten host receipts were
+byte-identical. With the consumer's third PCM buffer, s329 displayed
+01 and 03 grids in 58.425 and 58.072 s and 02 tempo alone in 59.673 s
+while deck 2 played. All twelve PLAY cancellations were below 50 ms.
+No watchdog warning or mixer underrun occurred. Two additional USB
+packet errors need a playback-only comparison. Repeat WAV 02 under
+varied load given its 327 ms margin. These are diagnostic observations
+on one JC1060, with normal s292 restored. Firmware work now lives in
+ruzina-apta on codex/apta-progressive-preview, report 27ecca15.
+
 ## Current continuation plan — 2026-10-31
 
 **BOARD_AVAILABLE; NATIVE_PACKAGE_INCOMPATIBLE.** The owner confirms COM3.
