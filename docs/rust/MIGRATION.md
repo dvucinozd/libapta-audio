@@ -7,10 +7,10 @@ reference. This document owns the migration checklist and next-step handoff.
 
 ## Real music quality, 2026-12-13
 
-The [S346 multiple-tempo experiment](PRODUCT-MULTI-TEMPO-20261213.md)
-recovered three triple-meter grids but added one double-tempo error.
-Keep S341. Test alternate-beat timbre across sections on separate
-development material before changing the pulse selector.
+The [S347 alternate-beat test](PRODUCT-ALTERNATE-BEATS-20261213.md)
+fixed one half-tempo grid on 100 additional GTZAN recordings but slowed
+a perfect grid. Keep S341. Evaluate faster and slower proposals separately
+on new material. See also the [S346 tempo search](PRODUCT-MULTI-TEMPO-20261213.md).
 
 The [S342-S345 host audit](PRODUCT-REAL-MUSIC-GRID-AUDIT-20261213.md)
 found 42 passing grids on 140 exposed development recordings and nine
