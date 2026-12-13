@@ -7,6 +7,11 @@ reference. This document owns the migration checklist and next-step handoff.
 
 ## Real music quality, 2026-12-13
 
+The [S360 BPM-only recovery test](PRODUCT-BPM-RECOVERY-20261213.md)
+preserved existing publications but added one wrong rate alongside
+two correct ones. Keep S341. Inspect local periodicity on the 18
+known correct-rate cases without sufficient section deliveries.
+
 The [full-song audit](PRODUCT-FULL-SONGS-20261213.md) scored 119
 recordings across eight tagged genres and an unknown group. Keep S341.
 Overlap, missing-window and bar rotation rules failed. Next test BPM-only
