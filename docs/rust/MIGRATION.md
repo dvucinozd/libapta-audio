@@ -1,9 +1,10 @@
 # Native Rust migration
 
 S341 is the frozen M1 WAV development control. C remains the release
-reference. The [S363 replay and disagreement audit](S363-AUDIT.md)
-owns the current handoff. Preserve original scores and verify the audio
-time origin and disputed bar positions before changing the DSP.
+reference. Keep the [S363 replay](S363-AUDIT.md) and original scores.
+The [S364 clock calibration](S364-CLOCK.md) explains one grid failure
+by packet trimming. Check the four high-lag recordings against matched
+controls and lossless exports before changing the DSP.
 Earlier next steps below are historical.
 
 ## Real music quality history through S362, 2026-12-13
