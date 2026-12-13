@@ -5,6 +5,14 @@ no release, ABI replacement, full profile,
 DSP accuracy, or physical hardware qualification claim. C remains the working
 reference. This document owns the migration checklist and next-step handoff.
 
+## Real music quality, 2026-12-13
+
+The [S342-S345 host audit](PRODUCT-REAL-MUSIC-GRID-AUDIT-20261213.md)
+found 42 passing grids on 140 exposed development recordings and nine
+joint grid, meter and downbeat successes. Both proposed changes failed
+the preservation checks. Keep the S341 decisions and investigate pulse
+rate and bar position separately before another hardware trial.
+
 ## Product integration priority — 2026-12-10
 
 The native Rust analyzer now refreshes meter when the local grid moves at
