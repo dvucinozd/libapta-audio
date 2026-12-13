@@ -7,6 +7,11 @@ reference. This document owns the migration checklist and next-step handoff.
 
 ## Real music quality, 2026-12-13
 
+The [S352/S353 paired WAV audit](PRODUCT-PAIRED-TEMPO-20261213.md)
+found no extra results from centered correlation on eight music WAVs.
+Keep the optional host patch separate. Compare beat phase at shared
+timestamps across overlapping windows before changing publication.
+
 The [S350/S351 missing-result audit](PRODUCT-MISSING-RESULTS-20261213.md)
 traced all 325 abstentions to sparse quarter frequency sampling after
 phase rejection. Centered correlation recovered 36 passing grids but
