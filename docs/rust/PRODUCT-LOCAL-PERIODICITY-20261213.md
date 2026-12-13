@@ -101,3 +101,33 @@ took 287.51 s at 703484 KiB peak RSS and construction 0.91 s at
 | Constructor | 7fee16a63b15ac96633ccc26cbb80b4fe71f313fd33b721abbe5b97e33b378a6 |
 | Fixed-rate module | 2d80f3049540312a82ae12a70c92262e65744bc01cc86282315fb8b412b4f47f |
 | Frozen outputs | a9a5739b845ec40c5cc32834479902b5a036b72172b664f8de8ee78a413703c8 |
+
+## S362 exploratory ranking audit
+
+After the S361 veto, compare the 18 targets with the 33 wrong
+fundamentals. For each song use the lowest of the three median
+window powers, computed either at the original rate alone or by
+adding its double within each window before taking medians.
+
+| Measure | Fundamental | Fundamental plus double |
+|---|---:|---:|
+| Target median | 0.003332 | 0.022636 |
+| Wrong-rate median | 0.000375 | 0.001284 |
+| Target ranked higher / 594 pairs | 536 | 555 |
+| Targets above every wrong control | 6 | 1 |
+
+No ties. Pair counts reuse songs and are not independent trials or
+publication accuracy. Including the double improved overall ranking
+but raised the strongest false response relative to the targets.
+The categories overlap. Six observations above a retrospective
+maximum are not six validated recoveries. The original S361 rule also
+rejected all ten rounded S351 retry deliveries, including both wrong
+and all eight correct rates. This check is separate from the 256
+trace instances.
+
+Keep all changes offline. Do not select a threshold on these examples.
+Measure whether the ranking holds on more full songs with known wrong
+fundamentals. The five separate DJ abstentions contain only two such
+controls. Avoid another decision rule until that comparison is possible.
+Local order.py takes the S356 and S360 directories. Its SHA-256 is
+66ca2203d5e678a54f7fe8db5c9cfe9417e31034ff5e07ea66a47e4c5ca53459.

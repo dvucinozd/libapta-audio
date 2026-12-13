@@ -8,8 +8,9 @@ reference. This document owns the migration checklist and next-step handoff.
 ## Real music quality, 2026-12-13
 
 The [S361 local periodicity test](PRODUCT-LOCAL-PERIODICITY-20261213.md)
-recovered no tempo on 63 missing results. Keep S341. Measure how much
-the fundamental and its double distinguish correct from wrong proposals.
+recovered no tempo on 63 missing results. Keep S341. S362 found overlapping
+power scores. Validate ranking on separate full songs with more wrong-rate
+controls before defining another publication rule.
 
 The [S360 BPM-only recovery test](PRODUCT-BPM-RECOVERY-20261213.md)
 preserved existing publications but added one wrong rate alongside
