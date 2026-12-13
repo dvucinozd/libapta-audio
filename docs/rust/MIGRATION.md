@@ -7,6 +7,11 @@ reference. This document owns the migration checklist and next-step handoff.
 
 ## Real music quality, 2026-12-13
 
+The [S348 half-tempo test](PRODUCT-HALF-TEMPO-20261213.md) preserved
+151 passing grids but corrected no half-tempo errors on 200 additional
+recordings. Keep S341. Check local alignment and drift of intermediate
+attacks separately from deciding which pulse level is the beat.
+
 The [S347 alternate-beat test](PRODUCT-ALTERNATE-BEATS-20261213.md)
 fixed one half-tempo grid on 100 additional GTZAN recordings but slowed
 a perfect grid. Keep S341. Evaluate faster and slower proposals separately
