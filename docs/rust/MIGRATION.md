@@ -1,11 +1,12 @@
 # Native Rust migration
 
-Status: board available; prepared native backend incompatible, 2026-10-31;
-no release, ABI replacement, full profile,
-DSP accuracy, or physical hardware qualification claim. C remains the working
-reference. This document owns the migration checklist and next-step handoff.
+S341 is the frozen M1 WAV development control. C remains the release
+reference. The [S363 replay and disagreement audit](S363-AUDIT.md)
+owns the current handoff. Preserve original scores and verify the audio
+time origin and disputed bar positions before changing the DSP.
+Earlier next steps below are historical.
 
-## Real music quality, 2026-12-13
+## Real music quality history through S362, 2026-12-13
 
 The [S361 local periodicity test](PRODUCT-LOCAL-PERIODICITY-20261213.md)
 recovered no tempo on 63 missing results. Keep S341. S362 found overlapping

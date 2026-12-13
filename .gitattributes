@@ -1,1 +1,2 @@
 examples/espidf/cooperative_scheduler/dependencies.lock text eol=lf
+tools/apta_s341_suite.sh text eol=lf
