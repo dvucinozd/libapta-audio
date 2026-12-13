@@ -7,6 +7,11 @@ reference. This document owns the migration checklist and next-step handoff.
 
 ## Real music quality, 2026-12-13
 
+The [full-song audit](PRODUCT-FULL-SONGS-20261213.md) scored 119
+recordings across eight tagged genres and an unknown group. Keep S341.
+The existing overlap rule caught none of nine failed full grids. Separate
+bar rotation from tempo recovery and verify triple meter independently.
+
 The [overlapping phase audit](PRODUCT-OVERLAP-PHASE-20261213.md)
 preserved all passing grids but detected only two failed clips and
 none of the eight paired excerpt failures. Keep S341. Collect actual
