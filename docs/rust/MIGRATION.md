@@ -2,9 +2,10 @@
 
 S341 is the frozen M1 WAV development control. C remains the release
 reference. Keep the [S363 replay](S363-AUDIT.md) and original scores.
-The [S364 clock calibration](S364-CLOCK.md) explains one grid failure
-by packet trimming. Check the four high-lag recordings against matched
-controls and lossless exports before changing the DSP.
+The [S365 paired audit](S365-PAIRS.md) found an extra MP3 frame of
+offset on four selected recordings and inconsistent bar numbering.
+Keep S341 unchanged. Next verify disputed downbeats against independent
+annotations on matched PCM, including passing controls.
 Earlier next steps below are historical.
 
 ## Real music quality history through S362, 2026-12-13
