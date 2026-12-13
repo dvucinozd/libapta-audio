@@ -7,6 +7,11 @@ reference. This document owns the migration checklist and next-step handoff.
 
 ## Real music quality, 2026-12-13
 
+The [S349 timing test](PRODUCT-INTERMEDIATE-TIMING-20261213.md)
+recovered three new half-tempo errors but broke 58 correct grids.
+Keep S341. Prioritize diagnosing 325 missing final results across
+740 development clips before testing more octave switches.
+
 The [S348 half-tempo test](PRODUCT-HALF-TEMPO-20261213.md) preserved
 151 passing grids but corrected no half-tempo errors on 200 additional
 recordings. Keep S341. Check local alignment and drift of intermediate
