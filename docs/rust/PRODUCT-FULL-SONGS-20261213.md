@@ -140,3 +140,32 @@ unsupported short grid would also change. Of those 48 failures, 33
 also had wrong BPM. Withholding beats alone would retain those errors.
 Reject universal use. The full-song observation needs new evidence.
 Local missing.py replays these counts with S350 and S352 directories.
+
+## S359 harmonic changes and bar position
+
+At 8704e74, run a separate frozen exploratory host rule on all 20
+original meter publications. Hold tempo, beat positions and meter
+fixed. Extract mono audio from the middle 70% between successive
+beats, Hann window, 32768-point FFT, sum magnitudes from 65 to
+1000 Hz by nearest pitch class, square-root compress and normalize.
+Use one minus cosine similarity between consecutive profiles as
+novelty. In each half require eight samples per beat position and
+a strongest mean above 1.20 times the runner-up. Rotate only on
+agreement between halves. Check synthetic chord changes and silence,
+then freeze offsets before rejoining the known references.
+
+Three offsets changed. One failed bar alignment became correct,
+one correct alignment broke, and one change occurred on a failing
+grid. Only seven of eight prior joint passes survived. The aggregate
+stayed at eight. Reject this rule. Keep S341. The next priority is
+the 24 full-song abstentions where both current rate estimates
+matched the reference. Test a BPM-only recovery criterion against
+the other 34 cases, then on separate material. Do not equate
+agreement between related estimates with correctness.
+
+Local bar.py and rotation_score.py used the S356 environment and
+resource limits with a 900 s run cap. Construction took 45.19 s at
+246160 KiB peak RSS. Protocol SHA-256
+786da4c2e2da6a514faa4ff0bf9fba8dae785ae29c04ef59c494be9b6dc370b9,
+frozen offsets SHA-256
+3b683661c61971562d61444d20de4bfde54dcdb5800c501cffa9c80ae657ebf0.
