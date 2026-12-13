@@ -7,6 +7,12 @@ reference. This document owns the migration checklist and next-step handoff.
 
 ## Real music quality, 2026-12-13
 
+The [S350/S351 missing-result audit](PRODUCT-MISSING-RESULTS-20261213.md)
+traced all 325 abstentions to sparse quarter frequency sampling after
+phase rejection. Centered correlation recovered 36 passing grids but
+added 31 failures. Keep S341 and measure octave alternatives on separate
+paired full songs and prefixes before considering another selector.
+
 The [S349 timing test](PRODUCT-INTERMEDIATE-TIMING-20261213.md)
 recovered three new half-tempo errors but broke 58 correct grids.
 Keep S341. Prioritize diagnosing 325 missing final results across
