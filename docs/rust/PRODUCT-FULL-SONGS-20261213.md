@@ -128,3 +128,15 @@ overlap replay 103.96 s at 174464 KiB. No embedded timing claim.
 | Scores | 41fbe651eade5a541c4689925ec1fe08c588f2dd409865c36982dc507aa8c969 |
 | S357 protocol | bf15c6cf7ec0dce900ec37c10e7a9f789db3d9a7514b9460fe2b05803659ddab |
 | S357 outputs | 9e9b7e95fef09566f8864e52e87f9e41f4c48648b7cae97e6176a115364a387d |
+
+## S358 missing-window diagnostic
+
+Post-score hypothesis from S357, evaluated at ed27dc9 using unchanged
+cached S354/S357 outputs. A single missing child grid would withhold
+seven of nine failed full grids and none of 43 passing ones. The same
+rule would lose 12 of 39 correct paired WAV grids to catch one failure,
+and lose 63 of 253 correct short grids to catch 48 failures. One
+unsupported short grid would also change. Of those 48 failures, 33
+also had wrong BPM. Withholding beats alone would retain those errors.
+Reject universal use. The full-song observation needs new evidence.
+Local missing.py replays these counts with S350 and S352 directories.
