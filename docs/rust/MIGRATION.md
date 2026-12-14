@@ -33,8 +33,10 @@ ungradable additions and no verified gain. [S383](S383-ALIGNMENT.md)
 supported 32 MIDI clocks but none of the six additions. Distant peaks
 matched rhythmic subdivisions. [S384](S384-CHANGES.md) rejected known
 offsets but lost 12 prior reference clocks and supported only one of
-six additions. Keep S341. Seek fresh independently annotated full
-recordings and stop tuning on these arrangements.
+six additions. [S385](S385-MUSICNET.md) found no additions on 29
+recorded classical performances. Only four of 17 supported missing
+cases could pass with a constant rate. Keep S341 and seek independent
+stable beat maps on recorded dance music before considering a port.
 Earlier next steps below are historical.
 
 ## Real music quality history through S362, 2026-12-13
