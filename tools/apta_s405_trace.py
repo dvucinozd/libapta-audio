@@ -27,7 +27,7 @@ FAIL = {552: 'short', 571: 'silence', 607: 'weak_lag', 636: 'no_peak',
         971: 'quarter_spread'}
 
 
-def build(base, work):
+def build(base, work, *, transform=None):
     stage_harness(base, work)
     path = work/'local/src/spectral_grid.rs'
     code = path.read_text().splitlines(keepends=True)
@@ -44,7 +44,7 @@ def build(base, work):
     ]:
         require(src.count(needle) == 1, 'trace site')
         src = src.replace(needle, 'std::eprintln!('+event+');\n        '+needle)
-    path.write_text(src)
+    path.write_text(transform(src) if transform is not None else src)
     subprocess.run(['cargo', 'build', '--locked', '--offline', '--release', '-j1'],
                    cwd=work, check=True, timeout=300)
     return work/'target/release/wav-audit'
