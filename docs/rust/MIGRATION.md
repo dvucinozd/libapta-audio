@@ -81,8 +81,10 @@ searches two or three, including both corroborated disagreements.
 quarter stability. Three correct tempo-only results would double.
 [S408](S408-RATIOS.md) found no qualifying 3/2 or 2/1 competitors
 on 103 separate artists and only two tempo-only deliveries. Stop
-ratio selection as inconclusive. Keep S341 and the prior. Next trace
-the rejection stages on 82 stable-map abstentions. Never route
+ratio selection as inconclusive. [S409](S409-STOPS.md) traced all 82
+stable abstentions to first-quarter stops with the reference already
+outside the initial scan. Keep S341. Next isolate correlation centering
+and prior effects on lag ranking with S406 controls. Never route
 using reference information.
 Earlier next steps below are historical.
 
