@@ -45,8 +45,11 @@ Standalone SoundStretch resolved neither dispute. [S390](S390-GLOBAL.md)
 retained both errors and blocked only one of four half-rate errors on
 separate artists. [S391](S391-REFERENCE.md) found automatic Rekordbox
 agreement with all four slower proposals. All chart rates exceeded
-180 BPM. Check range sensitivity before attributing these disagreements
-to musical preference. Keep S341 and the original grades.
+180 BPM. [S392](S392-RANGE.md) found half rates on all eight variants
+above 180 but only three of four switched between 179 and 181. A hard
+ceiling remains unverified. Keep S341 and the original grades. Next
+replay the APTA proposals on the same 20 variants to isolate whether
+APTA itself changes octave under small speed changes.
 Earlier next steps below are historical.
 
 ## Real music quality history through S362, 2026-12-13
