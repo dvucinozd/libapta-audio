@@ -61,9 +61,12 @@ covered 27/28 and 54/58 supported abstentions among three candidates.
 [S399](S399-CONSENSUS.md) added ten correct first choices but also
 selected one variable chart. [S400](S400-CHANGES.md) missed the
 variable addition and withheld three correct ones. The path stayed
-near half tempo as local peaks diverged. Keep S341. Next check shorter
-windows and unsmoothed local evidence on all four variable charts and
-ten controls. Never route using reference information.
+near half tempo as local peaks diverged. [S401](S401-LOCAL.md) rejected
+the 6 s rule after four false vetoes. The unsmoothed 12 s comparison
+kept 10/10 and withheld the unknown, with an aligned flag on just one
+of four variable maps. Keep S341. Next freeze the 12 s diagnostic and
+test on separate artists with slowdowns, steady controls and quiet
+breaks. Never route using reference information.
 Earlier next steps below are historical.
 
 ## Real music quality history through S362, 2026-12-13

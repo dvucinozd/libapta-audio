@@ -32,3 +32,60 @@ artifacts and retry integrity errors only.
 
 Private cohort SHA-256
 `804d44cabcf971b0bbdd2fb537b99bfa50a6545a1ef1105c3277bce1fa719a6d`.
+
+## Result at d1ef031aa55b76250f32f07871a116ec8850f2e5
+
+Reject the primary six-second rule. It withheld the unsupported
+proposal during the slower ending but also lost three correct chart
+additions and one correct DAT addition. Preserve S341 and prior grades.
+
+| Window | Correct retained | Unknown withheld | Variable maps with aligned flag | Other variable maps flagged off target |
+|---|---:|---:|---:|---:|
+| 4 s comparison | 7/10 | 1/1 | 1/4 | 1 |
+| 6 s primary | 6/10 | 1/1 | 1/4 | 1 |
+| 12 s comparison | 10/10 | 1/1 | 1/4 | 0 |
+
+The other three variable maps already had no S399 output. No window
+length flagged a run overlapping any of their changed sections. The
+four- and six-second rules flagged one of those maps elsewhere.
+
+| Window | Slower ending, flagged / changed centers | Local reference among three peaks | Other maps, local hits / changed centers | Uncovered centers across four maps |
+|---|---:|---:|---:|---:|
+| 4 s | 10/18 | 1/18 | 3/23 | 6 |
+| 6 s | 13/17 | 1/17 | 2/22 | 4 |
+| 12 s | 9/14 | 0/14 | 1/19 | 0 |
+
+Overlapping centers are correlated. The 12 s comparison detected a
+loss of support for the proposed clock, without recovering the local
+reference rate. Its longest contrary run on any correct addition was
+one center versus nine on the unsupported addition. Unlike S400 the
+comparison also changes hop, harmonic weights, tolerance and the veto
+criterion. No single change can be credited from this comparison.
+Treat the 12 s result as a lead only. Freeze that configuration before
+testing other artists, including slowdowns, steady controls and quiet
+breaks. Do not select or tune it on this cohort again.
+
+## Reproduction
+
+S398 environment, private empty directory. To reconstruct cohort.json
+zip the flattened S398 capture with flattened S400 scores in order.
+Keep the PCM hash of each row with a status field in the score and
+write the sorted list using Python json.dumps with no trailing newline.
+Only the subset used new audio processing. All 163 prior decisions
+and S400 scores replayed. The probe matched S341 on all 14 inputs.
+177 Python tests passed. Repeated capture and scoring were byte-identical.
+An independent run-length calculation reproduced all flags.
+Capture 29.84 s (125696 KiB peak RSS), scoring 4.63 s (69984 KiB).
+
+```sh
+export PYTHONPATH="$tools" OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+ulimit -v 3145728
+python -m unittest discover -s "$tools/tests" -p 'test_apta_*py'
+timeout 1800 python "$tools/apta_s401_local.py" "$base" capture.json > log
+timeout 1800 python "$tools/apta_s401_score.py" "$base" capture.json "$(tail -1 log)" scores.json
+```
+
+| Private artifact | SHA-256 |
+|---|---|
+| Capture | bfb7615ecf5f71abf8a5c6bc2c35af2d7a878feefc3c7caa3c76c51fca105ddd |
+| Scores | ca61b35e1089b5391b25b3996ba23080e24aeed8d7e955a570059183412acbd9 |
