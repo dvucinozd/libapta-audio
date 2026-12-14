@@ -24,8 +24,10 @@ The [S377 held-quarter check](S377-STABILITY.md) gained eight S356
 passes but confirmed both half and double tempo and filled live gaps
 incorrectly. [S378](S378-FLANKS.md) kept only eight correct additions
 and two half-rate errors against DAT. [S379](S379-RATES.md) found dual
-support for the half-rate proposal. Keep original scores. Next compare
-S374 on the native S341 envelopes.
+support for the half-rate proposal. Keep original scores. The
+[S380 native envelope comparison](S380-ENVELOPES.md) improved S356
+local tempo but lost three prior passes. Before any port, test candidate
+ranking for a single BPM on abstentions, preserving S341.
 Earlier next steps below are historical.
 
 ## Real music quality history through S362, 2026-12-13
