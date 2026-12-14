@@ -5,10 +5,10 @@ reference. Keep the [S363 replay](S363-AUDIT.md) and original scores.
 The [S366 bar audit](S366-BAR-AUDIT.md) found six likely S341
 ordinal errors and two suspect controls, including the format-sensitive
 [S365 pair](S365-PAIRS.md). [S367](S367-LISTENING.md) was skipped by
-request. No listener export is expected. Next evaluate withholding
-uncertain bar numbering on the host while preserving BPM and beat times.
-Report S366 model agreement, Rekordbox agreement and coverage separately.
-Keep disputed labels open and S341 unchanged pending independent validation.
+request. No listener export is expected. The [S368 bass change
+diagnostic](S368-BASS-VETO.md) withheld three of nine disputed bar
+assignments with all eight joint passes preserved. Next check transfer
+on separate annotated full songs. Keep S341 unchanged.
 Earlier next steps below are historical.
 
 ## Real music quality history through S362, 2026-12-13
