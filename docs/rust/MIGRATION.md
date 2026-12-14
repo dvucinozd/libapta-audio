@@ -14,7 +14,9 @@ on all four large phase disputes. [S371](S371-DRIFT.md) found uncertain
 global timing but exploratory PCM evidence of local tempo changes.
 The [S372 host tracker](S372-TRACK.md) passed the development screen
 on one known drift case with 51 unchanged deliveries. Keep S341 unchanged.
-Next freeze S372 for separate full-song transfer before considering Rust.
+[S373](S373-TRANSFER.md) found no transfer gain on 34 live percussion
+performances. Do not port S372. Next separate local tempo acquisition
+from phase selection on host, retaining all stable controls.
 Earlier next steps below are historical.
 
 ## Real music quality history through S362, 2026-12-13
