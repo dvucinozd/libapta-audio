@@ -18,19 +18,20 @@ def packages(folder):
                            'b5f6f8607cf0033dd06b9aac0f1ca579750889f4a16f54fcbb574f07a74d3e24')
 
 
-def evidence(x):
+def evidence(x, *, interpolate=None):
     z = np.clip((x-x.mean(0))/np.maximum(x.std(0), 1e-12), -3, 3)
     z -= z.mean(0)
     # Linear autocorrelation. Normalize by the two overlapping energies.
     n = len(z)
     size = 1 << (2*n-1).bit_length()
     power = np.sum(abs(np.fft.rfft(z, n=size, axis=0))**2, axis=1)
-    lags = np.arange(602)
+    lags = np.arange(602 if interpolate is None else 617)
     energy = np.r_[0., np.cumsum(np.sum(z*z, axis=1))]
     norm = np.sqrt(np.maximum(0, energy[n-lags]*(energy[n]-energy[lags])))
     ac = np.fft.irfft(power, n=size)[lags]/np.maximum(norm, 1e-12)
     rates = np.arange(800, 951)/10
-    scores = np.interp(6000*np.array([1, 2, 4, 8])[:, None]/rates, lags, ac)
+    query = 6000*np.array([1, 2, 4, 8])[:, None]/rates
+    scores = np.interp(query, lags, ac) if interpolate is None else interpolate(query, ac)
     i = int(scores.mean(0).argmax())
     a, b, c, _ = scores[:, i]
     return float(rates[i]), float(2*b-a-c)

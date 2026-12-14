@@ -36,7 +36,7 @@ def veto(paired, cue):
                       (contrast if fast else -contrast) >= .01) else 0
 
 
-def analyze(x):
+def analyze(x, *, evidence=evidence):
     delta = np.diff(x, axis=0)
     attacks = np.maximum(0, delta)
     parts = [list(evidence(q)) for q in np.array_split(attacks, 4)]
@@ -48,7 +48,7 @@ def analyze(x):
                 spectral=a, rhythmic=b, joint=a and b)
 
 
-def capture(base, folder, work):
+def capture(base, folder, work, *, diagnostic=None):
     seen = {r['pcm'] for r in json.loads(bound(base/'s386-20261214/capture.json',
             '7fcf0dba8b749d3b2f474beff3387c24df182d7730432eafa0ee0ea379977c62'))}
     dev = base/'s387-20261214'
@@ -57,7 +57,7 @@ def capture(base, folder, work):
     result = []
     for sources in (packages(dev), transfer(folder)):
         rows = capture_audio(base, sources, work, exclude=seen,
-                             diagnostic=lambda pcm: analyze(bands(pcm)))
+                             diagnostic=diagnostic or (lambda pcm: analyze(bands(pcm))))
         if not result:
             for old, new in zip(original, rows, strict=True):
                 require(all(new[k] == v for k, v in old.items()), 'S387 replay')

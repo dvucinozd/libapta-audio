@@ -13,7 +13,7 @@ from apta_s387_capture import diagnostic
 from apta_s390_capture import analyze
 
 
-def capture(base, folder, work):
+def capture(base, folder, work, *, analyzer=analyze):
     verify(base)
     paths = sorted(folder.glob('*.wav'))
     require(len(paths) == 20, 'inventory')
@@ -28,7 +28,7 @@ def capture(base, folder, work):
             pcm = f.readframes(n)
             require(len(pcm) == n*4, 'short read')
         raw = run([base/'s356-20261213/control', wav]).stdout.decode()
-        result = analyze(bands(pcm))
+        result = analyzer(bands(pcm))
         old = diagnostic(pcm)
         require(old['paired'] == result['paired'] and
                 list(map(list, old['parts'])) == result['parts'], 'S387 mismatch')
