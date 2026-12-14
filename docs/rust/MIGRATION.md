@@ -20,8 +20,10 @@ tempo on 28/30 live abstentions but passed only 5/9 stable controls.
 [S375](S375-OCTAVE.md) preserved all 92 existing deliveries but failed
 the tempo-level screen. [S376](S376-ATTRIBUTION.md) found that a fixed
 median matches 46/58 nearly fixed DAT clocks but loses 19 live passes.
-Keep S341. Next test independent audio support for a constant rate and
-leave gaps unknown where support is inadequate.
+The [S377 held-quarter check](S377-STABILITY.md) gained eight S356
+passes but confirmed both half and double tempo and filled live gaps
+incorrectly. Keep S341. Next separate repeatability from beat-level
+evidence before further gap filling.
 Earlier next steps below are historical.
 
 ## Real music quality history through S362, 2026-12-13
