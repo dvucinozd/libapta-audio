@@ -36,19 +36,19 @@ def original(base):
                       'f4106f88ba724b010a71b6fbaea20d070e36cda6da4881b9e76866b3e8622f27'))
 
 
-def audio(base, work, groups):
+def audio(base, work, groups, *, states=('proposal',)):
     from apta_s402_capture import sources
     src, wav = work/'src.mp3', work/'src.wav'
     for i, group in enumerate(groups):
         if i == 1:
             for p, (_, item, row) in zip(group, songs(base), strict=True):
-                if decision(p)[0] == 'proposal':
+                if decision(p)[0] in states:
                     yield p, decode(item, row, wav)
             continue
         folder = ('s386', '', 's402', 's387', 's390')[i]
         reader = (packages, None, sources, pairs, transfer)[i]
         for p, (_, z, names) in zip(group, reader(base/(folder+'-20261214')), strict=True):
-            if decision(p)[0] != 'proposal':
+            if decision(p)[0] not in states:
                 continue
             src.write_bytes(z.read(names[0]))
             run(['ffmpeg', '-loglevel', 'error', '-nostdin', '-threads', '1', '-y',

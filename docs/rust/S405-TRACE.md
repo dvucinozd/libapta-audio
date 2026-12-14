@@ -21,6 +21,10 @@ against choose. Separate lost rank (no candidate within 1% of original)
 from surviving candidate with failed consensus. For surviving cases
 compare first-peak votes in windows touching the dip versus other
 windows. Keep original results even if the new route bypasses voting.
+For attribution only, independently replay changed windows with the
+original candidates and original windows with the changed candidates.
+Neither replay changes the decision. Synthetic compilation and parity
+checks overlapped model capture, one worker per stage.
 
 Freeze predictions before scoring. Recheck S356 DAT on identical PCM
 and stable S386-style charts on bound MP3 packages. Retain variable
