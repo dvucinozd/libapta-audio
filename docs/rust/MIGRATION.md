@@ -28,8 +28,9 @@ support for the half-rate proposal. Keep original scores. The
 [S380 native envelope comparison](S380-ENVELOPES.md) improved S356
 local tempo but lost three prior passes. [S381](S381-BPM.md) added two
 correct BPMs on 58 full-song abstentions and preserved all 92 existing
-outputs across sets. Test the frozen rule on independent full songs
-before any port.
+outputs across sets. [S382](S382-TRANSFER.md) failed transfer with six
+ungradable additions and no verified gain. Keep S341. Check MIDI and
+PCM alignment throughout the arrangements before fresh transfer.
 Earlier next steps below are historical.
 
 ## Real music quality history through S362, 2026-12-13
