@@ -39,7 +39,9 @@ cases could pass with a constant rate. [S386](S386-DANCE.md) rejected
 S381 on 44 electronic tracks with two correct additions, one half-rate
 error and one unsupported addition. [S387](S387-OCTAVES.md) recovered
 13 correct rates but added two octave errors despite unanimous votes.
-Keep S341. Test a separate drum timing veto before fresh transfer.
+[S388](S388-DRUMS.md) withheld neither error. Keep S341. Compare
+independent DJ tempo estimates on identical audio with the 15 matched
+S387 proposals and chart rates before further detector changes.
 Earlier next steps below are historical.
 
 ## Real music quality history through S362, 2026-12-13
