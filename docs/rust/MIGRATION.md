@@ -18,8 +18,10 @@ on one known drift case with 51 unchanged deliveries. Keep S341 unchanged.
 performances. Do not port S372. [S374](S374-TEMPO.md) recovered local
 tempo on 28/30 live abstentions but passed only 5/9 stable controls.
 [S375](S375-OCTAVE.md) preserved all 92 existing deliveries but failed
-the tempo-level screen. Keep S341. Separate missing local evidence from
-rate selection before further phase or firmware work.
+the tempo-level screen. [S376](S376-ATTRIBUTION.md) found that a fixed
+median matches 46/58 nearly fixed DAT clocks but loses 19 live passes.
+Keep S341. Next test independent audio support for a constant rate and
+leave gaps unknown where support is inadequate.
 Earlier next steps below are historical.
 
 ## Real music quality history through S362, 2026-12-13
