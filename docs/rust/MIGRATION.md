@@ -29,8 +29,10 @@ support for the half-rate proposal. Keep original scores. The
 local tempo but lost three prior passes. [S381](S381-BPM.md) added two
 correct BPMs on 58 full-song abstentions and preserved all 92 existing
 outputs across sets. [S382](S382-TRANSFER.md) failed transfer with six
-ungradable additions and no verified gain. Keep S341. Check MIDI and
-PCM alignment throughout the arrangements before fresh transfer.
+ungradable additions and no verified gain. [S383](S383-ALIGNMENT.md)
+supported 32 MIDI clocks but none of the six additions. Distant peaks
+matched rhythmic subdivisions. Keep S341 and validate alignment on
+known shifts and periodic decoys before fresh transfer.
 Earlier next steps below are historical.
 
 ## Real music quality history through S362, 2026-12-13
