@@ -23,8 +23,9 @@ median matches 46/58 nearly fixed DAT clocks but loses 19 live passes.
 The [S377 held-quarter check](S377-STABILITY.md) gained eight S356
 passes but confirmed both half and double tempo and filled live gaps
 incorrectly. [S378](S378-FLANKS.md) kept only eight correct additions
-and two half-rate errors. Keep S341. Next check both octave-disputed
-references and passing controls on identical PCM before further filtering.
+and two half-rate errors against DAT. [S379](S379-RATES.md) found dual
+support for the half-rate proposal. Keep original scores. Next compare
+S374 on the native S341 envelopes.
 Earlier next steps below are historical.
 
 ## Real music quality history through S362, 2026-12-13
