@@ -49,9 +49,11 @@ agreement with all four slower proposals. All chart rates exceeded
 above 180 but only three of four switched between 179 and 181. A hard
 ceiling remains unverified. [S393](S393-STABILITY.md) found three
 half-to-full changes from 181 to 186 in both APTA diagnostics. Equal
-synthetic pulses also flipped contrast. Next isolate fractional-lag
-interpolation on synthetic controls before replaying music. Keep S341
-and the original grades.
+synthetic pulses also flipped contrast. [S394](S394-LAGS.md) eliminated
+48 false synthetic votes but lost three correct estimates on 58 originals.
+Keep S341. Next quantify candidate coverage before octave selection on
+the original cohorts. Separate missing base rates from wrong level
+choices before proposing any further selector.
 Earlier next steps below are historical.
 
 ## Real music quality history through S362, 2026-12-13
