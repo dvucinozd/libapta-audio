@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="hr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APTA · Prva doba</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101719;color:#f5f5ec;font:16px/1.5 system-ui,sans-serif}
+main{width:min(760px,94%);margin:4vh auto}header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{color:#8ce3c8;font-size:13px;font-weight:700;letter-spacing:.13em}h1{font-size:clamp(25px,4vw,36px);letter-spacing:-.03em;margin:22px 0 6px}
+p{margin:4px 0 14px;color:#c0cccb}section{background:#1b2629;padding:clamp(14px,3vw,26px);border:1px solid #304248;border-radius:20px;margin-top:16px}
+button,.file{font:inherit;font-weight:600;background:#26363b;color:inherit;padding:10px 15px;border:1px solid #425358;border-radius:11px;cursor:pointer}
+button:hover,.file:hover{background:#384c52}button:focus-visible,.file:focus-within{outline:3px solid white}
+button:disabled{opacity:.5;cursor:default}#play,#save{background:#8ce3c8;color:#102624}
+#pads{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0 12px}
+#pads button{font-size:36px;padding:14px 0;font-variant-numeric:tabular-nums}
+[aria-pressed=true]{border-color:#ffbd75;color:#ffcb90;background:#483725}
+#pads button.live{background:#d6fff1;color:#102624;box-shadow:0 0 0 2px #8ce3c8 inset}
+progress{width:100%;height:7px;accent-color:#8ce3c8}footer{margin-top:16px;font-size:14px;color:#acbfbd}
+#status{font-size:14px;min-height:22px;color:#ffcf91;margin:8px 0}#bar{display:flex;gap:3px;margin:12px 0}
+#bar i{height:5px;border-radius:3px;flex:1;background:#415358}#bar i.on{background:#8ce3c8}
+#rest{display:flex;gap:8px;flex-wrap:wrap}#rest button{flex:1;font-size:14px;padding:9px}
+.file{position:relative;overflow:hidden}.file input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+</style>
+<main>
+<header><span>APTA &nbsp; / &nbsp; SLUŠNA PROVJERA</span><span id="count"></span></header>
+<progress id="progress" max="34" value="0"></progress>
+<h1>Gdje počinje takt?</h1>
+<p>Najprije poslušaj bez klika. Prati frazu i odaberi broj na kojem počinje takt. Odabrani broj čut ćeš kao naglašeni klik svake četiri dobe.</p>
+<section>
+<div class="row"><button id="prev" aria-label="Prethodni">←</button><strong id="which"></strong><button id="next" aria-label="Sljedeći">→</button></div>
+<div id="bar"></div>
+<div class="row"><button id="play" disabled>▶ Pokreni</button><label>Glasnoća klika <input id="gain" type="range" min="0" max="100" value="38"></label></div>
+<div id="pads"></div>
+<div id="rest"><button data-v="0">Bez klika</button><button data-v="5">Nisam siguran</button><button data-v="6">Beatovi ne prate ritam</button></div>
+<div id="status" role="status"></div>
+<div class="row"><span id="choice"></span><button id="save" disabled>Spremi i nastavi →</button></div>
+</section>
+<footer>
+<p>Isječak se ponavlja. Brojevi 1–4 mijenjaju naglasak, razmak pokreće ili zaustavlja zvuk. Ako puls nije usklađen s glazbom, odaberi „Beatovi ne prate ritam”.</p>
+<div class="row"><button id="download">Izvezi odgovore</button><label class="file">Učitaj odgovore<input id="restore" type="file" accept=".json"></label></div>
+<p id="storage"></p>
+</footer></main>
+<script src="session.js"></script>
+<script>
+'use strict';
+const el=id=>document.getElementById(id), msg=s=>el('status').textContent=s;
+const key='apta-s367-'+window.bundle;
+let votes=Array(34).fill(null), pos=0, pick=0, clip, ctx, src, start, clickBus, pulses=[], played=false, token=0;
+function parse(text){
+ const v=JSON.parse(text);
+ if(v.bundle!==window.bundle||!Array.isArray(v.votes)||v.votes.length!==34||
+ !v.votes.every(n=>n===null||Number.isInteger(n)&&n>=1&&n<=6))throw Error();
+ return v.votes;
+}
+function json(){return JSON.stringify({bundle:window.bundle,votes})}
+try{if(localStorage.getItem(key))votes=parse(localStorage.getItem(key))}catch{}
+function persist(){
+ try{localStorage.setItem(key,json());el('storage').textContent='Napredak je spremljen u ovom pregledniku. Na kraju izvezi odgovore u JSON.'}
+ catch{el('storage').textContent='Preglednik ne dopušta lokalno spremanje. Izvezi odgovore prije zatvaranja.'}
+}
+for(let n=1;n<=4;n++)el('pads').insertAdjacentHTML('beforeend','<button data-v="'+n+'">'+n+'</button>');
+for(let i=0;i<32;i++)el('bar').append(document.createElement('i'));
+const buttons=[...document.querySelectorAll('[data-v]')], pads=[...el('pads').children];
+function update(){
+ const total=votes.filter(Boolean).length;
+ el('count').textContent=total+' / 34 SPREMLJENO';el('progress').value=total;
+ el('which').textContent='Isječak '+(pos+1)+' od 34';
+ el('prev').disabled=pos===0;el('next').disabled=pos===33;
+ buttons.forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.v)===pick));
+ el('choice').textContent=pick?(pick<=4?'Prva doba · '+pick:buttons[pick].textContent):'Odaberi odgovor';
+ el('save').disabled=!played||!pick;
+ el('play').textContent=src?'Ⅱ Zaustavi':'▶ Pokreni';
+ el('download').textContent=total===34?'Preuzmi završni JSON':'Izvezi odgovore';
+}
+function choose(n){
+ pick=n;msg('');
+ pulses.forEach(({bus,number})=>{bus.gain.value=n>0&&n<=4?(number===n?.85:.22):0});
+ update();
+}
+buttons.forEach(b=>b.onclick=()=>choose(Number(b.dataset.v)));
+function stop(){
+ if(src){src.stop();src.disconnect();src=null}
+ for(const p of pulses){p.s.stop();p.s.disconnect();p.bus.disconnect()}
+ pulses=[];if(clickBus)clickBus.disconnect();
+ pads.forEach(b=>b.classList.remove('live'));
+ for(const b of el('bar').children)b.classList.remove('on');
+ update();
+}
+function load(n){
+ stop();const id=++token;pos=n;clip=null;played=false;el('play').disabled=true;
+ choose(votes[n]||0);msg('Učitavam zvuk…');
+ const file=document.createElement('script');file.src='clip'+n+'.js';
+ file.onerror=()=>{if(id===token)msg('Nedostaje datoteka sa zvukom. Provjeri mapu testa.')};
+ file.onload=()=>{
+  file.remove();if(id!==token)return;
+  clip=window.sampleData;window.sampleData=null;el('play').disabled=false;
+  msg(votes.every(Boolean)?'Svi odgovori su spremljeni. Preuzmi završni JSON.':votes[pos]?'Odgovor već spremljen.':'');
+ };
+ document.head.append(file);
+}
+function tick(s){
+ if(src!==s)return;
+ const t=((ctx.currentTime-start)*48000)%clip.frames;
+ let i=clip.times.findLastIndex(v=>v<=t);
+ pads.forEach((b,k)=>b.classList.toggle('live',i>=0&&(i+clip.origin)%4===k));
+ Array.from(el('bar').children).forEach((b,k)=>b.classList.toggle('on',k<=i));
+ if(i>=7&&!played){played=true;update()}
+ requestAnimationFrame(()=>tick(s));
+}
+async function play(){
+ if(src){stop();return}
+ if(!clip||el('play').disabled)return;
+ const id=token;el('play').disabled=true;
+ try{
+  ctx??=new AudioContext();await ctx.resume();if(id!==token)return;
+  const bytes=Uint8Array.from(atob(clip.audio),c=>c.charCodeAt(0));
+  const view=new DataView(bytes.buffer);
+  const buffer=ctx.createBuffer(2,clip.frames,48000);
+  for(let ch=0;ch<2;ch++){
+   const a=buffer.getChannelData(ch);
+   for(let i=0;i<a.length;i++)a[i]=view.getInt16(44+4*i+2*ch,true)/32768*.68;
+  }
+  clickBus=ctx.createGain();clickBus.connect(ctx.destination);
+  el('gain').oninput=()=>clickBus.gain.value=Number(el('gain').value)/100*.35;
+  el('gain').oninput();
+  for(let k=0;k<4;k++){
+   const buf=ctx.createBuffer(1,clip.frames,48000), a=buf.getChannelData(0);
+   clip.times.forEach((t,i)=>{
+    if((i+clip.origin)%4!==k)return;
+    for(let j=0;j<1800;j++)a[t+j]=Math.sin(j*2*Math.PI*1150/48000)*Math.exp(-j/350);
+   });
+   const s=ctx.createBufferSource(), bus=ctx.createGain();s.buffer=buf;s.loop=true;
+   s.connect(bus);bus.connect(clickBus);pulses.push({s,bus,number:k+1});
+  }
+  src=ctx.createBufferSource();src.buffer=buffer;src.loop=true;src.connect(ctx.destination);
+  choose(pick);start=ctx.currentTime+.06;src.start(start);pulses.forEach(p=>p.s.start(start));tick(src);
+ }catch(e){msg('Zvuk nije dostupan. Pokušaj u Chromeu ili Edgeu.')}
+ finally{if(id===token)el('play').disabled=false}
+}
+el('play').onclick=play;
+el('prev').onclick=()=>load(pos-1);el('next').onclick=()=>load(pos+1);
+el('save').onclick=()=>{
+ votes[pos]=pick;persist();
+ let next=votes.findIndex((v,i)=>!v&&i>pos);if(next<0)next=votes.indexOf(null);
+ if(next<0){stop();msg('Svi odgovori su spremljeni. Preuzmi završni JSON.')}
+ else load(next);
+};
+el('download').onclick=()=>{
+ const link=document.createElement('a');link.download=votes.every(Boolean)?'S367-odgovori.json':'S367-napredak.json';
+ link.href=URL.createObjectURL(new Blob([json()],{type:'application/json'}));link.click();
+ setTimeout(()=>URL.revokeObjectURL(link.href),2000);
+};
+el('restore').onchange=async e=>{
+ try{
+  const v=parse(await e.target.files[0].text());
+  if(votes.some((x,i)=>x&&v[i]!==x)&&!confirm('Zamijeniti dosadašnje odgovore uvezenima?'))return;
+  votes=v;persist();load(Math.max(0,votes.indexOf(null)));
+ }catch{msg('Odgovori ne pripadaju ovom testu ili su neispravni.')}
+ finally{e.target.value=''}
+};
+document.onkeydown=e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||e.repeat||e.target.tagName==='INPUT')return;
+ if(/^[1-4]$/.test(e.key))choose(Number(e.key));
+ if(e.code==='Space'){e.preventDefault();play()}
+};
+load(Math.max(0,votes.indexOf(null)));
+</script>
+</html>

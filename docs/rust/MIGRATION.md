@@ -4,7 +4,8 @@ S341 is the frozen M1 WAV development control. C remains the release
 reference. Keep the [S363 replay](S363-AUDIT.md) and original scores.
 The [S366 bar audit](S366-BAR-AUDIT.md) found six likely S341
 ordinal errors and two suspect controls, including the format-sensitive
-[S365 pair](S365-PAIRS.md). Next verify bar starts by blinded listening
+[S365 pair](S365-PAIRS.md). The [S367 listening pack](S367-LISTENING.md)
+is ready. Score the completed human export with the existing private key
 before evaluating suppression of unreliable numbering. Preserve beats.
 Earlier next steps below are historical.
 
