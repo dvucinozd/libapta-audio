@@ -71,7 +71,11 @@ qualifying quiet breaks. [S403](S403-DOUBLE.md) identified all 34 half
 clocks but also all 29 correct slow clocks. Reject doubled-peak vetoes.
 [S404](S404-QUIET.md) added no local veto on 17 correct proposals
 under controlled attenuation, but four became absent upstream.
-Keep S341. Next trace candidate ranks and quarter votes. Never route
+[S405](S405-TRACE.md) traced three losses to changed window votes and
+one to candidate refinement. All seven disputed native tempo-only
+outputs already diverged at the first frequency estimate. Two have
+dual model support for the reference. Keep S341. Next inspect native
+lag competition before frequency refinement. Never route
 using reference information.
 Earlier next steps below are historical.
 
