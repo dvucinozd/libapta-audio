@@ -2,10 +2,10 @@
 
 S341 is the frozen M1 WAV development control. C remains the release
 reference. Keep the [S363 replay](S363-AUDIT.md) and original scores.
-The [S365 paired audit](S365-PAIRS.md) found an extra MP3 frame of
-offset on four selected recordings and inconsistent bar numbering.
-Keep S341 unchanged. Next verify disputed downbeats against independent
-annotations on matched PCM, including passing controls.
+The [S366 bar audit](S366-BAR-AUDIT.md) found six likely S341
+ordinal errors and two suspect controls, including the format-sensitive
+[S365 pair](S365-PAIRS.md). Next verify bar starts by blinded listening
+before evaluating suppression of unreliable numbering. Preserve beats.
 Earlier next steps below are historical.
 
 ## Real music quality history through S362, 2026-12-13
