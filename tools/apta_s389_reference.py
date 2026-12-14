@@ -55,12 +55,12 @@ def filename(data):
     return path.replace('\\', '/').split('/')[-1].casefold()
 
 
-def collect(folder, root):
-    wanted = {name.casefold(): name for name, _, _ in selection(folder).values()}
+def collect(folder, root, *, select=selection, prefix='APTA-S389-'):
+    wanted = {name.casefold(): name for name, _, _ in select(folder).values()}
     pairs = {}
     for path in root.rglob('*.DAT'):
         data = path.read_bytes()
-        if 'APTA-S389-'.encode('utf-16-be') not in data:
+        if prefix.encode('utf-16-be') not in data:
             continue
         key = filename(data)
         if key in wanted:
@@ -69,18 +69,18 @@ def collect(folder, root):
             require(filename(ext) == key, 'mismatched EXT')
             check_pair(data, ext)
             pairs[key] = (data, ext)
-    require(pairs.keys() == wanted.keys(), f'found {len(pairs)} of 15')
+    require(pairs.keys() == wanted.keys(), f'found {len(pairs)} of {len(wanted)}')
     Path('refs').mkdir()
     for key, pair in pairs.items():
         for suffix, data in zip(('.DAT', '.EXT'), pair):
             (Path('refs')/(wanted[key]+suffix)).write_bytes(data)
 
 
-def prepare(folder, tmp):
-    cohort = selection(folder)
+def prepare(folder, tmp, *, select=selection, sources=packages):
+    cohort = select(folder)
     Path('import').mkdir()
     src = tmp/'source.mp3'
-    for i, (_, z, names) in enumerate(packages(folder)):
+    for i, (_, z, names) in enumerate(sources(folder)):
         if i not in cohort:
             continue
         name, record, _ = cohort[i]
@@ -90,7 +90,7 @@ def prepare(folder, tmp):
              '-i', src, '-map', '0:a:0', '-ar', '48000', '-ac', '2',
              '-c:a', 'pcm_s16le', '-map_metadata', '-1', path])
         verify_pcm(path, record)
-    require(len(list(Path('import').glob('*.wav'))) == 15, 'incomplete')
+    require(len(list(Path('import').glob('*.wav'))) == len(cohort), 'incomplete')
 
 
 def agreement(bpm, chart, candidate):
@@ -100,10 +100,10 @@ def agreement(bpm, chart, candidate):
         'candidate' if candidate_ok else 'neither')
 
 
-def score(folder):
-    cohort = selection(folder)
+def score(folder, *, select=selection, sources=packages):
+    cohort = select(folder)
     results = []
-    for i, (_, z, names) in enumerate(packages(folder)):
+    for i, (_, z, names) in enumerate(sources(folder)):
         if i not in cohort:
             continue
         name, record, kind = cohort[i]
@@ -121,7 +121,7 @@ def score(folder):
         vote = agreement(ref.bpm_x100, chart, record['paired']) if ref.supported else 'unknown'
         results.append(dict(kind=kind, vote=vote, chart=chart, proposal=record['paired'],
                             rb=ref.bpm_x100, dat=sha(dat), ext=sha(ext), shifts=shifts))
-    require(len(results) == 15, 'coverage')
+    require(len(results) == len(cohort), 'coverage')
     return results
 
 
