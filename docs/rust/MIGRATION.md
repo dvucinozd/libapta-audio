@@ -59,9 +59,11 @@ abstentions. [S397](S397-FULL-BANDS.md) found 22/42 outside errors for
 S387 and 19/42 for S390 on S356 abstentions. [S398](S398-TOP3.md)
 covered 27/28 and 54/58 supported abstentions among three candidates.
 [S399](S399-CONSENSUS.md) added ten correct first choices but also
-selected one variable chart. Keep S341. Next audit the time extent of
-the reference changes against local windows on all four variable charts
-and the ten correct additions. Never route using reference information.
+selected one variable chart. [S400](S400-CHANGES.md) missed the
+variable addition and withheld three correct ones. The path stayed
+near half tempo as local peaks diverged. Keep S341. Next check shorter
+windows and unsmoothed local evidence on all four variable charts and
+ten controls. Never route using reference information.
 Earlier next steps below are historical.
 
 ## Real music quality history through S362, 2026-12-13
