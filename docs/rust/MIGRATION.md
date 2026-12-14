@@ -69,7 +69,9 @@ slowdowns on separate artists only in shadow mode. No proposal changed.
 Three correct additions survived alongside one half-tempo error. No
 qualifying quiet breaks. [S403](S403-DOUBLE.md) identified all 34 half
 clocks but also all 29 correct slow clocks. Reject doubled-peak vetoes.
-Keep S341. Next test quiet breaks separately. Never route
+[S404](S404-QUIET.md) added no local veto on 17 correct proposals
+under controlled attenuation, but four became absent upstream.
+Keep S341. Next trace candidate ranks and quarter votes. Never route
 using reference information.
 Earlier next steps below are historical.
 
