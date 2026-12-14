@@ -74,8 +74,8 @@ frozen_digest to the independently recorded manifest digest.
 | Frozen manifest | f9db6864ccd36c21a66b39de1b6d174b49a3b30962ca7c34ef81e58947d2c0e4 |
 | Scores | 5e18b70e7454f6d276bb0d025ea19ffba7fd7753ba747a4d92f1171645660210 |
 
-Next prioritize blind phrase-level listening on disputed and control
-examples. Test withholding bar numbering while retaining the beatgrid
+The [listening review](S367-LISTENING.md) was skipped by request.
+Test withholding bar numbering while retaining the beatgrid
 when evidence is ambiguous. Require fewer confirmed errors and no
 lost confirmed correct bars on separate material before activation.
 No firmware, performance or acceptance claim.

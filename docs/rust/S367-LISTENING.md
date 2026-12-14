@@ -1,6 +1,8 @@
 # S367 • Blinded bar review
 
-Status is ready for human listening. There are no human votes yet.
+Skipped by user request on 2026-12-14. No human labels were collected.
+No export or listening is required to continue development. The instructions
+below document the archived pack only.
 Keep S341 unchanged. This is exposed development material and the listener
 may recognize recordings. The player hides source titles, original bar
 positions, reference labels and model predictions. It uses S341 beat
