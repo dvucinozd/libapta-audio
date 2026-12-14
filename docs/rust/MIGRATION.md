@@ -17,8 +17,9 @@ on one known drift case with 51 unchanged deliveries. Keep S341 unchanged.
 [S373](S373-TRANSFER.md) found no transfer gain on 34 live percussion
 performances. Do not port S372. [S374](S374-TEMPO.md) recovered local
 tempo on 28/30 live abstentions but passed only 5/9 stable controls.
-Preserve S341. Next test an abstention-only diagnostic with independent
-tempo-level evidence before attempting phase tracking.
+[S375](S375-OCTAVE.md) preserved all 92 existing deliveries but failed
+the tempo-level screen. Keep S341. Separate missing local evidence from
+rate selection before further phase or firmware work.
 Earlier next steps below are historical.
 
 ## Real music quality history through S362, 2026-12-13
