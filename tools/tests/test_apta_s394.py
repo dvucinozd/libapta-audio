@@ -30,6 +30,9 @@ class FractionalLags(unittest.TestCase):
         self.assertEqual(precise(x*0)[1], 0)
 
     def test_replay_checks_raw(self):
+        replay([dict(cues=[(88., -.1)])], [dict(cues=[[88., -.1]])])
+        with self.assertRaises(ValueError):
+            replay([dict(cues=[(88., -.1)])], [dict(cues=[[88., .1]])])
         replay([dict(raw='a', revised={})], [dict(raw='a')])
         with self.assertRaises(ValueError):
             replay([dict(raw='b', revised={})], [dict(raw='a')])

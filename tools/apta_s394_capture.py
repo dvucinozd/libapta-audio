@@ -46,7 +46,8 @@ def pulses():
 
 
 def replay(rows, original):
-    require([{k: v for k, v in r.items() if k != 'revised'} for r in rows] == original,
+    controls = [{k: v for k, v in r.items() if k != 'revised'} for r in rows]
+    require(json.dumps(controls, allow_nan=False) == json.dumps(original, allow_nan=False),
             'control capture mismatch')
 
 
