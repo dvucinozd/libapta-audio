@@ -20,10 +20,14 @@ def bound(path, digest):
 
 
 def packages(folder):
-    pins = bound(folder/'bindings',
-                 'e48541130579e714154952b0f83dcd1b8b5120ace4b095d2ea212328590066e7')
+    return pinned_packages(folder, 44,
+                           'e48541130579e714154952b0f83dcd1b8b5120ace4b095d2ea212328590066e7')
+
+
+def pinned_packages(folder, count, binding):
+    pins = bound(folder/'bindings', binding)
     hashes = pins.decode().splitlines()
-    require(len(hashes) == len(set(hashes)) == 44, 'inventory')
+    require(len(hashes) == len(set(hashes)) == count, 'inventory')
     for i, digest in enumerate(hashes):
         with ZipFile(io.BytesIO(bound(folder/f'{i}.osz', digest))) as z:
             names = sorted(z.namelist(), key=lambda n: Path(n).suffix.lower())
@@ -32,6 +36,10 @@ def packages(folder):
 
 
 def capture(base, folder, tmp):
+    return capture_audio(base, packages(folder), tmp)
+
+
+def capture_audio(base, sources, tmp, *, exclude=(), diagnostic=None):
     verify(base)
     probe = base/'s380-20261214/probe/target/release/wav-audit'
     candidate = base/'s381-20261214/candidate'
@@ -47,9 +55,10 @@ def capture(base, folder, tmp):
          'ece28926274fa5ea61557e5d5adf9398206c09fbede5991fc9658e9fac998fb7')]:
         seen.update(r['pcm'] for r in json.loads(bound(path, digest)))
     seen.update(r['pcm'] for r in inventory(base/'s382-20261214'))
+    seen.update(exclude)
     rows = []
     src, wav = tmp/'input.mp3', tmp/'input.wav'
-    for digest, z, names in packages(folder):
+    for digest, z, names in sources:
         src.write_bytes(z.read(names[0]))
         run(['ffmpeg', '-loglevel', 'error', '-nostdin', '-threads', '1', '-y',
              '-i', src, '-map', '0:a:0', '-ar', '48000', '-ac', '2',
@@ -60,12 +69,13 @@ def capture(base, folder, tmp):
             pcm = f.readframes(n)
             require(len(pcm) == n*4, 'short read')
             key = sha(pcm)
+            extra = (diagnostic(pcm) if diagnostic and 60*48000 <= n <= 600*48000 else {})
             del pcm
         require(key not in seen, 'PCM overlap')
         seen.add(key)
         result = (detect(base, probe, candidate, wav, n) if 60*48000 <= n <= 600*48000
                   else dict(reason='duration'))
-        rows.append(dict(n=n, pcm=key, source=digest, **result))
+        rows.append(dict(n=n, pcm=key, source=digest, **result, **extra))
         print(len(rows), flush=True)
     return rows
 

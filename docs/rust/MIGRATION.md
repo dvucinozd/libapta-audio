@@ -37,8 +37,9 @@ six additions. [S385](S385-MUSICNET.md) found no additions on 29
 recorded classical performances. Only four of 17 supported missing
 cases could pass with a constant rate. [S386](S386-DANCE.md) rejected
 S381 on 44 electronic tracks with two correct additions, one half-rate
-error and one unsupported addition. Keep S341. Test octave choice on
-different artists with balanced slow and fast references before any port.
+error and one unsupported addition. [S387](S387-OCTAVES.md) recovered
+13 correct rates but added two octave errors despite unanimous votes.
+Keep S341. Test a separate drum timing veto before fresh transfer.
 Earlier next steps below are historical.
 
 ## Real music quality history through S362, 2026-12-13
