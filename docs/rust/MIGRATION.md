@@ -64,9 +64,12 @@ variable addition and withheld three correct ones. The path stayed
 near half tempo as local peaks diverged. [S401](S401-LOCAL.md) rejected
 the 6 s rule after four false vetoes. The unsmoothed 12 s comparison
 kept 10/10 and withheld the unknown, with an aligned flag on just one
-of four variable maps. Keep S341. Next freeze the 12 s diagnostic and
-test on separate artists with slowdowns, steady controls and quiet
-breaks. Never route using reference information.
+of four variable maps. [S402](S402-TRANSFER.md) found all nine sustained
+slowdowns on separate artists only in shadow mode. No proposal changed.
+Three correct additions survived alongside one half-tempo error. No
+qualifying quiet breaks. Keep S341. Next audit doubled-rate support
+on the archived proposals and test quiet breaks separately. Never route
+using reference information.
 Earlier next steps below are historical.
 
 ## Real music quality history through S362, 2026-12-13
