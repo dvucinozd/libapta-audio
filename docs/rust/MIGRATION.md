@@ -31,8 +31,10 @@ correct BPMs on 58 full-song abstentions and preserved all 92 existing
 outputs across sets. [S382](S382-TRANSFER.md) failed transfer with six
 ungradable additions and no verified gain. [S383](S383-ALIGNMENT.md)
 supported 32 MIDI clocks but none of the six additions. Distant peaks
-matched rhythmic subdivisions. Keep S341 and validate alignment on
-known shifts and periodic decoys before fresh transfer.
+matched rhythmic subdivisions. [S384](S384-CHANGES.md) rejected known
+offsets but lost 12 prior reference clocks and supported only one of
+six additions. Keep S341. Seek fresh independently annotated full
+recordings and stop tuning on these arrangements.
 Earlier next steps below are historical.
 
 ## Real music quality history through S362, 2026-12-13
