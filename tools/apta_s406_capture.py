@@ -44,7 +44,7 @@ for lag in peaks.into_iter().take(3) {
 """
 
 
-def build(base, work):
+def build(base, work, *, scan=SCAN):
     stage_harness(base, work)
     path = work/'local/src/spectral_grid.rs'
     code = path.read_text().replace('use crate::{', '''extern crate std;
@@ -57,7 +57,7 @@ use crate::{''', 1)
         let j = first as usize + k;
         TRACE.lock().unwrap()[j] = scores[k];
         std::eprintln!("lag {j} {} {}", dots[k] / libm::sqrtf(energy * rights[k]), scores[k]);''')
-                    .replace(point, SCAN+point))
+                    .replace(point, scan+point))
     subprocess.run(['cargo', 'build', '--locked', '--offline', '--release', '-j1'],
                    cwd=work, check=True, timeout=300)
     return work/'target/release/wav-audit'
@@ -97,7 +97,7 @@ def parse(data, old):
     return dict(pcm=old['pcm'], raw=raw, weighted=weighted, scans=scans)
 
 
-def capture(base, binary, work):
+def capture(base, binary, work, *, parser=parse):
     verify(base)
     rows = []
     wav = work/'input.wav'
@@ -109,7 +109,7 @@ def capture(base, binary, work):
             f.writeframes(pcm)
         result = run([binary, wav])
         require(result.stdout == old['raw'].encode() == p['raw'].encode(), 'S341 bytes')
-        rows.append(parse(result.stderr, old))
+        rows.append(parser(result.stderr, old))
         print(len(rows), flush=True)
     require(len(rows) == 94, 'coverage')
     return rows
