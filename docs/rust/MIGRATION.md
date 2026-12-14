@@ -12,7 +12,9 @@ transfer](S369-TRANSFER.md) caught zero of three supported disagreements.
 The [S370 phase audit](S370-PHASE.md) found dual model support for S341
 on all four large phase disputes. [S371](S371-DRIFT.md) found uncertain
 global timing but exploratory PCM evidence of local tempo changes.
-Keep S341 unchanged. Next test local tracking with stable-grid controls.
+The [S372 host tracker](S372-TRACK.md) passed the development screen
+on one known drift case with 51 unchanged deliveries. Keep S341 unchanged.
+Next freeze S372 for separate full-song transfer before considering Rust.
 Earlier next steps below are historical.
 
 ## Real music quality history through S362, 2026-12-13
