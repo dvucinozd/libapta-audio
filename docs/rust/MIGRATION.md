@@ -54,8 +54,11 @@ synthetic pulses also flipped contrast. [S394](S394-LAGS.md) eliminated
 [S395](S395-COVERAGE.md) found the reference among the two linear
 candidates on 54/54 stable originals. On 42 stable S341 abstentions
 S387 selected 20 correctly, chose six wrong levels and withheld 16.
-Keep S341. Check false proposals outside the narrow search bands on
-S386 before designing a selector. No change to prior grades.
+[S396](S396-BANDS.md) found wrong additions on both outside-band S386
+abstentions. [S397](S397-FULL-BANDS.md) found 22/42 outside errors for
+S387 and 19/42 for S390 on S356 abstentions. Keep S341. Next audit
+broad-range tempo candidate coverage on both sets before evaluating
+an octave selector. Never route using the reference band.
 Earlier next steps below are historical.
 
 ## Real music quality history through S362, 2026-12-13
