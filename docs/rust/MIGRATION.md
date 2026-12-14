@@ -10,8 +10,9 @@ diagnostic](S368-BASS-VETO.md) withheld three of nine disputed bar
 assignments with all eight joint passes preserved. The [S369 independent
 transfer](S369-TRANSFER.md) caught zero of three supported disagreements.
 The [S370 phase audit](S370-PHASE.md) found dual model support for S341
-on all four large phase disputes. Keep S341 unchanged. Next investigate
-the remaining drift case against local beat intervals from both models.
+on all four large phase disputes. [S371](S371-DRIFT.md) found uncertain
+global timing but exploratory PCM evidence of local tempo changes.
+Keep S341 unchanged. Next test local tracking with stable-grid controls.
 Earlier next steps below are historical.
 
 ## Real music quality history through S362, 2026-12-13
