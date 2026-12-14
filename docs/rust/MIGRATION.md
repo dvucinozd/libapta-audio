@@ -9,7 +9,9 @@ request. No listener export is expected. The [S368 bass change
 diagnostic](S368-BASS-VETO.md) withheld three of nine disputed bar
 assignments with all eight joint passes preserved. The [S369 independent
 transfer](S369-TRANSFER.md) caught zero of three supported disagreements.
-Keep S341 unchanged. Return to beat phase and drift before further bar work.
+The [S370 phase audit](S370-PHASE.md) found dual model support for S341
+on all four large phase disputes. Keep S341 unchanged. Next investigate
+the remaining drift case against local beat intervals from both models.
 Earlier next steps below are historical.
 
 ## Real music quality history through S362, 2026-12-13

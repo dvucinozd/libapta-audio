@@ -20,7 +20,7 @@ def cohort(base):
     return rows
 
 
-def capture(base, output):
+def capture(base, output, select=cohort):
     import torch
     from beat_this.inference import Audio2Beats
     from madmom.features.downbeats import RNNDownBeatProcessor
@@ -37,7 +37,7 @@ def capture(base, output):
     output.mkdir()
     with tempfile.TemporaryDirectory() as work, torch.inference_mode():
         wav = Path(work) / 'input.wav'
-        for j, (_, item, row) in enumerate(cohort(base)):
+        for j, (_, item, row) in enumerate(select(base)):
             pcm = decode(item, row, wav)
             x = np.frombuffer(pcm, '<i2').reshape(-1, 2).astype(np.float32)/32768
             beats, bars = model(x, 48000)
@@ -56,11 +56,11 @@ def capture(base, output):
     (output / 'weights.json').write_text(json.dumps(weights))
 
 
-def decode_events(folder, output):
+def decode_events(folder, output, count=17):
     from madmom.features.downbeats import DBNDownBeatTrackingProcessor
     dbn = DBNDownBeatTrackingProcessor(beats_per_bar=[3, 4], fps=100)
     output.mkdir()
-    for j in range(17):
+    for j in range(count):
         result = read(folder / f'{j}.json')
         path = folder / f'{j}.npy'
         require(sha(path.read_bytes()) == result.pop('activation'), 'activation changed')
