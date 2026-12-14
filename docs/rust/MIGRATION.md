@@ -43,9 +43,10 @@ error and one unsupported addition. [S387](S387-OCTAVES.md) recovered
 found Rekordbox support for both disputed chart rates and 12/13 controls.
 Standalone SoundStretch resolved neither dispute. [S390](S390-GLOBAL.md)
 retained both errors and blocked only one of four half-rate errors on
-separate artists. Keep S341. Pause correlation vetoes. Next, audit
-whether independent annotations support the four new fast chart clocks
-before investing in another tempo selector.
+separate artists. [S391](S391-REFERENCE.md) found automatic Rekordbox
+agreement with all four slower proposals. All chart rates exceeded
+180 BPM. Check range sensitivity before attributing these disagreements
+to musical preference. Keep S341 and the original grades.
 Earlier next steps below are historical.
 
 ## Real music quality history through S362, 2026-12-13
