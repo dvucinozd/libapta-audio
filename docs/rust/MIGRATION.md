@@ -35,8 +35,10 @@ matched rhythmic subdivisions. [S384](S384-CHANGES.md) rejected known
 offsets but lost 12 prior reference clocks and supported only one of
 six additions. [S385](S385-MUSICNET.md) found no additions on 29
 recorded classical performances. Only four of 17 supported missing
-cases could pass with a constant rate. Keep S341 and seek independent
-stable beat maps on recorded dance music before considering a port.
+cases could pass with a constant rate. [S386](S386-DANCE.md) rejected
+S381 on 44 electronic tracks with two correct additions, one half-rate
+error and one unsupported addition. Keep S341. Test octave choice on
+different artists with balanced slow and fast references before any port.
 Earlier next steps below are historical.
 
 ## Real music quality history through S362, 2026-12-13
