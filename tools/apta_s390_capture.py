@@ -39,7 +39,7 @@ def veto(paired, cue):
 def analyze(x):
     delta = np.diff(x, axis=0)
     attacks = np.maximum(0, delta)
-    parts = [evidence(q) for q in np.array_split(attacks, 4)]
+    parts = [list(evidence(q)) for q in np.array_split(attacks, 4)]
     paired = decide(parts)
     spectral = evidence(abs(delta-delta.mean(axis=1, keepdims=True)))
     rhythmic = evidence(attacks.mean(axis=1, keepdims=True))

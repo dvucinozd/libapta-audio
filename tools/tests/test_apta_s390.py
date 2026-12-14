@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+import json
 import unittest
 
 import numpy as np
@@ -22,6 +23,7 @@ class WholeTrack(unittest.TestCase):
         x[64::128] = 1
         result = analyze(x)
         self.assertTrue(result['paired'])
+        self.assertEqual(result['parts'], json.loads(json.dumps(result['parts'])))
         self.assertEqual(result['cues'][0][1], 0)
         self.assertEqual(result['joint'], 0)
         self.assertEqual(result, analyze(x+3))
