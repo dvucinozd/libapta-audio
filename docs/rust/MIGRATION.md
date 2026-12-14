@@ -74,8 +74,11 @@ under controlled attenuation, but four became absent upstream.
 [S405](S405-TRACE.md) traced three losses to changed window votes and
 one to candidate refinement. All seven disputed native tempo-only
 outputs already diverged at the first frequency estimate. Two have
-dual model support for the reference. Keep S341. Next inspect native
-lag competition before frequency refinement. Never route
+dual model support for the reference. [S406](S406-LAGS.md) found
+six of seven disputed tempo-only references at native frequency
+searches two or three, including both corroborated disagreements.
+Keep S341 and the prior. Next check spectral power and stability
+across quarters for the three competing peaks on the host. Never route
 using reference information.
 Earlier next steps below are historical.
 
