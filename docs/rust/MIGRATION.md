@@ -77,8 +77,10 @@ outputs already diverged at the first frequency estimate. Two have
 dual model support for the reference. [S406](S406-LAGS.md) found
 six of seven disputed tempo-only references at native frequency
 searches two or three, including both corroborated disagreements.
-Keep S341 and the prior. Next check spectral power and stability
-across quarters for the three competing peaks on the host. Never route
+[S407](S407-POWER.md) found no correction from normalized power and
+quarter stability. Three correct tempo-only results would double.
+Keep S341 and the prior. Next check competing tempo ratios on separate
+artists before designing any further selector. Never route
 using reference information.
 Earlier next steps below are historical.
 
