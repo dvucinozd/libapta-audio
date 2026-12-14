@@ -67,8 +67,9 @@ kept 10/10 and withheld the unknown, with an aligned flag on just one
 of four variable maps. [S402](S402-TRANSFER.md) found all nine sustained
 slowdowns on separate artists only in shadow mode. No proposal changed.
 Three correct additions survived alongside one half-tempo error. No
-qualifying quiet breaks. Keep S341. Next audit doubled-rate support
-on the archived proposals and test quiet breaks separately. Never route
+qualifying quiet breaks. [S403](S403-DOUBLE.md) identified all 34 half
+clocks but also all 29 correct slow clocks. Reject doubled-peak vetoes.
+Keep S341. Next test quiet breaks separately. Never route
 using reference information.
 Earlier next steps below are historical.
 
