@@ -51,9 +51,11 @@ ceiling remains unverified. [S393](S393-STABILITY.md) found three
 half-to-full changes from 181 to 186 in both APTA diagnostics. Equal
 synthetic pulses also flipped contrast. [S394](S394-LAGS.md) eliminated
 48 false synthetic votes but lost three correct estimates on 58 originals.
-Keep S341. Next quantify candidate coverage before octave selection on
-the original cohorts. Separate missing base rates from wrong level
-choices before proposing any further selector.
+[S395](S395-COVERAGE.md) found the reference among the two linear
+candidates on 54/54 stable originals. On 42 stable S341 abstentions
+S387 selected 20 correctly, chose six wrong levels and withheld 16.
+Keep S341. Check false proposals outside the narrow search bands on
+S386 before designing a selector. No change to prior grades.
 Earlier next steps below are historical.
 
 ## Real music quality history through S362, 2026-12-13
