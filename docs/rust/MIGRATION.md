@@ -83,8 +83,10 @@ quarter stability. Three correct tempo-only results would double.
 on 103 separate artists and only two tempo-only deliveries. Stop
 ratio selection as inconclusive. [S409](S409-STOPS.md) traced all 82
 stable abstentions to first-quarter stops with the reference already
-outside the initial scan. Keep S341. Next isolate correlation centering
-and prior effects on lag ranking with S406 controls. Never route
+outside the initial scan. [S410](S410-CENTER.md) found 25 first and
+78 top-three matches with centered correlation and the prior, but lost
+two first hits on grid controls. Keep S341. Next test a tempo-only
+fallback after abstention with all existing outputs protected. Never route
 using reference information.
 Earlier next steps below are historical.
 
