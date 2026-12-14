@@ -40,8 +40,11 @@ S381 on 44 electronic tracks with two correct additions, one half-rate
 error and one unsupported addition. [S387](S387-OCTAVES.md) recovered
 13 correct rates but added two octave errors despite unanimous votes.
 [S388](S388-DRUMS.md) withheld neither error. Keep S341. [S389](S389-REFERENCE.md)
-prepared 15 verified WAVs. Standalone SoundStretch resolved neither
-dispute. Complete the local Rekordbox comparison before detector changes.
+found Rekordbox support for both disputed chart rates and 12/13 controls.
+Standalone SoundStretch resolved neither dispute. Next, test whether
+whole-track spectral and rhythmic features help select the tempo octave
+on the host. Freeze the rule before testing on separate artists. Preserve
+existing outputs and report half-rate and double-rate errors separately.
 Earlier next steps below are historical.
 
 ## Real music quality history through S362, 2026-12-13
