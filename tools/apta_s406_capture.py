@@ -44,7 +44,7 @@ for lag in peaks.into_iter().take(3) {
 """
 
 
-def build(base, work, *, scan=SCAN):
+def build(base, work, *, scan=SCAN, before_window=''):
     stage_harness(base, work)
     path = work/'local/src/spectral_grid.rs'
     code = path.read_text().replace('use crate::{', '''extern crate std;
@@ -53,6 +53,10 @@ use crate::{''', 1)
     needle = 'scores[k] = dots[k] / libm::sqrtf(energy * rights[k]) * prior((bpm * 1000.0) as u32);'
     point = 'let centre = self.written as f32 * 4.0 / self.best.0 as f32;'
     require(code.count(needle) == code.count(point) == 1, 'source')
+    if before_window:
+        window = 'for (i, bin) in bins.iter_mut().enumerate() {'
+        pos = code.index(window, code.index('let mean = bins.iter().map(|bin| bin[2])'))
+        code = code[:pos]+before_window+code[pos:]
     path.write_text(code.replace(needle, needle+'''
         let j = first as usize + k;
         TRACE.lock().unwrap()[j] = scores[k];
