@@ -90,7 +90,8 @@ def capture(base, work):
     for p, pcm in audio(base, work, original(base)):
         require(sha(pcm) == p['pcm'], 'source')
         start = len(pcm)//(8*HZ)-2
-        args = base, probe, work/'audit.wav'
+        # The control includes the input file stem in its byte-exact output.
+        args = base, probe, work/'input.wav'
         before = analyze(*args, pcm, start, p, True)
         after = analyze(*args, attenuate(pcm, start), start, p, False)
         results.append([before, after])
