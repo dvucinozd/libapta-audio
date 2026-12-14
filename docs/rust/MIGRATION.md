@@ -7,8 +7,9 @@ ordinal errors and two suspect controls, including the format-sensitive
 [S365 pair](S365-PAIRS.md). [S367](S367-LISTENING.md) was skipped by
 request. No listener export is expected. The [S368 bass change
 diagnostic](S368-BASS-VETO.md) withheld three of nine disputed bar
-assignments with all eight joint passes preserved. Next check transfer
-on separate annotated full songs. Keep S341 unchanged.
+assignments with all eight joint passes preserved. The [S369 independent
+transfer](S369-TRANSFER.md) caught zero of three supported disagreements.
+Keep S341 unchanged. Return to beat phase and drift before further bar work.
 Earlier next steps below are historical.
 
 ## Real music quality history through S362, 2026-12-13
