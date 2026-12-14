@@ -26,8 +26,10 @@ incorrectly. [S378](S378-FLANKS.md) kept only eight correct additions
 and two half-rate errors against DAT. [S379](S379-RATES.md) found dual
 support for the half-rate proposal. Keep original scores. The
 [S380 native envelope comparison](S380-ENVELOPES.md) improved S356
-local tempo but lost three prior passes. Before any port, test candidate
-ranking for a single BPM on abstentions, preserving S341.
+local tempo but lost three prior passes. [S381](S381-BPM.md) added two
+correct BPMs on 58 full-song abstentions and preserved all 92 existing
+outputs across sets. Test the frozen rule on independent full songs
+before any port.
 Earlier next steps below are historical.
 
 ## Real music quality history through S362, 2026-12-13
