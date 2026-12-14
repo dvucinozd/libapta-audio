@@ -22,8 +22,9 @@ the tempo-level screen. [S376](S376-ATTRIBUTION.md) found that a fixed
 median matches 46/58 nearly fixed DAT clocks but loses 19 live passes.
 The [S377 held-quarter check](S377-STABILITY.md) gained eight S356
 passes but confirmed both half and double tempo and filled live gaps
-incorrectly. Keep S341. Next separate repeatability from beat-level
-evidence before further gap filling.
+incorrectly. [S378](S378-FLANKS.md) kept only eight correct additions
+and two half-rate errors. Keep S341. Next check both octave-disputed
+references and passing controls on identical PCM before further filtering.
 Earlier next steps below are historical.
 
 ## Real music quality history through S362, 2026-12-13
