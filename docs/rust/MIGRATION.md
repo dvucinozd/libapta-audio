@@ -88,8 +88,11 @@ outside the initial scan. [S410](S410-CENTER.md) found 25 first and
 two first hits on grid controls. [S411](S411-FALLBACK.md) preserved
 99 deliveries but the centered retry added 22 matches, eight half
 rates, two double rates and two unsupported tempos. Reject it and
-keep S341. Next corroborate all 34 additions with S379 on identical
-PCM before further tempo selection work. Never route using references.
+keep S341. [S412](S412-CLOCKS.md) found dual model support for the
+chart on one half-rate disagreement. Nine disputes and 15 matching
+controls lacked stable pairs. Next inspect local intervals in all 34
+frozen event pairs for octave switches, gaps, extra beats and drift.
+Keep S379 grades fixed. Never route using references.
 Earlier next steps below are historical.
 
 ## Real music quality history through S362, 2026-12-13
