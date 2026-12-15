@@ -92,9 +92,11 @@ keep S341. [S412](S412-CLOCKS.md) found dual model support for the
 chart on one half-rate disagreement. Nine disputes and 15 matching
 controls lacked stable pairs. [S413](S413-INTERVALS.md) found zero
 stability recoveries after isolated edits. Beat This switched beat
-level on 16 tracks including 11 chart matches. Next compare local
-period and phase across models before and after each switch, with
-unchanged controls. Keep S379 grades fixed. Never route using references.
+level on 16 tracks including 11 chart matches. [S414](S414-PHASE.md)
+found continuous madmom timing at 18/27 switches and 809/905 controls.
+The same transition occurred on matching and half-rate tracks. Next
+measure local support for S411, half and double in uniform windows
+on all 34 tracks. Keep S379 grades fixed. Never route using references.
 Earlier next steps below are historical.
 
 ## Real music quality history through S362, 2026-12-13
