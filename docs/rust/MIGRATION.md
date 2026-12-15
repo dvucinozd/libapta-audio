@@ -109,8 +109,10 @@ and zero half rates among 96 graded S341 deliveries. The 14 S411
 half rates were experimental additions. [S421](S421-STOPS.md)
 found 30 inaccessible clocks, three search misses and 25 correct
 first estimates rejected at quarter checks on S356. Keep S341.
-Next test a BPM-only fallback with two or more supported quarters
-and native spread agreement across all six S420 cohorts.
+[S422](S422-QUARTERS.md) added 11 matching BPMs on S356 and kept
+all 99 prior deliveries. No additions on the five other cohorts.
+Next test the frozen host binary on separate full DJ tracks after
+checking overlap. Require positive replication before promotion.
 Keep S341 and S379 grades fixed. Never route using references.
 Earlier next steps below are historical.
 
