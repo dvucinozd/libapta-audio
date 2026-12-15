@@ -101,8 +101,11 @@ two of eight unpublished half rates and preserved 21 slow controls.
 The seven eligible S411 deliveries contained no confirmed half error.
 [S417](S417-SCREEN.md) corrected four of six half-rate S411 deliveries
 and preserved three slow matches on S402 with the host model pair.
-Next audit bounded native features on the same windows against slow
-controls. Keep discovery and separate development evidence distinct.
+[S418](S418-NATIVE.md) missed all four fixes and lost one S417 slow
+match with two-band local power. Reject that rule. Next check onset
+timing on and between slow pulses against the same controls before
+proposing another selector. Keep discovery and separate development
+evidence distinct.
 Keep S341 and S379 grades fixed. Never route using references.
 Earlier next steps below are historical.
 
