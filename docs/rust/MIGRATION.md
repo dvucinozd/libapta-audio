@@ -102,10 +102,11 @@ The seven eligible S411 deliveries contained no confirmed half error.
 [S417](S417-SCREEN.md) corrected four of six half-rate S411 deliveries
 and preserved three slow matches on S402 with the host model pair.
 [S418](S418-NATIVE.md) missed all four fixes and lost one S417 slow
-match with two-band local power. Reject that rule. Next check onset
-timing on and between slow pulses against the same controls before
-proposing another selector. Keep discovery and separate development
-evidence distinct.
+match with two-band local power. [S419](S419-TIMING.md) found overlap
+with every slow-control group in relative band timing. Stop these
+power and timing rules. Next quantify actual S341 delivery errors
+separately from withheld rates and diagnostic retries before selecting
+another development target.
 Keep S341 and S379 grades fixed. Never route using references.
 Earlier next steps below are historical.
 
