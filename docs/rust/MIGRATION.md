@@ -99,8 +99,10 @@ The same transition occurred on matching and half-rate tracks.
 rate. Reject the bidirectional rule. [S416](S416-DOUBLE.md) corrected
 two of eight unpublished half rates and preserved 21 slow controls.
 The seven eligible S411 deliveries contained no confirmed half error.
-Next check S402 for eligible S411 deliveries and class coverage before
-further model capture.
+[S417](S417-SCREEN.md) corrected four of six half-rate S411 deliveries
+and preserved three slow matches on S402 with the host model pair.
+Next audit bounded native features on the same windows against slow
+controls. Keep discovery and separate development evidence distinct.
 Keep S341 and S379 grades fixed. Never route using references.
 Earlier next steps below are historical.
 
