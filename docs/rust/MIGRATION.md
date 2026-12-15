@@ -106,9 +106,11 @@ match with two-band local power. [S419](S419-TIMING.md) found overlap
 with every slow-control group in relative band timing. Stop these
 power and timing rules. [S420](S420-AUDIT.md) found 14 disagreements
 and zero half rates among 96 graded S341 deliveries. The 14 S411
-half rates were experimental additions. Keep S341. Next trace native
-stop stages on the 58 S356 abstentions against S398 ranks and S399
-proposals, preserving all 61 existing outputs.
+half rates were experimental additions. [S421](S421-STOPS.md)
+found 30 inaccessible clocks, three search misses and 25 correct
+first estimates rejected at quarter checks on S356. Keep S341.
+Next test a BPM-only fallback with two or more supported quarters
+and native spread agreement across all six S420 cohorts.
 Keep S341 and S379 grades fixed. Never route using references.
 Earlier next steps below are historical.
 
