@@ -90,9 +90,11 @@ two first hits on grid controls. [S411](S411-FALLBACK.md) preserved
 rates, two double rates and two unsupported tempos. Reject it and
 keep S341. [S412](S412-CLOCKS.md) found dual model support for the
 chart on one half-rate disagreement. Nine disputes and 15 matching
-controls lacked stable pairs. Next inspect local intervals in all 34
-frozen event pairs for octave switches, gaps, extra beats and drift.
-Keep S379 grades fixed. Never route using references.
+controls lacked stable pairs. [S413](S413-INTERVALS.md) found zero
+stability recoveries after isolated edits. Beat This switched beat
+level on 16 tracks including 11 chart matches. Next compare local
+period and phase across models before and after each switch, with
+unchanged controls. Keep S379 grades fixed. Never route using references.
 Earlier next steps below are historical.
 
 ## Real music quality history through S362, 2026-12-13
