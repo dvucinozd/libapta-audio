@@ -22,45 +22,45 @@ def rows():
     return json.loads(bound(Path('replay.json'), '3d3c7f3307b1d2199b3ccabc821c626f6fde20cd092b11fa9ecc5f94551402d8'))
 
 
-def selected():
-    return [i for i, p in enumerate(rows()) if any(p[k] for k in SETS)]
+def selected(data=None):
+    return [i for i, p in enumerate(rows() if data is None else data) if any(p.get(k) for k in SETS)]
 
 
-def features(base, mount, start):
-    indices = selected()
+def features(base, mount, start, *, reader=rows, sources=inputs):
+    data = reader()
+    indices = selected(data)
     require(start in range(0, len(indices), 8), 'batch')
     subset = indices[start:start+8]
     dest = Path(f'batch{start}')
     with tempfile.TemporaryDirectory(dir=mount) as tmp:
         def entries(base):
-            for i, (_, old, z, names) in enumerate(inputs(base)):
+            for i, (_, old, z, names) in enumerate(sources(base)):
                 if i in subset:
                     yield i, *item(Path(tmp)/'input.mp3', old, z.read(names[0]))
         capture(base, dest, entries)
     bound(dest/'weights.json', WEIGHTS)
-    data = rows()
     require(len(list(dest.glob('*.json'))) == len(subset)+1, 'batch coverage')
     for j, i in enumerate(subset):
         checked(dest, j, data[i]['pcm'])
 
 
-def events():
-    data = rows()
+def events(*, reader=rows):
+    data = reader()
     dest = Path('features')
     dest.mkdir()
-    for pos, i in enumerate(selected()):
+    for pos, i in enumerate(selected(data)):
         folder = Path(f'batch{pos-pos%8}')
         bound(folder/'weights.json', WEIGHTS)
         for ext in ('.npy', '.json'):
             shutil.copyfile(folder/f'{pos%8}{ext}', dest/f'{pos}{ext}')
         checked(dest, pos, data[i]['pcm'])
     shutil.copyfile('batch0/weights.json', dest/'weights.json')
-    decode_events(dest, Path('events'), len(selected()))
+    decode_events(dest, Path('events'), len(selected(data)))
 
 
-def votes(digest):
-    indices = selected()
-    data = rows()
+def votes(digest, *, reader=rows):
+    data = reader()
+    indices = selected(data)
     cases = frozen(Path.cwd(), digest, len(indices))
     bound(Path('events/weights.json'), WEIGHTS)
     output = []
@@ -68,7 +68,7 @@ def votes(digest):
         p = data[i]
         require(p['pcm'] == case['pcm'], 'event pairing')
         streams = [case[k][0] for k in MODELS]
-        results = {k: inspect(streams, p['n']/48000, p[k]/100) for k in SETS if p[k]}
+        results = {k: inspect(streams, p['n']/48000, p[k]/100) for k in SETS if p.get(k)}
         output.append(dict(pcm=p['pcm'], results=results))
     return output
 
