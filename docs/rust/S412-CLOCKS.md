@@ -18,3 +18,13 @@ One worker, 3 GiB VM, 90 s decode, 1800 s per stage. Stop on any
 identity, coverage, resource or replay failure. Preserve failed attempts,
 retry only integrity repairs. No new selector, relabeling, tuning,
 promotion, or change to S341. Keep individual evidence private.
+
+### Recovery plan before scoring
+
+The initial capture pace projects beyond the 1800 s limit. Keep that
+limit and mark a timed-out attempt incomplete. Permit one separate
+1800 s continuation for the missing suffix only, before any scoring.
+Preserve the first attempt, pin the complete prefix by manifest, check
+the installed weights, feature hashes, PCM order and event integrity,
+and join in a new directory. No inference or selection changes. Stop
+if incomplete or any check fails. Redirect stdin from /dev/null.
