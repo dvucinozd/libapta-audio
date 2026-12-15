@@ -104,9 +104,11 @@ and preserved three slow matches on S402 with the host model pair.
 [S418](S418-NATIVE.md) missed all four fixes and lost one S417 slow
 match with two-band local power. [S419](S419-TIMING.md) found overlap
 with every slow-control group in relative band timing. Stop these
-power and timing rules. Next quantify actual S341 delivery errors
-separately from withheld rates and diagnostic retries before selecting
-another development target.
+power and timing rules. [S420](S420-AUDIT.md) found 14 disagreements
+and zero half rates among 96 graded S341 deliveries. The 14 S411
+half rates were experimental additions. Keep S341. Next trace native
+stop stages on the 58 S356 abstentions against S398 ranks and S399
+proposals, preserving all 61 existing outputs.
 Keep S341 and S379 grades fixed. Never route using references.
 Earlier next steps below are historical.
 
