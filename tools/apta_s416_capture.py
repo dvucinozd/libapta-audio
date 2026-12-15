@@ -34,7 +34,7 @@ def item(path, old, audio):
     return dict(path=str(windows)), dict(n=old['n'], pcm=old['pcm'], source=sha(audio))
 
 
-def replay(base, root, work):
+def deliveries(base, root, work, records):
     verify(base)
     binary = base/'s411-20261214/probe/target/release/wav-audit'
     bound(binary, 'e6a763a5fe7b3b5522524a7ce3dbd4e0e71044842ad263d72b43fad6852d8ba4')
@@ -44,15 +44,20 @@ def replay(base, root, work):
         result = run([binary, wav])
         return result.stdout.decode(), result.stderr.decode().splitlines()
 
-    rows = []
-    for p, o, z, names in inputs(base):
+    for p, o, z, names in records:
         decode(*item(root/'input.mp3', o, z.read(names[0])), wav)
         raw = run([base/'s356-20261213/control', wav]).stdout.decode()
         require(raw == p['raw'], 'control')
         result = route(raw, retry)
         value = delivery(result['raw']).bpm_x100 if result['path'] != 'prior' else 0
-        rows.append(dict(pcm=p['pcm'], n=o['n'], primary=slow(value),
-                         challenge=slow(p['test']['rate']), result=result))
+        yield p, dict(pcm=p['pcm'], n=o['n'], primary=slow(value), result=result)
+
+
+def replay(base, root, work):
+    rows = []
+    for p, record in deliveries(base, root, work, inputs(base)):
+        rows.append(dict(pcm=record['pcm'], n=record['n'], primary=record['primary'],
+                         challenge=slow(p['test']['rate']), result=record['result']))
         print(len(rows), flush=True)
     keys = {p['pcm'] for p in rows}
     require(len(keys) == len(rows) == 58 and
