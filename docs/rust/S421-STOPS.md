@@ -20,3 +20,8 @@ Reference-assisted counts are diagnostic ceilings only. No fallback
 or threshold changes. One worker, 3 GiB VM, 90 s children and 1800 s
 per stage. Preserve failed attempts, stop on integrity failure, retry
 only repairs. Keep individual traces private. No firmware or holdout.
+
+The initial capture at 0205a87 stopped after three completed rows.
+The S407 parser also needs the archived raw output for its grid
+bypass check. Preserve the incomplete attempt, supply that field
+and restart all 119 before any grading. No scoring or DSP changes.

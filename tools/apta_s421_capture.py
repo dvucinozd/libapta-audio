@@ -48,7 +48,7 @@ def capture(base, work):
         elif path_info(lines, old['raw'])['frequency']:
             other = run([probe, wav])
             require(other.stdout == result.stdout, 'S407 stdout')
-            row['candidates'] = parse_power(other.stderr, row)['candidates']
+            row['candidates'] = parse_power(other.stderr, dict(row, raw=old['raw']))['candidates']
         check(row, old['raw'])
         data.append(row)
         print(len(data), flush=True)
