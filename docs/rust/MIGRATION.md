@@ -85,9 +85,11 @@ ratio selection as inconclusive. [S409](S409-STOPS.md) traced all 82
 stable abstentions to first-quarter stops with the reference already
 outside the initial scan. [S410](S410-CENTER.md) found 25 first and
 78 top-three matches with centered correlation and the prior, but lost
-two first hits on grid controls. Keep S341. Next test a tempo-only
-fallback after abstention with all existing outputs protected. Never route
-using reference information.
+two first hits on grid controls. [S411](S411-FALLBACK.md) preserved
+99 deliveries but the centered retry added 22 matches, eight half
+rates, two double rates and two unsupported tempos. Reject it and
+keep S341. Next corroborate all 34 additions with S379 on identical
+PCM before further tempo selection work. Never route using references.
 Earlier next steps below are historical.
 
 ## Real music quality history through S362, 2026-12-13
