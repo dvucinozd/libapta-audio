@@ -96,8 +96,11 @@ level on 16 tracks including 11 chart matches. [S414](S414-PHASE.md)
 found continuous madmom timing at 18/27 switches and 809/905 controls.
 The same transition occurred on matching and half-rate tracks.
 [S415](S415-VOTES.md) fixed six disagreements but halved one matching
-rate. Reject the bidirectional rule. Next check separate development
-material for a preregistered doubling-only test with slow controls.
+rate. Reject the bidirectional rule. [S416](S416-DOUBLE.md) corrected
+two of eight unpublished half rates and preserved 21 slow controls.
+The seven eligible S411 deliveries contained no confirmed half error.
+Next check S402 for eligible S411 deliveries and class coverage before
+further model capture.
 Keep S341 and S379 grades fixed. Never route using references.
 Earlier next steps below are historical.
 
