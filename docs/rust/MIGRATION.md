@@ -140,8 +140,10 @@ but work stopped later and one full draw missed 52 s. Leave wake
 disabled.
 [S435](S435-PLAY.md) deferred the notification to media release.
 Work stopped faster but panel latency rose. Keep this option off.
-Next profile UI updates, Slint rendering and the miniature waveform
-separately with S433 scheduling. Always restore Ruzina s312.
+[S436](S436-DRAW.md) measured Slint at 16.085 ms median against
+4.530 ms for the miniature. Next test a localized preview clear
+on S433 scheduling with actual refresh and stale-pixel checks.
+Always restore Ruzina s312. S436 return succeeded on retry.
 Keep S341 and S379 grades fixed. Never route using references.
 Earlier next steps below are historical.
 
