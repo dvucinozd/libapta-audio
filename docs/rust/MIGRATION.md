@@ -111,8 +111,10 @@ found 30 inaccessible clocks, three search misses and 25 correct
 first estimates rejected at quarter checks on S356. Keep S341.
 [S422](S422-QUARTERS.md) added 11 matching BPMs on S356 and kept
 all 99 prior deliveries. No additions on the five other cohorts.
-Next test the frozen host binary on separate full DJ tracks after
-checking overlap. Require positive replication before promotion.
+[S423](S423-DJ.md) preserved all 54 prior DJ outputs and recovered
+none of five abstentions. Keep S341. Next audit local quarter
+windowing versus the global taper with the same clocks, fixed energy
+floor and negative controls. Require positive replication before promotion.
 Keep S341 and S379 grades fixed. Never route using references.
 Earlier next steps below are historical.
 
