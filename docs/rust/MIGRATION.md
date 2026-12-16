@@ -125,8 +125,10 @@ unknowns. Reject the rule. [S428](S428-DOUBLE.md) found all ten
 half errors shared doubled-rate ranks with correct slow controls.
 Close this route. [S429](S429-DJ.md) replayed 59 full DJ WAVs:
 54 matching tempos, 45 passing projected grids and three joint bar
-passes. Next audit the nine wrong bar ordinals on aligned DJ grids
-and consumer behavior with beat positions but no bar numbering.
+passes. [S430](S430-BARS.md) found stable but different rotations
+on all nine DJ disputes. The legacy host retained every beat without
+meter. Next compare conservative native bar publication with always
+publishing or withholding, including the loss of correct bars.
 Keep S341 and S379 grades fixed. Never route using references.
 Earlier next steps below are historical.
 
