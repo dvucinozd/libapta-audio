@@ -137,8 +137,11 @@ to Ruzina s312. Keep beat-only opt-in.
 [S434](S434-WAKE.md) confirmed native panel delivery on a synthetic
 3/4 load with imported analysis omitted in RAM. PLAY cleared faster
 but work stopped later and one full draw missed 52 s. Leave wake
-disabled. Next profile task scheduling between USB completion,
-worker stop and panel rendering on PLAY. Restore Ruzina s312.
+disabled.
+[S435](S435-PLAY.md) deferred the notification to media release.
+Work stopped faster but panel latency rose. Keep this option off.
+Next profile UI updates, Slint rendering and the miniature waveform
+separately with S433 scheduling. Always restore Ruzina s312.
 Keep S341 and S379 grades fixed. Never route using references.
 Earlier next steps below are historical.
 
