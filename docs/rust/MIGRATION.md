@@ -123,8 +123,10 @@ scan contained 11 of 13 S356 fixes. [S427](S427-SECOND.md) corrected
 11 DAT and 14 chart estimates but proposed ten half rates and two
 unknowns. Reject the rule. [S428](S428-DOUBLE.md) found all ten
 half errors shared doubled-rate ranks with correct slow controls.
-Close this route. Next prioritize representative full DJ song
-validation of S341 tempo coverage, grid timing and bar alignment.
+Close this route. [S429](S429-DJ.md) replayed 59 full DJ WAVs:
+54 matching tempos, 45 passing projected grids and three joint bar
+passes. Next audit the nine wrong bar ordinals on aligned DJ grids
+and consumer behavior with beat positions but no bar numbering.
 Keep S341 and S379 grades fixed. Never route using references.
 Earlier next steps below are historical.
 
