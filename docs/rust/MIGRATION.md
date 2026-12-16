@@ -119,8 +119,10 @@ and one added an incorrect tempo. Close window experiments.
 S356 first misses. The vote corrected 13 but made three errors there
 and 31 outside. Reject it. [S426](S426-PAIRS.md) matched 24/32 errors
 to comparable controls. No uniform separation. The second native
-scan contained 11 of 13 S356 fixes. Next audit exclusive agreement
-with local candidates across all remaining cases and external controls.
+scan contained 11 of 13 S356 fixes. [S427](S427-SECOND.md) corrected
+11 DAT and 14 chart estimates but proposed ten half rates and two
+unknowns. Reject the rule. Next compare doubled-rate evidence on
+the ten half errors and 11 matching slow controls before more DSP.
 Keep S341 and S379 grades fixed. Never route using references.
 Earlier next steps below are historical.
 
