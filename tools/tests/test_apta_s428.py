@@ -25,7 +25,7 @@ class Doubled(unittest.TestCase):
 
     def test_empty_windows_count(self):
         lo, hi = bounds(20000, 35)
-        r = dict(value=8000, rates=[8000, 16000], bins=[hi-lo+1], scans=[160000])
+        r = dict(pcm='fixture', value=8000, rates=[8000, 16000], bins=[hi-lo+1], scans=[160000])
         out = measure(r, [[0, 8000, 16000, 0], [0]*4], 19999*512, None)
         self.assertEqual((out['rank'], out['hit'], out['any_peak']), (2, 1, .5))
 

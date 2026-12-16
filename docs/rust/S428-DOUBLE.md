@@ -28,3 +28,7 @@ ranks with missing last. Missing access evidence is inconclusive.
 On overlap close this direction without fitting or switching rates.
 One worker, 3 GiB VM, 1800 s per stage. Preserve failures, stop on
 integrity errors, retry repairs only. Keep records private.
+
+Preflight at 25219bd stopped before grading on a missing synthetic
+PCM identifier. Preserve the log and add the fixture field only.
+Keep the frozen capture, comparison logic and population unchanged.
