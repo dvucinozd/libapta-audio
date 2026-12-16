@@ -117,8 +117,10 @@ gain on 342 inputs. Both quarter Hann variants lost five S422 gains
 and one added an incorrect tempo. Close window experiments.
 [S425](S425-SELECTION.md) found a matching local candidate for 30/33
 S356 first misses. The vote corrected 13 but made three errors there
-and 31 outside. Reject it. Next compare wrong and correct selections
-with similar competing rates, including native alternatives on S356.
+and 31 outside. Reject it. [S426](S426-PAIRS.md) matched 24/32 errors
+to comparable controls. No uniform separation. The second native
+scan contained 11 of 13 S356 fixes. Next audit exclusive agreement
+with local candidates across all remaining cases and external controls.
 Keep S341 and S379 grades fixed. Never route using references.
 Earlier next steps below are historical.
 
