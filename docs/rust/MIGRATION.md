@@ -131,8 +131,11 @@ meter. [S431](S431-PUBLISH.md) withheld five disputed but also three
 correct bar assignments on aligned full songs. Reject quarter voting.
 [S432](S432-BEATS.md) verified opt-in beat-only native delivery
 on host and mixed-provider transport tests. Defaults unchanged.
-Next verify the exact opt-in image on hardware with imported and
-native grids, timing, PLAY cancellation and concurrent audio.
+[S433](S433-COM3.md) verified native music grids, imported priority,
+SYNC tempo, concurrent timing and PLAY on P4. All three boots returned
+to Ruzina s312. Keep beat-only opt-in. Next verify native display on
+a gridless metered click and repeat the narrow PLAY margin. Separate
+the two pre-load USB skip bursts from the clean analysis windows.
 Keep S341 and S379 grades fixed. Never route using references.
 Earlier next steps below are historical.
 
