@@ -21,3 +21,9 @@ Audit engine and UI wiring separately. No physical display claim.
 Freeze outputs before opening labels. One worker, 3 GiB VM, build
 300 s, children 90 s, stages 1800 s. Preserve failures, stop on
 integrity errors, retry repairs only. Keep individual traces private.
+
+The initial grading attempt at 47b37b5 stopped before rotation
+scoring. S429 tempo band keys are integers in memory and strings
+in JSON. Only that section differed in memory. The serialized
+report matched byte for byte. Compare the original serialized
+form and rerun with the same frozen banks and scoring rules.

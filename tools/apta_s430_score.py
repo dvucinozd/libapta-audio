@@ -64,9 +64,11 @@ def summarize(rows):
 
 def audit(base, data, path):
     dj = archived(base)
-    frozen = json.loads(bound(base/'s429-20261216/score.json',
-                        'ad89951f06d33097f8713fe2436291f21a96f52aa85dc0a077e399569e58fd11'))
-    require(report(base, dj, path) == frozen, 'S429 replay')
+    frozen = bound(base/'s429-20261216/score.json',
+                   'ad89951f06d33097f8713fe2436291f21a96f52aa85dc0a077e399569e58fd11')
+    # S429 tempo band keys are integers in memory and strings in JSON.
+    replay = json.dumps(report(base, dj, path), sort_keys=True, allow_nan=False).encode()
+    require(replay == frozen, 'S429 replay')
     with path.open() as f:
         labels = {r['track']: r for r in csv.DictReader(f)}
     counts = Counter()
