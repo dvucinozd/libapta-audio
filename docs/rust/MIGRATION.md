@@ -112,9 +112,11 @@ first estimates rejected at quarter checks on S356. Keep S341.
 [S422](S422-QUARTERS.md) added 11 matching BPMs on S356 and kept
 all 99 prior deliveries. No additions on the five other cohorts.
 [S423](S423-DJ.md) preserved all 54 prior DJ outputs and recovered
-none of five abstentions. Keep S341. Next audit local quarter
-windowing versus the global taper with the same clocks, fixed energy
-floor and negative controls. Require positive replication before promotion.
+none of five abstentions. [S424](S424-WINDOWS.md) found no external
+gain on 342 inputs. Both quarter Hann variants lost five S422 gains
+and one added an incorrect tempo. Close window experiments. Next
+separate top-three candidate access from label-free tempo selection
+on the S356 misses and external controls. Require positive replication.
 Keep S341 and S379 grades fixed. Never route using references.
 Earlier next steps below are historical.
 
