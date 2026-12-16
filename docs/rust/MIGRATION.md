@@ -133,9 +133,12 @@ correct bar assignments on aligned full songs. Reject quarter voting.
 on host and mixed-provider transport tests. Defaults unchanged.
 [S433](S433-COM3.md) verified native music grids, imported priority,
 SYNC tempo, concurrent timing and PLAY on P4. All three boots returned
-to Ruzina s312. Keep beat-only opt-in. Next verify native display on
-a gridless metered click and repeat the narrow PLAY margin. Separate
-the two pre-load USB skip bursts from the clean analysis windows.
+to Ruzina s312. Keep beat-only opt-in.
+[S434](S434-WAKE.md) confirmed native panel delivery on a synthetic
+3/4 load with imported analysis omitted in RAM. PLAY cleared faster
+but work stopped later and one full draw missed 52 s. Leave wake
+disabled. Next profile task scheduling between USB completion,
+worker stop and panel rendering on PLAY. Restore Ruzina s312.
 Keep S341 and S379 grades fixed. Never route using references.
 Earlier next steps below are historical.
 
