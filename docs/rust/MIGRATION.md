@@ -129,8 +129,10 @@ passes. [S430](S430-BARS.md) found stable but different rotations
 on all nine DJ disputes. The legacy host retained every beat without
 meter. [S431](S431-PUBLISH.md) withheld five disputed but also three
 correct bar assignments on aligned full songs. Reject quarter voting.
-Next evaluate an opt-in native beat-only display policy on host,
-protecting imported grids and inspecting transport separately.
+[S432](S432-BEATS.md) verified opt-in beat-only native delivery
+on host and mixed-provider transport tests. Defaults unchanged.
+Next verify the exact opt-in image on hardware with imported and
+native grids, timing, PLAY cancellation and concurrent audio.
 Keep S341 and S379 grades fixed. Never route using references.
 Earlier next steps below are historical.
 
