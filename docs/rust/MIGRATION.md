@@ -114,9 +114,11 @@ all 99 prior deliveries. No additions on the five other cohorts.
 [S423](S423-DJ.md) preserved all 54 prior DJ outputs and recovered
 none of five abstentions. [S424](S424-WINDOWS.md) found no external
 gain on 342 inputs. Both quarter Hann variants lost five S422 gains
-and one added an incorrect tempo. Close window experiments. Next
-separate top-three candidate access from label-free tempo selection
-on the S356 misses and external controls. Require positive replication.
+and one added an incorrect tempo. Close window experiments.
+[S425](S425-SELECTION.md) found a matching local candidate for 30/33
+S356 first misses. The vote corrected 13 but made three errors there
+and 31 outside. Reject it. Next compare wrong and correct selections
+with similar competing rates, including native alternatives on S356.
 Keep S341 and S379 grades fixed. Never route using references.
 Earlier next steps below are historical.
 
