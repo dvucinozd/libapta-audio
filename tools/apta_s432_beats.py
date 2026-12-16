@@ -53,7 +53,7 @@ def build(base, work):
         args = [] if mode == 'default' else ['--features', FEATURE]
         subprocess.run(['cargo', 'build', '--locked', '--offline', '--release', '-j1', *args],
                        cwd=work, check=True, timeout=300)
-        binaries.append(Path(shutil.copyfile(work/'target/release/wav-audit', work/mode)))
+        binaries.append(Path(shutil.copy(work/'target/release/wav-audit', work/mode)))
     return binaries
 
 

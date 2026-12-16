@@ -15,3 +15,8 @@ coverage lost including correct 3/4. No inference accuracy gain.
 One worker, 3 GiB VM for audio replay, 300 s build, 90 s children,
 1800 s stage. Preserve failed attempts. Stop on integrity mismatch,
 retry repairs only. Keep private audio and results outside Git.
+
+The initial harness at 2f69c98 stopped before the first replay.
+The executable copies lacked execute permission. Preserve the
+attempt, copy file modes and restart both builds in a fresh folder.
+No change to the consumer, inputs or comparisons.
