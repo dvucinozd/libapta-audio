@@ -152,9 +152,11 @@ and media releases passed on three boots. Destination confirmation
 took up to 193.213 ms including diagnostic and pacing overhead.
 Keep opt-in. [S440](S440-FIRST.md) measured first destination refresh on all 24
 PLAY cases. Keep pacing. WAV 02 took 52.149 s and one workload USB
-packet was skipped on another boot. S441 should timestamp UAC faults
-and compare scan timing with panel tracing off and on. Restore Ruzina
-s312 after each cycle. All three S440 returns confirmed.
+packet was skipped on another boot. [S441](S441-CLOCK.md) recorded no workload skip. All eight paired
+scans passed 52 s but the initial control missed by 54 ms. Keep panel
+timestamping diagnostic. S442 should target scan margin with a bounded
+read/PCM scheduling comparison and keep USB fault timestamps enabled.
+Always restore Ruzina s312. S441 return confirmed.
 Keep S341 and S379 grades fixed. Never route using references.
 Earlier next steps below are historical.
 
