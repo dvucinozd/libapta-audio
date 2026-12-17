@@ -1,19 +1,18 @@
 # Native Rust documentation
 
-Current handoff: **2026-10-31 — BOARD_AVAILABLE; NATIVE_PACKAGE_INCOMPATIBLE**.
-The **JC1060P470C_I_W_Y** is on COM3. Its inherited unit evidence identifies
-P4 v1.3, so the prepared v3.2-minimum native backend cannot run on this unit.
-See the [arrival checkpoint](PRODUCT-BOARD-ARRIVAL-20261031.md). The owner pause
-is resolved; the [legacy contract](PRODUCT-LEGACY-IDF-PROBE-PROTOCOL.md) is registered.
-Implementation/build-only verification is next. RC-04A preparation
-remains complete; RC-04B runtime/physical gates remain open.
+Current handoff (2026-12-17) — [S443 clean legacy WAV build](S443-CLEAN.md).
+The JC1060P470C_I_W_Y has P4 v1.3. The earlier v3.2-minimum
+[native target package](PRODUCT-BOARD-ARRIVAL-20261031.md) remains
+incompatible with this unit. Current WAV work uses the Rust core on
+the legacy ESP-IDF 6.1 path in ruzina-apta. S443 is build-only.
+S444 is the next physical check. Preserve Ruzina s312.
 
 ## Read first
 
 | Document | Authority |
 |---|---|
-| [Board-arrival handoff](BOARD-ARRIVAL-HANDOFF.md) | Unit compatibility, retained artifacts and ordered continuation |
-| [PRODUCT-FIRST-STATUS.json](PRODUCT-FIRST-STATUS.json) | Live phase/progress, owner decisions, blockers and evidence references |
+| [Board-arrival handoff](BOARD-ARRIVAL-HANDOFF.md) | Historical unit compatibility and artifacts |
+| [PRODUCT-FIRST-STATUS.json](PRODUCT-FIRST-STATUS.json) | October qualification snapshot and owner decisions. Follow MIGRATION for current WAV work |
 | [MIGRATION.md](MIGRATION.md) | Current handoff at the top; dated implementation history below |
 | [Rust source README](../../rust/README.md) | Native API/build guidance and dated software checkpoints |
 | [Project roadmap status](../status/APTA-ROADMAP-STATUS.md) | C/stable release boundary and separate Rust continuation |
@@ -23,7 +22,7 @@ remains complete; RC-04B runtime/physical gates remain open.
 | Documents | Meaning |
 |---|---|
 | [Scope](PRODUCT-SCOPE.md) | Waveform/BPM/grid/meter first; at most 600 seconds; key/calibrated confidence deferred |
-| [Budgets](PRODUCT-BUDGETS.md) | Approved 5 s / 60 s / 50 ms targets; physical memory allowances still unmeasured |
+| [Budgets](PRODUCT-BUDGETS.md) | Approved 5 s / 60 s / 50 ms targets; see S433 for diagnostic heap observations |
 | [Grid contract](PRODUCT-GRID-CONTRACT.md) | Output, publication, admission and cancellation semantics |
 | [Product-first plan](PRODUCT-FIRST-IMPLEMENTATION-PLAN-20261026.md) | Initial PF task definitions and dependencies |
 | [RC continuation plan](PRODUCT-CONTINUATION-PLAN-20261027.md) | Initial RC-01–RC-10 sequence and checkpoint rules |

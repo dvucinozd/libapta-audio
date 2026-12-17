@@ -1,4 +1,6 @@
 {
+  "status_scope": "Historical 2026-10-31 qualification snapshot. Phase and next fields apply only to that checkpoint.",
+  "current_legacy_wav_handoff": "docs/rust/MIGRATION.md",
   "active_phase": "RC-04B-L1_LEGACY_REGISTRATION",
   "active_phase_status": "COMPLETE_REGISTRATION_ONLY",
   "active_phase_verdict": "LEGACY_ABI_TELEMETRY_AND_BUILD_SCOPE_REGISTERED_IMPLEMENTATION_AND_PHYSICAL_GATES_OPEN",

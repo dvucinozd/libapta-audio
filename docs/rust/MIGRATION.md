@@ -1,5 +1,11 @@
 # Native Rust migration
 
+**Current step, 2026-12-17.** [S443](S443-CLEAN.md) separates local
+PLAY clear and page deferral from scripted inputs. The clean profile
+is build-only. Next verify passive cancellation evidence on both decks
+and repeat the three WAV controls on one image (S444). Always restore
+and verify Ruzina s312. Keep full waveform and musical gates open.
+
 S341 is the frozen M1 WAV development control. C remains the release
 reference. Keep the [S363 replay](S363-AUDIT.md) and original scores.
 The [S366 bar audit](S366-BAR-AUDIT.md) found six likely S341
@@ -156,9 +162,8 @@ packet was skipped on another boot. [S441](S441-CLOCK.md) recorded no workload s
 scans passed 52 s but the initial control missed by 54 ms. Keep panel
 timestamping diagnostic. [S442](S442-HALF.md) met 52 s on all nine WAV 02
 scans but the early PCM handoff triggered only once and median paired
-EOF increased. Retain the original path. S443 should measure buffer
-and worker waits separately. Preserve USB fault timestamps.
-Always restore Ruzina s312. S442 return confirmed.
+EOF increased. Retain the original path. The post-S442 review deferred buffer and worker profiling
+until a repeatable timing or audio problem warrants it. S442 return confirmed.
 Keep S341 and S379 grades fixed. Never route using references.
 Earlier next steps below are historical.
 
