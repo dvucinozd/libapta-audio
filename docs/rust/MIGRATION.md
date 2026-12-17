@@ -1,11 +1,10 @@
 # Native Rust migration
 
-**Current step, 2026-12-17.** [S444](S444-PASSIVE.md) measured both
-directions on a passive variant of [S443](S443-CLEAN.md). The repeated
-workloads passed. Two stopped returns required recovery. Ruzina s312
-was confirmed after each cycle. S445 should complete the native WAV
-overview on the existing pass. Preserve imported priority and verify
-s312 after any board trial. Musical qualification remains open.
+**Current step, 2026-12-18.** [S445](S445-OVERVIEW.md) implements
+the opt-in native WAV overview. Host replay and target build passed.
+Physical checks need waveform-free fixtures. [S444](S444-PASSIVE.md)
+remains the passive playback reference. Always restore and verify
+Ruzina s312. Keep musical qualification open.
 
 S341 is the frozen M1 WAV development control. C remains the release
 reference. Keep the [S363 replay](S363-AUDIT.md) and original scores.
