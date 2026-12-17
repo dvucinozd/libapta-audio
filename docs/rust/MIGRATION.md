@@ -150,9 +150,11 @@ Local clears passed. All 12 simultaneous layout transitions exceeded
 [S439](S439-DEFER.md) deferred the destination scene. All 24 clears
 and media releases passed on three boots. Destination confirmation
 took up to 193.213 ms including diagnostic and pacing overhead.
-Keep opt-in. S440 should isolate the first destination refresh before
-changing pacing. Restore Ruzina s312 after every cycle. All three
-S439 returns confirmed.
+Keep opt-in. [S440](S440-FIRST.md) measured first destination refresh on all 24
+PLAY cases. Keep pacing. WAV 02 took 52.149 s and one workload USB
+packet was skipped on another boot. S441 should timestamp UAC faults
+and compare scan timing with panel tracing off and on. Restore Ruzina
+s312 after each cycle. All three S440 returns confirmed.
 Keep S341 and S379 grades fixed. Never route using references.
 Earlier next steps below are historical.
 
