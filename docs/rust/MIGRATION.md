@@ -141,9 +141,12 @@ disabled.
 [S435](S435-PLAY.md) deferred the notification to media release.
 Work stopped faster but panel latency rose. Keep this option off.
 [S436](S436-DRAW.md) measured Slint at 16.085 ms median against
-4.530 ms for the miniature. Next test a localized preview clear
-on S433 scheduling with actual refresh and stale-pixel checks.
-Always restore Ruzina s312. S436 return succeeded on retry.
+4.530 ms for the miniature.
+[S437](S437-CLEAR.md) cleared the provisional label and miniature
+in time for a 31.020 ms maximum PLAY receipt on one COM3 boot.
+S438 should measure the next normal frame, compare clean redraws
+on both decks and page changes, and repeat across boots. Keep local
+clear opt-in. Always restore Ruzina s312. S437 return confirmed.
 Keep S341 and S379 grades fixed. Never route using references.
 Earlier next steps below are historical.
 
