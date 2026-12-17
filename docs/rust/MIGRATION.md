@@ -147,9 +147,12 @@ in time for a 31.020 ms maximum PLAY receipt on one COM3 boot.
 [S438](S438-FOLLOW.md) repeated both decks over three COM3 boots.
 Local clears passed. All 12 simultaneous layout transitions exceeded
 50 ms and three media releases were late. Keep the feature opt-in.
-S439 should clear the displayed layout before rendering a requested
-page and verify both refreshes and release. Restore Ruzina s312
-after every cycle. All three S438 returns confirmed.
+[S439](S439-DEFER.md) deferred the destination scene. All 24 clears
+and media releases passed on three boots. Destination confirmation
+took up to 193.213 ms including diagnostic and pacing overhead.
+Keep opt-in. S440 should isolate the first destination refresh before
+changing pacing. Restore Ruzina s312 after every cycle. All three
+S439 returns confirmed.
 Keep S341 and S379 grades fixed. Never route using references.
 Earlier next steps below are historical.
 
