@@ -144,9 +144,12 @@ Work stopped faster but panel latency rose. Keep this option off.
 4.530 ms for the miniature.
 [S437](S437-CLEAR.md) cleared the provisional label and miniature
 in time for a 31.020 ms maximum PLAY receipt on one COM3 boot.
-S438 should measure the next normal frame, compare clean redraws
-on both decks and page changes, and repeat across boots. Keep local
-clear opt-in. Always restore Ruzina s312. S437 return confirmed.
+[S438](S438-FOLLOW.md) repeated both decks over three COM3 boots.
+Local clears passed. All 12 simultaneous layout transitions exceeded
+50 ms and three media releases were late. Keep the feature opt-in.
+S439 should clear the displayed layout before rendering a requested
+page and verify both refreshes and release. Restore Ruzina s312
+after every cycle. All three S438 returns confirmed.
 Keep S341 and S379 grades fixed. Never route using references.
 Earlier next steps below are historical.
 
