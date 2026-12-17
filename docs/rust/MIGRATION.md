@@ -154,9 +154,11 @@ Keep opt-in. [S440](S440-FIRST.md) measured first destination refresh on all 24
 PLAY cases. Keep pacing. WAV 02 took 52.149 s and one workload USB
 packet was skipped on another boot. [S441](S441-CLOCK.md) recorded no workload skip. All eight paired
 scans passed 52 s but the initial control missed by 54 ms. Keep panel
-timestamping diagnostic. S442 should target scan margin with a bounded
-read/PCM scheduling comparison and keep USB fault timestamps enabled.
-Always restore Ruzina s312. S441 return confirmed.
+timestamping diagnostic. [S442](S442-HALF.md) met 52 s on all nine WAV 02
+scans but the early PCM handoff triggered only once and median paired
+EOF increased. Retain the original path. S443 should measure buffer
+and worker waits separately. Preserve USB fault timestamps.
+Always restore Ruzina s312. S442 return confirmed.
 Keep S341 and S379 grades fixed. Never route using references.
 Earlier next steps below are historical.
 
