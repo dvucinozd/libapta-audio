@@ -1,11 +1,12 @@
 # Native Rust documentation
 
-Current handoff (2026-12-17) — [S443 clean legacy WAV build](S443-CLEAN.md).
+Current handoff (2026-12-17) — [S444 passive WAV checks](S444-PASSIVE.md).
 The JC1060P470C_I_W_Y has P4 v1.3. The earlier v3.2-minimum
 [native target package](PRODUCT-BOARD-ARRIVAL-20261031.md) remains
 incompatible with this unit. Current WAV work uses the Rust core on
 the legacy ESP-IDF 6.1 path in ruzina-apta. S443 is build-only.
-S444 is the next physical check. Preserve Ruzina s312.
+S444 used a separate instrumented image on COM3. Next complete the
+full waveform in S445. Preserve Ruzina s312.
 
 ## Read first
 

@@ -1,10 +1,11 @@
 # Native Rust migration
 
-**Current step, 2026-12-17.** [S443](S443-CLEAN.md) separates local
-PLAY clear and page deferral from scripted inputs. The clean profile
-is build-only. Next verify passive cancellation evidence on both decks
-and repeat the three WAV controls on one image (S444). Always restore
-and verify Ruzina s312. Keep full waveform and musical gates open.
+**Current step, 2026-12-17.** [S444](S444-PASSIVE.md) measured both
+directions on a passive variant of [S443](S443-CLEAN.md). The repeated
+workloads passed. Two stopped returns required recovery. Ruzina s312
+was confirmed after each cycle. S445 should complete the native WAV
+overview on the existing pass. Preserve imported priority and verify
+s312 after any board trial. Musical qualification remains open.
 
 S341 is the frozen M1 WAV development control. C remains the release
 reference. Keep the [S363 replay](S363-AUDIT.md) and original scores.
