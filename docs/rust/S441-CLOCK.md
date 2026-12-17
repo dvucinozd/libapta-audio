@@ -42,7 +42,7 @@ S440 skip has no precise clock record and cannot be reconstructed.
 During the stopped return after OTA began, packet errors reached
 1945. The bounded sampler retained 102 observations and reported 1843
 overflow records. The first retained completion at 730628436 us was
-12.725 s after the last accepted test PLAY. These are callback times,
+12.725936 s after the last accepted test PLAY. These are callback times,
 not the actual wire loss times. No OTA changes. Confirmed signed
 Ruzina s312 in ota_0 with keep ESP_OK, Dec 15 2026 02:37:31, both
 media ready, controller present and decks idle.
