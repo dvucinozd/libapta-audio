@@ -1,9 +1,9 @@
 # Native Rust migration
 
-**Current step, 2026-12-18.** [S445B](S445B-COM3.md) verified the
+**Current step, 2026-12-18.** [S445C](S445C-DECK2.md) verified the
 [S445](S445-OVERVIEW.md) native overview on COM3 with RAM controls.
 Keep [S444](S444-PASSIVE.md) as the passive playback reference.
-Repeat full scans on deck 2. Always restore and verify Ruzina s312.
+Isolate overview timing costs. Always restore and verify Ruzina s312.
 Keep musical qualification open.
 
 S341 is the frozen M1 WAV development control. C remains the release
