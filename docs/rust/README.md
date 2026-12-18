@@ -1,11 +1,11 @@
 # Native Rust documentation
 
-Current handoff (2026-12-18) — [S445E peak timing](S445E-PEAKS.md).
+Current handoff (2026-12-18) — [S445F four boots](S445F-FOUR-BOOTS.md).
 The JC1060P470C_I_W_Y has P4 v1.3. The earlier v3.2-minimum
 [native target package](PRODUCT-BOARD-ARRIVAL-20261031.md) remains
 incompatible with this unit. Current WAV work uses the Rust core on
-the legacy ESP-IDF 6.1 path in ruzina-apta. S445E passed the 52 s and PLAY checks.
-Ruzina s312 was verified on the first return. Preserve it.
+the legacy ESP-IDF 6.1 path in ruzina-apta. S445F met 60 s and PLAY targets.
+One of 12 scans missed 52 s. Preserve Ruzina s312 after each cycle.
 
 ## Read first
 
