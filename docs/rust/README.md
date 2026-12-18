@@ -1,11 +1,11 @@
 # Native Rust documentation
 
-Current handoff (2026-12-18) — [S445 native WAV overview](S445-OVERVIEW.md).
+Current handoff (2026-12-18) — [S445B COM3 overview](S445B-COM3.md).
 The JC1060P470C_I_W_Y has P4 v1.3. The earlier v3.2-minimum
 [native target package](PRODUCT-BOARD-ARRIVAL-20261031.md) remains
 incompatible with this unit. Current WAV work uses the Rust core on
-the legacy ESP-IDF 6.1 path in ruzina-apta. S445 passed host and build
-checks. S444 is the last measured image. Preserve Ruzina s312.
+the legacy ESP-IDF 6.1 path in ruzina-apta. S445B passed the 60 s and PLAY checks.
+Ruzina s312 was verified after a return retry. Preserve it.
 
 ## Read first
 
