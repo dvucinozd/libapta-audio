@@ -7,5 +7,7 @@ ten-minute PCM24 scans matched the reference hashes and met 60 s.
 11 met 52 s. Deck 2 took 52.310 s on 02 once and 51.803 s on repeat.
 Keep the strict timing gate open. All 32 early PLAY cancellations cleared
 within 29.219 ms. No new playback packet errors, watchdog or underruns.
-Ruzina s312 was verified after every cycle. Investigate 02 finalization
-cost separately from time to EOF before changing waveform code.
+Ruzina s312 was verified after every cycle.
+
+The subsequent review deferred further timing work. Continue with
+[S446 host evaluation](S446-HANDOFF.md).
