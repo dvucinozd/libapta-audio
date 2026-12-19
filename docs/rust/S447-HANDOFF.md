@@ -1,8 +1,7 @@
 # S447 handoff · 2026-12-19
 
-**Paused after [S446](S446-AUDIT.md), commit 7182ffa on rust-rewrite.**
-S447 has not started. S446 ran on the host only. The last confirmed
-board state after S445F was Ruzina s312. Verify live state before use.
+**Completed on COM3.** See the [S447 results](S447-USB.md).
+The original test plan follows. The board is back on Ruzina s312.
 
 ## What to preserve
 
