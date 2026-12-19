@@ -5,7 +5,15 @@ import combinations and restored s312. Begin S448 on the host with
 the 14 tempo-matched grid disagreements in [S446](S446-AUDIT.md).
 Keep beat-only delivery and [S445F](S445F-FOUR-BOOTS.md) as the WAV
 performance control. The repeated 52 s gate remains open.
-Restore and verify Ruzina s312 after every device trial.
+
+**APTA board policy, effective after S447 (2026-12-19).** Restore and verify
+Ruzina **s314** after every future JC1060 COM3 trial. The last live check
+still showed s312 on ota_0. Recheck the running build and slot and confirm
+s314 as baseline before another diagnostic install. Update old driver and
+return assertions for new trials. Keep historical evidence unchanged.
+The signed s314.ddjota in D:/BoardEvidence/JC1060-20261030-COM3 verified
+with SHA-256 6ee122e877bd9da0350deccf7dd3dc30d385c9e02e43c536a6bae0f1d7344291.
+Check boot, keep status, build identity, controller, media and idle decks on return.
 
 S341 is the frozen M1 WAV development control. C remains the release
 reference. Keep the [S363 replay](S363-AUDIT.md) and original scores.
