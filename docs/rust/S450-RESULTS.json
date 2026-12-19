@@ -1,0 +1,75 @@
+{
+  "aligned_only": {
+    "3": {
+      "bar_pass": 0,
+      "bar_quarters": 0,
+      "both": 0,
+      "correct": 0,
+      "missing": 2,
+      "wrong": 0
+    },
+    "4": {
+      "bar_pass": 0,
+      "bar_quarters": 0,
+      "both": 0,
+      "correct": 0,
+      "missing": 1,
+      "wrong": 0
+    }
+  },
+  "development": {
+    "aligned_bars": 29,
+    "clips": {
+      "0": {
+        "count": 25,
+        "emitted": 2,
+        "grid": 3,
+        "joint": 0,
+        "numerator_match": 0
+      },
+      "3": {
+        "count": 50,
+        "emitted": 4,
+        "grid": 4,
+        "joint": 1,
+        "numerator_match": 2
+      },
+      "4": {
+        "count": 665,
+        "emitted": 194,
+        "grid": 334,
+        "joint": 46,
+        "numerator_match": 183
+      }
+    },
+    "joint": 11
+  },
+  "inventory": {
+    "3": {
+      "bars": 790,
+      "beats": 0,
+      "bpm": 0,
+      "grids": 0,
+      "published_meter": 0,
+      "raw_meter": 0,
+      "recordings": 14,
+      "supported": 2,
+      "supported_bpm": 0,
+      "supported_grid": 0,
+      "terminal_past_end": 3
+    },
+    "4": {
+      "bars": 280,
+      "beats": 0,
+      "bpm": 0,
+      "grids": 0,
+      "published_meter": 0,
+      "raw_meter": 0,
+      "recordings": 4,
+      "supported": 1,
+      "supported_bpm": 0,
+      "supported_grid": 0,
+      "terminal_past_end": 1
+    }
+  }
+}
