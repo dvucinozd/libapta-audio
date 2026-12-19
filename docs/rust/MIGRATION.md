@@ -1,10 +1,12 @@
 # Native Rust migration
 
-**Next step, 2026-12-19.** [S447](S447-USB.md) verified all four USB
-import combinations and restored s312. Begin S448 on the host with
-the 14 tempo-matched grid disagreements in [S446](S446-AUDIT.md).
-Keep beat-only delivery and [S445F](S445F-FOUR-BOOTS.md) as the WAV
-performance control. The repeated 52 s gate remains open.
+**Next step, 2026-12-20.** [S448](S448-PULSE.md) reproduced the
+[S446](S446-AUDIT.md) grades and separated pulse disputes from bar
+numbering. S449 should check the five DJ anchor origins and local
+PCM evidence against both phases and controls. Keep S341 and beat-only
+delivery. [S447](S447-USB.md) verified all four USB combinations.
+Keep [S445F](S445F-FOUR-BOOTS.md) as the WAV performance control.
+The repeated 52 s gate remains open.
 
 **APTA board policy, effective after S447 (2026-12-19).** Restore and verify
 Ruzina **s314** after every future JC1060 COM3 trial. The last live check

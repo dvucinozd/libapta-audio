@@ -1,0 +1,81 @@
+{
+  "dat": {
+    "controls": {
+      "constant": 43
+    },
+    "disagreements": {
+      "constant": 4,
+      "drift": 2,
+      "drift+midpoint": 1,
+      "midpoint+constant": 2
+    },
+    "evidence": {
+      "clock/constant/grid": 1,
+      "clock/constant/grid+aligned": 1,
+      "clock/constant/none": 1,
+      "clock/drift/none": 1,
+      "remaining/constant/grid": 1,
+      "remaining/drift+midpoint/grid": 1,
+      "remaining/drift/none": 1,
+      "remaining/midpoint+constant/grid": 2
+    },
+    "failed": 9,
+    "grids": 52,
+    "model_controls": {
+      "grid+aligned": 2,
+      "grid+reference+aligned": 13,
+      "none": 2
+    },
+    "ordinal_only": 9,
+    "quarters_failed": [
+      8,
+      7,
+      8,
+      8
+    ],
+    "whole_failed": 8
+  },
+  "dj": {
+    "controls": {
+      "constant": 43,
+      "drift": 1,
+      "unresolved": 1
+    },
+    "disagreements": {
+      "drift+midpoint": 1,
+      "midpoint+constant": 4
+    },
+    "evidence": {
+      "off-anchor/drift+midpoint/none": 1,
+      "off-anchor/midpoint+constant/grid": 1,
+      "off-anchor/midpoint+constant/none": 3
+    },
+    "failed": 5,
+    "grids": 50,
+    "model_controls": {
+      "grid+reference": 3,
+      "none": 2
+    },
+    "model_split": {
+      "controls": {
+        "grid+reference / grid+reference": 3,
+        "grid+reference / none": 1,
+        "none / grid+reference": 1
+      },
+      "disagreements": {
+        "grid / grid": 1,
+        "middle / none": 1,
+        "none / grid": 1,
+        "none / none": 2
+      }
+    },
+    "ordinal_only": 9,
+    "quarters_failed": [
+      5,
+      5,
+      5,
+      5
+    ],
+    "whole_failed": 5
+  }
+}
