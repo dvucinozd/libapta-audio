@@ -1,7 +1,7 @@
 # Native Rust migration
 
 **Next step, 2026-12-19.** [S446](S446-AUDIT.md) completed the host
-delivery audit. S447 should verify real import combinations without RAM
+delivery audit. [S447](S447-HANDOFF.md) should verify real import combinations without RAM
 overrides and transport near EOF. Keep native beat-only delivery and
 [S445F](S445F-FOUR-BOOTS.md) as the WAV performance control. The 52 s
 gate remains open. Restore and verify Ruzina s312 after every device trial.

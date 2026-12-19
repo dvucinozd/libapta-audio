@@ -1,6 +1,6 @@
 # Native Rust documentation
 
-Current handoff (2026-12-19) — [S446 delivery audit and S447 priorities](S446-AUDIT.md).
+Current handoff (2026-12-19) — [S447 handoff](S447-HANDOFF.md) after the [S446 audit](S446-AUDIT.md).
 The JC1060P470C_I_W_Y has P4 v1.3. The earlier v3.2-minimum
 [native target package](PRODUCT-BOARD-ARRIVAL-20261031.md) remains
 incompatible with this unit. Current WAV work uses the Rust core on
