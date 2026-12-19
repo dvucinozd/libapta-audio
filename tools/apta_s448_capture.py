@@ -48,8 +48,22 @@ if __name__ == '__main__':
             json.dump(select(base, Path(sys.argv[3]), sys.argv[4]), out)
     elif sys.argv[2] == 'capture':
         capture(base, Path('features'), sources)
+    elif sys.argv[2] == 'single':
+        index = int(sys.argv[3])
+        require(0 <= index < 10, 'capture index')
+        capture(base, Path(f'item-{index}'), lambda b: [sources(b)[index]])
+    elif sys.argv[2] == 'assemble':
+        target = Path('batch')
+        target.mkdir()
+        for i, row in enumerate(sources(base)):
+            folder = Path(f'item-{i}')
+            weights = bound(folder/'weights.json', WEIGHTS)
+            require(read(folder/'0.json')['pcm'] == row[2]['pcm'], 'capture order')
+            for ext in ('.json', '.npy'):
+                (target/f'{i}{ext}').write_bytes((folder/f'0{ext}').read_bytes())
+        (target/'weights.json').write_bytes(weights)
     elif sys.argv[2] == 'decode':
-        bound(Path('features/weights.json'), WEIGHTS)
-        decode_events(Path('features'), Path('events'), 10)
+        bound(Path('batch/weights.json'), WEIGHTS)
+        decode_events(Path('batch'), Path('events'), 10)
     else:
         raise ValueError('unknown stage')
