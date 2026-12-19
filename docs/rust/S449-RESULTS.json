@@ -1,0 +1,114 @@
+{
+  "groups": {
+    "dispute": {
+      "anchor": {
+        "middle": 4,
+        "neither": 1
+      },
+      "combinations": {
+        "middle/first/second/unknown": 1,
+        "middle/first/unknown/first": 1,
+        "middle/second/unknown/unknown": 1,
+        "middle/unknown/unknown/first": 1,
+        "neither/unknown/second/unknown": 1
+      },
+      "count": 5,
+      "direct": {
+        "first": 2,
+        "second": 1,
+        "unknown": 2
+      },
+      "full": {
+        "first": 2,
+        "unknown": 3
+      },
+      "local": {
+        "second": 2,
+        "unknown": 3
+      },
+      "prefill_anchor": 5,
+      "prefill_bpm": 5,
+      "quarters": [
+        {
+          "first": 3,
+          "second": 1,
+          "unknown": 1
+        },
+        {
+          "first": 3,
+          "second": 1,
+          "unknown": 1
+        },
+        {
+          "first": 2,
+          "unknown": 3
+        },
+        {
+          "first": 4,
+          "second": 1
+        }
+      ]
+    },
+    "pass": {
+      "anchor": {
+        "grid": 44,
+        "neither": 1
+      },
+      "combinations": {
+        "grid/first/first/first": 6,
+        "grid/first/first/unknown": 5,
+        "grid/first/unknown/unknown": 5,
+        "grid/second/second/unknown": 3,
+        "grid/second/unknown/unknown": 2,
+        "grid/unknown/first/first": 4,
+        "grid/unknown/first/unknown": 2,
+        "grid/unknown/second/unknown": 2,
+        "grid/unknown/unknown/unknown": 15,
+        "neither/first/unknown/unknown": 1
+      },
+      "count": 45,
+      "direct": {
+        "first": 17,
+        "second": 5,
+        "unknown": 23
+      },
+      "full": {
+        "first": 10,
+        "unknown": 35
+      },
+      "local": {
+        "first": 17,
+        "second": 5,
+        "unknown": 23
+      },
+      "prefill_anchor": 45,
+      "prefill_bpm": 45,
+      "quarters": [
+        {
+          "first": 19,
+          "second": 2,
+          "unknown": 24
+        },
+        {
+          "first": 21,
+          "second": 3,
+          "unknown": 21
+        },
+        {
+          "first": 15,
+          "second": 3,
+          "unknown": 27
+        },
+        {
+          "first": 18,
+          "second": 3,
+          "unknown": 24
+        }
+      ]
+    }
+  },
+  "original_frame_matches": 60,
+  "same_anchor": 60,
+  "same_tempo": 60,
+  "verified": 60
+}

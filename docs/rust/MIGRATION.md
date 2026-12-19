@@ -1,9 +1,9 @@
 # Native Rust migration
 
-**Next step, 2026-12-20.** [S448](S448-PULSE.md) reproduced the
-[S446](S446-AUDIT.md) grades and separated pulse disputes from bar
-numbering. S449 should check the five DJ anchor origins and local
-PCM evidence against both phases and controls. Keep S341 and beat-only
+**Next step, 2026-12-20.** [S449](S449-ANCHORS.md) closed the
+[S448](S448-PULSE.md) phase investigation without changing S341.
+S450 should check independent real 3/4 and 4/4 controls before
+evaluating meter separately from bar start. Keep native beat-only
 delivery. [S447](S447-USB.md) verified all four USB combinations.
 Keep [S445F](S445F-FOUR-BOOTS.md) as the WAV performance control.
 The repeated 52 s gate remains open.
