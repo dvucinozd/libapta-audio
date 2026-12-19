@@ -1,6 +1,6 @@
 # S446 handoff after the 2026-12-18 review
 
-**Planned, not run.** Resume on libapta-audio rust-rewrite. Companion
+**Completed 2026-12-19.** See [S446 results](S446-AUDIT.md). Original plan follows. Resume on libapta-audio rust-rewrite. Companion
 firmware lives in ruzina-apta on codex/apta-progressive-preview. Keep
 the separate Ruzina project untouched.
 

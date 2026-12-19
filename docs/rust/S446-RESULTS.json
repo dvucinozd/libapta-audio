@@ -1,0 +1,256 @@
+{
+  "dat": {
+    "aligned_meter": 17,
+    "grid_fail_with_correct_bpm": 9,
+    "overview": 119,
+    "published": {
+      "bar_marks": 0,
+      "beats": 27669,
+      "metrics": {
+        "bpm": {
+          "correct": 58,
+          "eligible": 119,
+          "emitted": 61,
+          "missing": 58,
+          "withheld_correct": 0,
+          "withheld_wrong": 0,
+          "wrong": 3
+        },
+        "downbeat": {
+          "correct": 0,
+          "eligible": 119,
+          "emitted": 0,
+          "missing": 99,
+          "withheld_correct": 8,
+          "withheld_wrong": 12,
+          "wrong": 0
+        },
+        "grid": {
+          "correct": 43,
+          "eligible": 119,
+          "emitted": 52,
+          "missing": 67,
+          "withheld_correct": 0,
+          "withheld_wrong": 0,
+          "wrong": 9
+        },
+        "joint": {
+          "correct": 0,
+          "eligible": 119,
+          "emitted": 0,
+          "missing": 99,
+          "withheld_correct": 8,
+          "withheld_wrong": 12,
+          "wrong": 0
+        },
+        "meter": {
+          "correct": 0,
+          "eligible": 119,
+          "emitted": 0,
+          "missing": 99,
+          "withheld_correct": 20,
+          "withheld_wrong": 0,
+          "wrong": 0
+        }
+      },
+      "outputs": {
+        "grid_only": 52,
+        "none": 0,
+        "numbered": 0,
+        "tempo_only": 9,
+        "wave_only": 58
+      }
+    },
+    "raw": {
+      "bar_marks": 2232,
+      "beats": 27669,
+      "metrics": {
+        "bpm": {
+          "correct": 58,
+          "eligible": 119,
+          "emitted": 61,
+          "missing": 58,
+          "withheld_correct": 0,
+          "withheld_wrong": 0,
+          "wrong": 3
+        },
+        "downbeat": {
+          "correct": 8,
+          "eligible": 119,
+          "emitted": 20,
+          "missing": 99,
+          "withheld_correct": 0,
+          "withheld_wrong": 0,
+          "wrong": 12
+        },
+        "grid": {
+          "correct": 43,
+          "eligible": 119,
+          "emitted": 52,
+          "missing": 67,
+          "withheld_correct": 0,
+          "withheld_wrong": 0,
+          "wrong": 9
+        },
+        "joint": {
+          "correct": 8,
+          "eligible": 119,
+          "emitted": 20,
+          "missing": 99,
+          "withheld_correct": 0,
+          "withheld_wrong": 0,
+          "wrong": 12
+        },
+        "meter": {
+          "correct": 20,
+          "eligible": 119,
+          "emitted": 20,
+          "missing": 99,
+          "withheld_correct": 0,
+          "withheld_wrong": 0,
+          "wrong": 0
+        }
+      },
+      "outputs": {
+        "grid_only": 32,
+        "none": 0,
+        "numbered": 20,
+        "tempo_only": 9,
+        "wave_only": 58
+      }
+    },
+    "wrong_bpm_with_grid": 0
+  },
+  "dj": {
+    "aligned_meter": 12,
+    "grid_fail_with_correct_bpm": 5,
+    "overview": 59,
+    "published": {
+      "bar_marks": 0,
+      "beats": 41670,
+      "metrics": {
+        "bpm": {
+          "correct": 54,
+          "eligible": 59,
+          "emitted": 54,
+          "missing": 5,
+          "withheld_correct": 0,
+          "withheld_wrong": 0,
+          "wrong": 0
+        },
+        "downbeat": {
+          "correct": 0,
+          "eligible": 59,
+          "emitted": 0,
+          "missing": 44,
+          "withheld_correct": 3,
+          "withheld_wrong": 12,
+          "wrong": 0
+        },
+        "grid": {
+          "correct": 45,
+          "eligible": 59,
+          "emitted": 50,
+          "missing": 9,
+          "withheld_correct": 0,
+          "withheld_wrong": 0,
+          "wrong": 5
+        },
+        "joint": {
+          "correct": 0,
+          "eligible": 59,
+          "emitted": 0,
+          "missing": 44,
+          "withheld_correct": 3,
+          "withheld_wrong": 12,
+          "wrong": 0
+        },
+        "meter": {
+          "correct": 0,
+          "eligible": 59,
+          "emitted": 0,
+          "missing": 44,
+          "withheld_correct": 15,
+          "withheld_wrong": 0,
+          "wrong": 0
+        }
+      },
+      "outputs": {
+        "grid_only": 50,
+        "none": 0,
+        "numbered": 0,
+        "tempo_only": 4,
+        "wave_only": 5
+      }
+    },
+    "raw": {
+      "bar_marks": 3213,
+      "beats": 41670,
+      "metrics": {
+        "bpm": {
+          "correct": 54,
+          "eligible": 59,
+          "emitted": 54,
+          "missing": 5,
+          "withheld_correct": 0,
+          "withheld_wrong": 0,
+          "wrong": 0
+        },
+        "downbeat": {
+          "correct": 3,
+          "eligible": 59,
+          "emitted": 15,
+          "missing": 44,
+          "withheld_correct": 0,
+          "withheld_wrong": 0,
+          "wrong": 12
+        },
+        "grid": {
+          "correct": 45,
+          "eligible": 59,
+          "emitted": 50,
+          "missing": 9,
+          "withheld_correct": 0,
+          "withheld_wrong": 0,
+          "wrong": 5
+        },
+        "joint": {
+          "correct": 3,
+          "eligible": 59,
+          "emitted": 15,
+          "missing": 44,
+          "withheld_correct": 0,
+          "withheld_wrong": 0,
+          "wrong": 12
+        },
+        "meter": {
+          "correct": 15,
+          "eligible": 59,
+          "emitted": 15,
+          "missing": 44,
+          "withheld_correct": 0,
+          "withheld_wrong": 0,
+          "wrong": 0
+        }
+      },
+      "outputs": {
+        "grid_only": 35,
+        "none": 0,
+        "numbered": 15,
+        "tempo_only": 4,
+        "wave_only": 5
+      }
+    },
+    "wrong_bpm_with_grid": 0
+  },
+  "exposed_controls": {
+    "counts": {
+      "0": 25,
+      "3": 50,
+      "4": 665
+    },
+    "distinct_pcm": 740,
+    "exact_full_overlap": 0,
+    "full_distinct_pcm": 178
+  }
+}

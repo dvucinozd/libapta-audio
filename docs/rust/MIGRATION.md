@@ -1,10 +1,10 @@
 # Native Rust migration
 
-**Next step, 2026-12-18.** Start [S446 host evaluation](S446-HANDOFF.md).
-Keep [S445F](S445F-FOUR-BOOTS.md) as the WAV performance control and
-[S444](S444-PASSIVE.md) as the passive playback reference. The 52 s
-gate remains open. Defer further tuning of WAV 02. No board work for
-S446. Always restore and verify Ruzina s312 after future device trials.
+**Next step, 2026-12-19.** [S446](S446-AUDIT.md) completed the host
+delivery audit. S447 should verify real import combinations without RAM
+overrides and transport near EOF. Keep native beat-only delivery and
+[S445F](S445F-FOUR-BOOTS.md) as the WAV performance control. The 52 s
+gate remains open. Restore and verify Ruzina s312 after every device trial.
 
 S341 is the frozen M1 WAV development control. C remains the release
 reference. Keep the [S363 replay](S363-AUDIT.md) and original scores.
