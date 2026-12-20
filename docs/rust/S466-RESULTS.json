@@ -1,0 +1,42 @@
+{
+  "controls": {
+    "dat": {
+      "after_bpm_only": 9,
+      "after_correct": 43,
+      "after_empty": 58,
+      "after_wrong": 9,
+      "before_bpm_only": 9,
+      "before_correct": 43,
+      "before_empty": 58,
+      "before_wrong": 9,
+      "changed_grids": 0,
+      "lost_tempo": 0,
+      "new_wrong_grid": 0,
+      "new_wrong_tempo": 0,
+      "tempo_changes": 0,
+      "total": 119
+    },
+    "dj": {
+      "after_bpm_only": 3,
+      "after_correct": 45,
+      "after_empty": 5,
+      "after_wrong": 6,
+      "before_bpm_only": 4,
+      "before_correct": 45,
+      "before_empty": 5,
+      "before_wrong": 5,
+      "changed_grids": 0,
+      "lost_tempo": 0,
+      "new_wrong_grid": 1,
+      "new_wrong_tempo": 0,
+      "tempo_changes": 1,
+      "total": 59
+    }
+  },
+  "passed": false,
+  "rates": {
+    "changed_grids": 0,
+    "recovered": 0,
+    "tempo_changes": 0
+  }
+}

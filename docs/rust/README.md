@@ -1,6 +1,6 @@
 # Native Rust documentation
 
-Current handoff (2026-12-20) [S465 rate sensitivity](S465-RATE.md) — [S464 host MP3 reader](https://github.com/dvucinozd/ruzina-apta/blob/c42856e2b0080f5787cafbf20d48d2674d135bf2/docs/reviews/2026-12-20-apta-mp3.md)
+Current handoff (2026-12-20) [S466 rejected interpolation](S466-RECOVERY.md) · [S465 rate sensitivity](S465-RATE.md) — [S464 host MP3 reader](https://github.com/dvucinozd/ruzina-apta/blob/c42856e2b0080f5787cafbf20d48d2674d135bf2/docs/reviews/2026-12-20-apta-mp3.md)
 and [S463 beat advance](S463-ADVANCE.md). See [next step](MIGRATION.md).
 The JC1060P470C_I_W_Y has P4 v1.3. The earlier v3.2-minimum
 [native target package](PRODUCT-BOARD-ARRIVAL-20261031.md) remains

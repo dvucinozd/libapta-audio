@@ -6,8 +6,10 @@ on 34 variable-tempo recordings. Retain the diagnostic for future work.
 matched playback PCM through the WAV path on eight host inputs. The
 stopped-deck owner and P4 timing remain untested. S459 stays open.
 [S465](S465-RATE.md) traced S365 04 to an interaction between the
-refined period and the discrete phase maximum. S466 should check continuous
-peak localization at unchanged 50 ms tolerance against frozen controls.
+refined period and the discrete phase maximum.
+[S466](S466-RECOVERY.md) rejected interpolation after no target recovery
+and one additional wrong DJ grid. S467 should connect S464 to a bounded
+stopped-deck media owner adapter with host cancellation and stale I/O tests.
 Preserve S341 and native beat-only delivery.
 Keep the [S449](S449-ANCHORS.md) phase investigation closed.
 [S447](S447-USB.md) verified all four USB combinations.
