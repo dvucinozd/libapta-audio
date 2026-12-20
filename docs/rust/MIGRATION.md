@@ -16,12 +16,20 @@ matched 01's host hashes at 45.479 s while deck 2 played on the same
 stick. The grid was 94 ms early in the median against the MP3 DAT
 (see [S365](S365-PAIRS.md)). Tracks 02 and 03 failed at 60 s without
 native results. The imported control was preserved. PLAY released
-the job within 6.525 ms in two trials. In-flight read overlap remains open.
-Both trials returned to s315.
+the job within 6.525 ms in two trials. Both trials returned to s315.
 
-**S469** should distinguish inner deadline expiry from decoder errors,
-profile MP3 work and time between turns with deck 2 idle and playing,
-then retest the same controls. Keep the 60 s cap and playback priority.
+[S469 MP3 profile](https://github.com/dvucinozd/ruzina-apta/blob/5086b2a0b7bb2ffae0b494d95d5642b63bf788b7/docs/reviews/2026-12-20-apta-mp3-profile.md)
+confirmed inner deadline expiry on 02 (idle and playing) and 03
+(playing). Producer service took 26.82–29.49 s on the playing misses.
+PLAY during a live index read released the job in 3.622 ms. The host
+preserved all seek anchors and durations across 512/2048/4096 byte
+windows on four files. The board returned to s315.
+
+**S470** should compare 4096-byte playback index reads against S469
+on the stopped deck under MP3 analysis. Check short reads and seeks
+before COM3. Measure index and UAC waits separately. Retest both modes,
+cancellation, 01 grid hashes, 02 BPM only, 03 overview, 04 import and
+audio counters. Keep the 60 s cap and playback priority.
 Preserve S341 and native beat-only delivery.
 Keep the [S449](S449-ANCHORS.md) phase investigation closed.
 [S447](S447-USB.md) verified all four USB combinations.
