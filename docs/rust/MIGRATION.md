@@ -5,9 +5,9 @@ on 34 variable-tempo recordings. Retain the diagnostic for future work.
 [S464 native MP3 reader](https://github.com/dvucinozd/ruzina-apta/blob/c42856e2b0080f5787cafbf20d48d2674d135bf2/docs/reviews/2026-12-20-apta-mp3.md)
 matched playback PCM through the WAV path on eight host inputs. The
 stopped-deck owner and P4 timing remain untested. S459 stays open.
-Next, trace the rate-dependent decision on S365 04. Matched WAVs at
-44.1 kHz gave 102.84 BPM alone and at 48 kHz gave 102.89 BPM with 422 beats.
-Check matched controls before any DSP change or owner integration.
+[S465](S465-RATE.md) traced S365 04 to an interaction between the
+refined period and the discrete phase maximum. S466 should check continuous
+peak localization at unchanged 50 ms tolerance against frozen controls.
 Preserve S341 and native beat-only delivery.
 Keep the [S449](S449-ANCHORS.md) phase investigation closed.
 [S447](S447-USB.md) verified all four USB combinations.
