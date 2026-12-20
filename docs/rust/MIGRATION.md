@@ -1,8 +1,8 @@
 # Native Rust migration
 
-**Next step, 2026-12-20.** [S455](S455-LOCATIONS.md) found raw reference
-peaks on 13 of 16 steady triple misses. S456 should rank raw peak locations
-by weighted score with the original winner retained and two extra windows.
+**Next step, 2026-12-20.** [S456](S456-RANK.md) rejected weighted ranking
+of raw peak locations. S457 should check whether reference peaks recur
+across time halves more often than higher-ranked alternatives.
 Preserve S341 and native beat-only delivery.
 Keep the [S449](S449-ANCHORS.md) phase investigation closed.
 [S447](S447-USB.md) verified all four USB combinations.

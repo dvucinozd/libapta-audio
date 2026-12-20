@@ -1,0 +1,105 @@
+{
+  "decision": "reject",
+  "excluded": {
+    "unknown": 25,
+    "unsupported_3": 24,
+    "unsupported_4": 128
+  },
+  "groups": {
+    "3": {
+      "baseline": 5,
+      "count": 26,
+      "covered": 5,
+      "full": 26,
+      "gain": 1,
+      "loss": 1,
+      "loss_budget": 1,
+      "miss": 21,
+      "rank_1": 3,
+      "rank_2": 2,
+      "raw_budget": 10,
+      "raw_only": 13,
+      "raw_overlap": 2,
+      "raw_recovered": 1
+    },
+    "4": {
+      "baseline": 392,
+      "count": 537,
+      "covered": 387,
+      "full": 537,
+      "gain": 10,
+      "loss": 15,
+      "loss_absent": 1,
+      "loss_budget": 14,
+      "miss": 150,
+      "rank_1": 315,
+      "rank_2": 44,
+      "rank_3": 28,
+      "raw_budget": 75,
+      "raw_only": 91,
+      "raw_overlap": 8,
+      "raw_recovered": 8
+    }
+  },
+  "sources": {
+    "Ballroom_3": {
+      "baseline": 1,
+      "count": 9,
+      "covered": 1,
+      "full": 9,
+      "gain": 0,
+      "loss": 0,
+      "miss": 8,
+      "rank_2": 1,
+      "raw_budget": 5,
+      "raw_only": 5
+    },
+    "Ballroom_4": {
+      "baseline": 16,
+      "count": 17,
+      "covered": 16,
+      "full": 17,
+      "gain": 0,
+      "loss": 0,
+      "miss": 1,
+      "rank_1": 15,
+      "rank_2": 1,
+      "raw_budget": 1,
+      "raw_only": 1
+    },
+    "GTZAN_3": {
+      "baseline": 4,
+      "count": 17,
+      "covered": 4,
+      "full": 17,
+      "gain": 1,
+      "loss": 1,
+      "loss_budget": 1,
+      "miss": 13,
+      "rank_1": 3,
+      "rank_2": 1,
+      "raw_budget": 5,
+      "raw_only": 8,
+      "raw_overlap": 2,
+      "raw_recovered": 1
+    },
+    "GTZAN_4": {
+      "baseline": 376,
+      "count": 520,
+      "covered": 371,
+      "full": 520,
+      "gain": 10,
+      "loss": 15,
+      "loss_absent": 1,
+      "loss_budget": 14,
+      "miss": 149,
+      "rank_1": 300,
+      "rank_2": 43,
+      "rank_3": 28,
+      "raw_budget": 74,
+      "raw_only": 90,
+      "raw_overlap": 8,
+      "raw_recovered": 8
+    }
+  }
+}
