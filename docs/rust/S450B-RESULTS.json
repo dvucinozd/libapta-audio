@@ -1,0 +1,55 @@
+{
+  "aligned_only": {
+    "3": {
+      "bar_pass": 0,
+      "bar_quarters": 0,
+      "both": 0,
+      "bpm_match": 2,
+      "correct": 1,
+      "grid_meter": 1,
+      "grid_meter_match": 1,
+      "grid_pass": 1,
+      "joint": 0,
+      "missing": 3,
+      "wrong": 0
+    },
+    "4": {
+      "bar_pass": 1,
+      "bar_quarters": 1,
+      "both": 1,
+      "bpm_match": 8,
+      "correct": 5,
+      "grid_meter": 3,
+      "grid_meter_match": 3,
+      "grid_pass": 4,
+      "joint": 1,
+      "missing": 5,
+      "wrong": 1
+    }
+  },
+  "drummers": {
+    "3": 2,
+    "4": 2
+  },
+  "inventory": {
+    "3": {
+      "aligned": 4,
+      "beats": 331,
+      "bpm": 3,
+      "grids": 1,
+      "published_meter": 0,
+      "raw_meter": 1,
+      "recordings": 4
+    },
+    "4": {
+      "aligned": 11,
+      "alignment": 1,
+      "beats": 3268,
+      "bpm": 12,
+      "grids": 8,
+      "published_meter": 0,
+      "raw_meter": 6,
+      "recordings": 12
+    }
+  }
+}

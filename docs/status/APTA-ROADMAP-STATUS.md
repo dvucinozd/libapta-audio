@@ -2,7 +2,7 @@
 
 - **Current completed stage:** S9 — APTA 1.0
 - **C 1.1 development line:** `1.1.0`; tempo/grid ensemble and calibrated confidence accepted and integrated (2026-08-25); the independently verified final DJ attempt is formally rejected, so remaining gates are a passing replacement candidate/corpus, physical ESP32-P4 measurements, and the release freeze
-- **Native Rust continuation:** [S447](../rust/S447-USB.md) verified real USB import precedence on JC1060 P4 v1.3 using the experimental legacy path. [S446](../rust/S446-AUDIT.md) measured musical coverage. [S448](../rust/S448-PULSE.md) audited 14 disagreements. [S449](../rust/S449-ANCHORS.md) closed the DJ phase check without changing S341. Native bar numbering and release qualification remain open. See [current board policy](../rust/MIGRATION.md) for s314.
+- **Native Rust continuation:** [S447](../rust/S447-USB.md) verified real USB import precedence on JC1060 P4 v1.3 using the experimental legacy path. [S446](../rust/S446-AUDIT.md) measured musical coverage. [S448](../rust/S448-PULSE.md) audited 14 disagreements. [S449](../rust/S449-ANCHORS.md) closed the DJ phase check without changing S341. [S450](../rust/S450-METER.md) measured meter and downbeats separately. Native bar numbering and release qualification remain open. See [current board policy](../rust/MIGRATION.md) for s314.
 - **Stable specification:** APTA 1.0
 - **Stable public API:** 1.0.0
 - **Maintained package:** 1.0.1
