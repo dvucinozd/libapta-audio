@@ -19,13 +19,13 @@ Keep the [S449](S449-ANCHORS.md) phase investigation closed.
 Keep [S445F](S445F-FOUR-BOOTS.md) as the WAV performance control.
 The repeated 52 s gate remains open.
 
-**APTA board policy, effective after S447 (2026-12-19).** Restore and verify
-Ruzina **s314** after every future JC1060 COM3 trial. The last live check
-still showed s312 on ota_0. Recheck the running build and slot and confirm
-s314 as baseline before another diagnostic install. Update old driver and
-return assertions for new trials. Keep historical evidence unchanged.
-The signed s314.ddjota in D:/BoardEvidence/JC1060-20261030-COM3 verified
-with SHA-256 6ee122e877bd9da0350deccf7dd3dc30d385c9e02e43c536a6bae0f1d7344291.
+**APTA board policy, effective S468.** Restore and verify Ruzina **s315**
+after each JC1060 COM3 trial. S468 preflight observed s315 on ota_0
+(Dec 20 2026 00:35:48). Recheck before each trial. Keep historical
+records and scripts separate. Do not run older restore scripts unchanged.
+The signed s315.ddjota in D:/BoardEvidence/JC1060-20261030-COM3 verified
+with SHA-256 47c15162777290e7394994e4fe403b31e0cf507f7df127a1b1fb2696d96e25f7.
+App SHA-256 b141602e212bc7d13fbee387f54d607060d83ecc961e064fb3138158e5d8fcc3.
 Check boot, keep status, build identity, controller, media and idle decks on return.
 
 S341 is the frozen M1 WAV development control. C remains the release

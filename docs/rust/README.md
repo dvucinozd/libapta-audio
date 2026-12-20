@@ -6,7 +6,7 @@ The JC1060P470C_I_W_Y has P4 v1.3. The earlier v3.2-minimum
 [native target package](PRODUCT-BOARD-ARRIVAL-20261031.md) remains
 incompatible with this unit. Current WAV work uses the Rust core on
 the legacy ESP-IDF 6.1 path in ruzina-apta. [S445F](S445F-FOUR-BOOTS.md) met 60 s and PLAY targets.
-One of 12 scans missed 52 s. Restore and verify **Ruzina s314** after each future cycle.
+One of 12 scans missed 52 s. Restore and verify **Ruzina s315** after each future cycle.
 See [board return policy](MIGRATION.md) before any COM3 trial.
 
 ## Read first
