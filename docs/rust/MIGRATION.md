@@ -1,9 +1,9 @@
 # Native Rust migration
 
-**Next step, 2026-12-20.** [S451](S451-GRID.md) found the reference
-tempo outside the initial refinement window on 46 of 50 triple-meter clips.
-S452 should compare raw and weighted lag winners on the host with 4/4
-and full-song controls. Preserve S341 and native beat-only delivery.
+**Next step, 2026-12-20.** [S452](S452-PRIOR.md) rejected removing the
+tempo prior. S453 should measure how often three distinct weighted peaks
+cover the reference on the existing S451 traces before building a selector.
+Preserve S341 and native beat-only delivery.
 Keep the [S449](S449-ANCHORS.md) phase investigation closed.
 [S447](S447-USB.md) verified all four USB combinations.
 Keep [S445F](S445F-FOUR-BOOTS.md) as the WAV performance control.
