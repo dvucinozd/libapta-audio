@@ -1,12 +1,13 @@
 # Native Rust migration
 
-**Next step, 2026-12-20.** [S450](S450-METER.md) separated numerator
-and downbeat evidence. S451 should diagnose missing grids on 3/4
-drum controls and exposed clips before any publication change.
-Preserve S341 and native beat-only delivery. Keep the [S449](S449-ANCHORS.md)
-phase investigation closed. [S447](S447-USB.md) verified all four USB
-combinations. Keep [S445F](S445F-FOUR-BOOTS.md) as the WAV performance
-control. The repeated 52 s gate remains open.
+**Next step, 2026-12-20.** [S451](S451-GRID.md) found the reference
+tempo outside the initial refinement window on 46 of 50 triple-meter clips.
+S452 should compare raw and weighted lag winners on the host with 4/4
+and full-song controls. Preserve S341 and native beat-only delivery.
+Keep the [S449](S449-ANCHORS.md) phase investigation closed.
+[S447](S447-USB.md) verified all four USB combinations.
+Keep [S445F](S445F-FOUR-BOOTS.md) as the WAV performance control.
+The repeated 52 s gate remains open.
 
 **APTA board policy, effective after S447 (2026-12-19).** Restore and verify
 Ruzina **s314** after every future JC1060 COM3 trial. The last live check

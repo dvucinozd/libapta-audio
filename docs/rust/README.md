@@ -1,6 +1,6 @@
 # Native Rust documentation
 
-Current handoff (2026-12-20) — [S450 meter audit and S451 next step](S450-METER.md).
+Current handoff (2026-12-20) — [S451 grid losses and S452 next step](S451-GRID.md).
 The JC1060P470C_I_W_Y has P4 v1.3. The earlier v3.2-minimum
 [native target package](PRODUCT-BOARD-ARRIVAL-20261031.md) remains
 incompatible with this unit. Current WAV work uses the Rust core on
