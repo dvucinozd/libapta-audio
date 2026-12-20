@@ -1,8 +1,8 @@
 # Native Rust migration
 
-**Next step, 2026-12-20.** [S462](S462-DJ.md) gained one internal phase
-comparison across 57 DJ tracks. S463 should measure beat advance against
-S373 individual beat annotations. S459 alignment stays open.
+**Next step, 2026-12-20.** [S463](S463-ADVANCE.md) improved beat advance
+on 34 variable-tempo recordings. Retain the diagnostic for future work.
+Proceed with the native MP3 decoder bridge in ruzina-apta. S459 stays open.
 Preserve S341 and native beat-only delivery.
 Keep the [S449](S449-ANCHORS.md) phase investigation closed.
 [S447](S447-USB.md) verified all four USB combinations.

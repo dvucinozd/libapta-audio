@@ -1,0 +1,50 @@
+{
+  "coverage": {
+    "missing": 18,
+    "total": 2456
+  },
+  "decision": "investigate",
+  "far": {
+    "baseline": {
+      "large": 20,
+      "median": 0.6391858237547794
+    },
+    "count": 21,
+    "gains": 18,
+    "integral": {
+      "large": 3,
+      "median": 0.27056970990403784
+    },
+    "losses": 1
+  },
+  "near": {
+    "baseline": {
+      "large": 3,
+      "median": 0.0496878808290937
+    },
+    "count": 2417,
+    "gains": 3,
+    "integral": {
+      "large": 2,
+      "median": 0.028919800243308202
+    },
+    "losses": 2
+  },
+  "overall": {
+    "baseline": {
+      "large": 23,
+      "median": 0.05018321583162866
+    },
+    "count": 2438,
+    "gains": 21,
+    "integral": {
+      "large": 5,
+      "median": 0.029254696966967586
+    },
+    "losses": 3
+  },
+  "tracks": {
+    "better": 34,
+    "eligible": 34
+  }
+}
