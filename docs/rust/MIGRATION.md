@@ -1,8 +1,8 @@
 # Native Rust migration
 
-**Next step, 2026-12-20.** [S454](S454-PULSE.md) found 16 steady triple
-misses with no consistent bar or octave error. S455 should compare local
-peaks before and after weighting with steady 4/4 and covered controls.
+**Next step, 2026-12-20.** [S455](S455-LOCATIONS.md) found raw reference
+peaks on 13 of 16 steady triple misses. S456 should rank raw peak locations
+by weighted score with the original winner retained and two extra windows.
 Preserve S341 and native beat-only delivery.
 Keep the [S449](S449-ANCHORS.md) phase investigation closed.
 [S447](S447-USB.md) verified all four USB combinations.

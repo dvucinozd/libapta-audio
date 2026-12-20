@@ -1,0 +1,78 @@
+{
+  "direction": "locations",
+  "excluded": {
+    "unknown": 25,
+    "unsupported_3": 24,
+    "unsupported_4": 128
+  },
+  "groups": {
+    "3": {
+      "both": 10,
+      "count": 26,
+      "displaced": 7,
+      "missed": 16,
+      "neither": 3,
+      "raw_only": 13,
+      "raw_winner": 5,
+      "raw_winner_on_miss": 4,
+      "suppressed": 6
+    },
+    "4": {
+      "both": 427,
+      "count": 537,
+      "displaced": 31,
+      "missed": 107,
+      "neither": 16,
+      "raw_only": 91,
+      "raw_winner": 222,
+      "raw_winner_on_miss": 30,
+      "suppressed": 60,
+      "weighted_only": 3
+    }
+  },
+  "sources": {
+    "Ballroom_3": {
+      "both": 2,
+      "count": 9,
+      "displaced": 3,
+      "missed": 7,
+      "neither": 2,
+      "raw_only": 5,
+      "raw_winner": 0,
+      "raw_winner_on_miss": 0,
+      "suppressed": 2
+    },
+    "Ballroom_4": {
+      "both": 16,
+      "count": 17,
+      "missed": 1,
+      "raw_only": 1,
+      "raw_winner": 7,
+      "raw_winner_on_miss": 1,
+      "suppressed": 1
+    },
+    "GTZAN_3": {
+      "both": 8,
+      "count": 17,
+      "displaced": 4,
+      "missed": 9,
+      "neither": 1,
+      "raw_only": 8,
+      "raw_winner": 5,
+      "raw_winner_on_miss": 4,
+      "suppressed": 4
+    },
+    "GTZAN_4": {
+      "both": 411,
+      "count": 520,
+      "displaced": 31,
+      "missed": 106,
+      "neither": 16,
+      "raw_only": 90,
+      "raw_winner": 215,
+      "raw_winner_on_miss": 29,
+      "suppressed": 59,
+      "weighted_only": 3
+    }
+  }
+}

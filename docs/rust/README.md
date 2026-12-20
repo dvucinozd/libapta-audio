@@ -1,6 +1,6 @@
 # Native Rust documentation
 
-Current handoff (2026-12-20) — [S454 timing audit and S455 next step](S454-PULSE.md).
+Current handoff (2026-12-20) — [S455 peak locations and S456 next step](S455-LOCATIONS.md).
 The JC1060P470C_I_W_Y has P4 v1.3. The earlier v3.2-minimum
 [native target package](PRODUCT-BOARD-ARRIVAL-20261031.md) remains
 incompatible with this unit. Current WAV work uses the Rust core on
