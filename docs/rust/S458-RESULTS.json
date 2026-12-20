@@ -1,0 +1,36 @@
+{
+  "charts": {
+    "3": 2,
+    "4": 263,
+    "mixed_or_other": 20
+  },
+  "distinct_artist_tags": 255,
+  "distinct_pcm": 283,
+  "eligible": {
+    "3": 2,
+    "4": 212
+  },
+  "live_positions": {
+    "4": 35
+  },
+  "overlap_s446": 0,
+  "pcm": 283,
+  "proxy": {
+    "3": {
+      "agrees": 0,
+      "count": 2,
+      "grid": 1,
+      "meter": 0,
+      "other": 2,
+      "parity": 2
+    },
+    "4": {
+      "agrees": 0,
+      "count": 2,
+      "grid": 0,
+      "meter": 0,
+      "missing": 2,
+      "parity": 1
+    }
+  }
+}

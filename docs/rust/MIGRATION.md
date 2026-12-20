@@ -1,8 +1,8 @@
 # Native Rust migration
 
-**Next step, 2026-12-20.** [S457](S457-HALVES.md) closed half-clip
-persistence for tempo ranking. S458 should inventory annotated full-length
-3/4 development recordings and comparable 4/4 controls before further DSP work.
+**Next step, 2026-12-20.** [S458](S458-INVENTORY.md) found two chart
+proxies and two separate Harmonix 3/4 label candidates. S459 should bind
+authorized matching audio to event labels before whole-song scoring.
 Preserve S341 and native beat-only delivery.
 Keep the [S449](S449-ANCHORS.md) phase investigation closed.
 [S447](S447-USB.md) verified all four USB combinations.
