@@ -1,0 +1,137 @@
+{
+  "control": {
+    "all_pairs": {
+      "gains": 0,
+      "integrated": {
+        "half": 6,
+        "median_ms": 21.349,
+        "within50": 277
+      },
+      "losses": 0,
+      "mid": {
+        "half": 6,
+        "median_ms": 21.349,
+        "within50": 277
+      },
+      "pairs": 283
+    },
+    "ambiguous": {
+      "gains": 0,
+      "integrated": {
+        "half": 4,
+        "median_ms": 21.349,
+        "within50": 20
+      },
+      "losses": 0,
+      "mid": {
+        "half": 4,
+        "median_ms": 21.349,
+        "within50": 20
+      },
+      "pairs": 24
+    },
+    "clear": {
+      "gains": 0,
+      "integrated": {
+        "half": 2,
+        "median_ms": 21.349,
+        "within50": 257
+      },
+      "losses": 0,
+      "mid": {
+        "half": 2,
+        "median_ms": 21.349,
+        "within50": 257
+      },
+      "pairs": 259
+    },
+    "counts": {
+      "adjacent_checks": 289,
+      "tracks_net_loss": 0
+    },
+    "strong_throughout": {
+      "gains": 0,
+      "integrated": {
+        "half": 6,
+        "median_ms": 21.349,
+        "within50": 277
+      },
+      "losses": 0,
+      "mid": {
+        "half": 6,
+        "median_ms": 21.349,
+        "within50": 277
+      },
+      "pairs": 283
+    }
+  },
+  "decision": "investigate",
+  "supplied": {
+    "all_pairs": {
+      "gains": 6,
+      "integrated": {
+        "half": 8,
+        "median_ms": 42.158,
+        "within50": 49
+      },
+      "losses": 1,
+      "mid": {
+        "half": 8,
+        "median_ms": 45.598,
+        "within50": 44
+      },
+      "pairs": 86
+    },
+    "ambiguous": {
+      "gains": 2,
+      "integrated": {
+        "half": 4,
+        "median_ms": 42.531,
+        "within50": 26
+      },
+      "losses": 1,
+      "mid": {
+        "half": 4,
+        "median_ms": 45.598,
+        "within50": 25
+      },
+      "pairs": 48
+    },
+    "clear": {
+      "gains": 4,
+      "integrated": {
+        "half": 4,
+        "median_ms": 41.352,
+        "within50": 23
+      },
+      "losses": 0,
+      "mid": {
+        "half": 4,
+        "median_ms": 48.295,
+        "within50": 19
+      },
+      "pairs": 38
+    },
+    "counts": {
+      "adjacent_checks": 102,
+      "missing_inside": 2,
+      "tracks_net_loss": 0,
+      "unsupported_endpoint": 58
+    },
+    "strong_throughout": {
+      "gains": 6,
+      "integrated": {
+        "half": 1,
+        "median_ms": 30.806,
+        "within50": 46
+      },
+      "losses": 1,
+      "mid": {
+        "half": 1,
+        "median_ms": 38.119,
+        "within50": 41
+      },
+      "pairs": 70
+    }
+  }
+}
