@@ -36,8 +36,7 @@ def controls(target, pool):
                    and errors(r)[0] <= .1 and errors(r)[1] <= .2], key=errors)
 
 
-def timing(env, times, duration):
-    offsets = []
+def thirds(env, times, duration):
     x = np.pad(np.asarray(env, dtype=float), 500)
     for i in range(3):
         start, end = [round(duration*100*j/3) for j in (i, i+1)]
@@ -45,7 +44,8 @@ def timing(env, times, duration):
         ticks = np.rint(np.asarray(times)*100-2).astype(int)
         y[ticks[(ticks >= start) & (ticks < end)]-start] = 1
         if y.sum() < 16:
-            return 'short'
+            yield None
+            continue
         y -= y.mean()
         part = x[start:end+1000]
         if len(part) < len(y)+1000:
@@ -56,11 +56,21 @@ def timing(env, times, duration):
         scale = np.linalg.norm(y)*np.sqrt(np.maximum(0, squares-sums*sums/n))
         corr = np.correlate(part, y, 'valid')/np.maximum(scale, 1e-10)
         peak = int(corr.argmax())
-        if corr[peak] < .10:
+        margin = corr[peak]-max(corr[abs(np.arange(len(corr))-peak) > 5])
+        yield peak-500, float(corr[peak]), float(margin)
+
+
+def timing(env, times, duration):
+    offsets = []
+    for part in thirds(env, times, duration):
+        if part is None:
+            return 'short'
+        offset, peak, margin = part
+        if peak < .10:
             return 'weak'
-        if corr[peak]-max(corr[abs(np.arange(len(corr))-peak) > 5]) < .02:
+        if margin < .02:
             return 'ambiguous'
-        offsets.append(peak-500)
+        offsets.append(offset)
     return 'consistent' if max(offsets)-min(offsets) <= 3 else 'inconsistent'
 
 
