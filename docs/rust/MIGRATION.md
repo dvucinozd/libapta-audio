@@ -1,8 +1,8 @@
 # Native Rust migration
 
-**Next step, 2026-12-20.** [S452](S452-PRIOR.md) rejected removing the
-tempo prior. S453 should measure how often three distinct weighted peaks
-cover the reference on the existing S451 traces before building a selector.
+**Next step, 2026-12-20.** [S453](S453-PEAKS.md) closed the three-peak
+shortlist. S454 should audit reference timing and pulse multiples on the
+35 triple clips missing every weighted peak, with 4/4 controls.
 Preserve S341 and native beat-only delivery.
 Keep the [S449](S449-ANCHORS.md) phase investigation closed.
 [S447](S447-USB.md) verified all four USB combinations.

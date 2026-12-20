@@ -1,0 +1,67 @@
+{
+  "decision": "stop",
+  "excluded": {
+    "alignment": 1,
+    "unknown_meter": 25
+  },
+  "groups": {
+    "clips_3": {
+      "any_peak": 15,
+      "count": 50,
+      "covered": 7,
+      "double_miss": 37,
+      "double_recovered": 1,
+      "full": 30,
+      "lost": 0,
+      "miss": 43,
+      "original": 4,
+      "rank_1": 4,
+      "rank_2": 2,
+      "rank_3": 1,
+      "unavailable": 0
+    },
+    "clips_4": {
+      "any_peak": 485,
+      "count": 665,
+      "covered": 439,
+      "double_miss": 215,
+      "double_recovered": 56,
+      "full": 556,
+      "lost": 0,
+      "miss": 226,
+      "original": 356,
+      "rank_1": 356,
+      "rank_2": 48,
+      "rank_3": 35,
+      "unavailable": 0
+    },
+    "drums_3": {
+      "any_peak": 4,
+      "count": 4,
+      "covered": 3,
+      "double_miss": 2,
+      "double_recovered": 1,
+      "full": 4,
+      "lost": 0,
+      "miss": 1,
+      "original": 2,
+      "rank_1": 2,
+      "rank_3": 1,
+      "unavailable": 0
+    },
+    "drums_4": {
+      "any_peak": 11,
+      "count": 11,
+      "covered": 11,
+      "double_miss": 1,
+      "double_recovered": 1,
+      "full": 11,
+      "lost": 0,
+      "original": 8,
+      "rank_1": 8,
+      "rank_2": 2,
+      "rank_3": 1,
+      "unavailable": 0
+    }
+  }
+}
