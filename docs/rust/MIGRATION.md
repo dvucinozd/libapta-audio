@@ -1,8 +1,8 @@
 # Native Rust migration
 
-**Next step, 2026-12-20.** [S453](S453-PEAKS.md) closed the three-peak
-shortlist. S454 should audit reference timing and pulse multiples on the
-35 triple clips missing every weighted peak, with 4/4 controls.
+**Next step, 2026-12-20.** [S454](S454-PULSE.md) found 16 steady triple
+misses with no consistent bar or octave error. S455 should compare local
+peaks before and after weighting with steady 4/4 and covered controls.
 Preserve S341 and native beat-only delivery.
 Keep the [S449](S449-ANCHORS.md) phase investigation closed.
 [S447](S447-USB.md) verified all four USB combinations.
