@@ -3,13 +3,16 @@
 **Next step, 2026-12-20.** [S463](S463-ADVANCE.md) improved beat advance
 on 34 variable-tempo recordings. Retain the diagnostic for future work.
 [S464 native MP3 reader](https://github.com/dvucinozd/ruzina-apta/blob/c42856e2b0080f5787cafbf20d48d2674d135bf2/docs/reviews/2026-12-20-apta-mp3.md)
-matched playback PCM through the WAV path on eight host inputs. The
-stopped-deck owner and P4 timing remain untested. S459 stays open.
+matched playback PCM through the WAV path on eight host inputs. S459 stays open.
 [S465](S465-RATE.md) traced S365 04 to an interaction between the
 refined period and the discrete phase maximum.
 [S466](S466-RECOVERY.md) rejected interpolation after no target recovery
-and one additional wrong DJ grid. S467 should connect S464 to a bounded
-stopped-deck media owner adapter with host cancellation and stale I/O tests.
+and one additional wrong DJ grid.
+[S467 MP3 owner](https://github.com/dvucinozd/ruzina-apta/blob/72b11e05704e005ca9700f74b724909924b87ef9/docs/reviews/2026-12-20-apta-mp3-owner.md)
+connects the opt-in stopped-deck reader. Six real MP3s matched playback
+PCM on the host. RISC-V Rust library built. MP3 prefix preview remains open.
+S468 should build and verify the full ESP-IDF image, check linked stack
+frames and prepare isolated MP3 USB controls before physical measurements.
 Preserve S341 and native beat-only delivery.
 Keep the [S449](S449-ANCHORS.md) phase investigation closed.
 [S447](S447-USB.md) verified all four USB combinations.
