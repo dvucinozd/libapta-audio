@@ -1,6 +1,6 @@
 # Native Rust migration
 
-**Next step, 2026-12-20.** [S463](S463-ADVANCE.md) improved beat advance
+**Next step, 2026-12-21.** [S463](S463-ADVANCE.md) improved beat advance
 on 34 variable-tempo recordings. Retain the diagnostic for future work.
 [S464 native MP3 reader](https://github.com/dvucinozd/ruzina-apta/blob/c42856e2b0080f5787cafbf20d48d2674d135bf2/docs/reviews/2026-12-20-apta-mp3.md)
 matched playback PCM through the WAV path on eight host inputs. S459 stays open.
@@ -25,11 +25,17 @@ PLAY during a live index read released the job in 3.622 ms. The host
 preserved all seek anchors and durations across 512/2048/4096 byte
 windows on four files. The board returned to s315.
 
-**S470** should compare 4096-byte playback index reads against S469
-on the stopped deck under MP3 analysis. Check short reads and seeks
-before COM3. Measure index and UAC waits separately. Retest both modes,
-cancellation, 01 grid hashes, 02 BPM only, 03 overview, 04 import and
-audio counters. Keep the 60 s cap and playback priority.
+[S470 MP3 seek index](https://github.com/dvucinozd/ruzina-apta/blob/9445cd9d287ef8c2025bd85418bd08de1bded773/docs/reviews/2026-12-21-apta-mp3-index.md)
+met 60 s for 01–03 with deck 2 idle on two boots. With playback, 01
+finished in 38.14–39.56 s and 02/03 still expired. All seven PLAY
+releases met 50 ms. Five packet errors before playback on boot one
+were absent on boot two. Both runs restored s315.
+
+**S471** should separate per-deck UAC waits from audio decode and
+other producer work. Test more steps per MP3 turn after indexing with
+the same 16 ms budget, 250 ms audio reserve and per-step checks.
+Repeat both startup sequences, 01–04 outcomes, PLAY and audio checks.
+Keep the 60 s cap and playback priority.
 Preserve S341 and native beat-only delivery.
 Keep the [S449](S449-ANCHORS.md) phase investigation closed.
 [S447](S447-USB.md) verified all four USB combinations.
