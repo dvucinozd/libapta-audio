@@ -1,6 +1,7 @@
 # Native Rust documentation
 
-Current handoff (2026-12-20) — [S463 beat advance and native MP3 next step](S463-ADVANCE.md).
+Current handoff (2026-12-20) — [S464 host MP3 reader](https://github.com/dvucinozd/ruzina-apta/blob/c42856e2b0080f5787cafbf20d48d2674d135bf2/docs/reviews/2026-12-20-apta-mp3.md)
+and [S463 beat advance](S463-ADVANCE.md). See [next step](MIGRATION.md).
 The JC1060P470C_I_W_Y has P4 v1.3. The earlier v3.2-minimum
 [native target package](PRODUCT-BOARD-ARRIVAL-20261031.md) remains
 incompatible with this unit. Current WAV work uses the Rust core on
