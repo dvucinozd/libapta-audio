@@ -38,21 +38,27 @@ def earlier(base):
     return seen, history['binaries']
 
 
-def capture(base, z, tmp):
+def distributed(z):
+    names = sorted(n for n in z.namelist() if n.startswith(PREFIX) and n.endswith('.wav'))
+    require(len(names) == len(set(names)) == 48, 'distributed audio')
+    for name in names:
+        yield Path(name).stem, z.read(name)
+
+
+def capture(base, files, tmp, expected, swd=False):
     verify(base)
     seen, digests = earlier(base)
     host = base/'s446-20261219/host'
     for mode, digest in zip(('raw', 'published'), digests, strict=True):
         bound(host/mode, digest)
-    names = sorted(n for n in z.namelist() if n.startswith(PREFIX) and n.endswith('.wav'))
-    require(len(names) == len(set(names)) == 48, 'distributed audio')
     src, wav = tmp/'source.wav', tmp/'input.wav'
     rows = []
-    for name in names:
-        src.write_bytes(z.read(name))
+    for name, data in files:
+        src.write_bytes(data)
         with wave.open(str(src)) as f:
             frames, rate = f.getnframes(), f.getframerate()
-            require((f.getnchannels(), rate) == (1, 22050), 'source geometry')
+            if swd:
+                require((f.getnchannels(), rate) == (1, 22050), 'source geometry')
         if not 60*rate <= frames <= 600*rate:
             continue
         run(['ffmpeg', '-v', 'error', '-nostdin', '-y', '-threads', '1', '-i', src,
@@ -74,15 +80,15 @@ def capture(base, z, tmp):
         x = np.frombuffer(pcm, '<i2').reshape(-1, 2).mean(axis=1)
         rms = np.sqrt(np.mean(x[:n//480*480].reshape(-1, 480)**2, axis=1))
         onset = np.maximum(0, np.diff(np.log1p(rms), prepend=0))
-        rows.append(dict(name=Path(name).stem, pcm=digest, n=n, raw=raw, published=published,
+        rows.append(dict(name=name, pcm=digest, n=n, raw=raw, published=published,
                          wave=fingerprint, onset=onset.tolist()))
         print(len(rows), flush=True)
-    require(len(rows) == 46, 'duration coverage')
+    require(len(rows) == expected, 'duration coverage')
     return rows
 
 
 if __name__ == '__main__':
     with archive() as z, tempfile.TemporaryDirectory() as work:
-        result = capture(Path(sys.argv[1]), z, Path(work))
+        result = capture(Path(sys.argv[1]), distributed(z), Path(work), 46, swd=True)
     with Path('capture.json').open('x') as out:
         json.dump(result, out, allow_nan=False)
