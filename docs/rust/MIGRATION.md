@@ -1,8 +1,8 @@
 # Native Rust migration
 
-**Next step, 2026-12-20.** [S456](S456-RANK.md) rejected weighted ranking
-of raw peak locations. S457 should check whether reference peaks recur
-across time halves more often than higher-ranked alternatives.
+**Next step, 2026-12-20.** [S457](S457-HALVES.md) closed half-clip
+persistence for tempo ranking. S458 should inventory annotated full-length
+3/4 development recordings and comparable 4/4 controls before further DSP work.
 Preserve S341 and native beat-only delivery.
 Keep the [S449](S449-ANCHORS.md) phase investigation closed.
 [S447](S447-USB.md) verified all four USB combinations.

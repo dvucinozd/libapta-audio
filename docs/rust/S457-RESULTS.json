@@ -1,0 +1,122 @@
+{
+  "decision": "close",
+  "excluded": {
+    "unknown": 25,
+    "unsupported_3": 24,
+    "unsupported_4": 128
+  },
+  "groups": {
+    "3": {
+      "budget": {
+        "alone": 1,
+        "beats_one_or_more": 2,
+        "clips": 10,
+        "loss": 5,
+        "reference": 6,
+        "rival_1_loss": 3,
+        "rival_1_recurrent": 8,
+        "rival_1_tie": 6,
+        "rival_1_win": 1,
+        "rival_2_loss": 2,
+        "rival_2_recurrent": 6,
+        "rival_2_tie": 6,
+        "rival_2_win": 2,
+        "tie": 12,
+        "win": 3
+      },
+      "extra": {
+        "alone": 0,
+        "beats_one_or_more": 1,
+        "clips": 2,
+        "reference": 2,
+        "rival_1_recurrent": 1,
+        "rival_1_tie": 1,
+        "rival_1_win": 1,
+        "rival_2_recurrent": 2,
+        "rival_2_tie": 2,
+        "tie": 3,
+        "win": 1
+      },
+      "first": {
+        "alone": 0,
+        "beats_one_or_more": 3,
+        "clips": 3,
+        "reference": 3,
+        "rival_1_recurrent": 2,
+        "rival_1_tie": 2,
+        "rival_1_win": 1,
+        "rival_2_recurrent": 1,
+        "rival_2_tie": 1,
+        "rival_2_win": 2,
+        "tie": 3,
+        "win": 3
+      },
+      "other_miss": {
+        "clips": 9
+      },
+      "overlap": {
+        "clips": 2
+      }
+    },
+    "4": {
+      "budget": {
+        "alone": 9,
+        "beats_one_or_more": 36,
+        "clips": 75,
+        "loss": 21,
+        "reference": 58,
+        "rival_1_loss": 10,
+        "rival_1_recurrent": 50,
+        "rival_1_tie": 47,
+        "rival_1_win": 18,
+        "rival_2_loss": 11,
+        "rival_2_recurrent": 42,
+        "rival_2_tie": 37,
+        "rival_2_win": 27,
+        "tie": 84,
+        "win": 45
+      },
+      "extra": {
+        "alone": 1,
+        "beats_one_or_more": 12,
+        "clips": 72,
+        "loss": 12,
+        "reference": 65,
+        "rival_1_loss": 6,
+        "rival_1_recurrent": 69,
+        "rival_1_tie": 64,
+        "rival_1_win": 2,
+        "rival_2_loss": 6,
+        "rival_2_recurrent": 60,
+        "rival_2_tie": 55,
+        "rival_2_win": 11,
+        "tie": 119,
+        "win": 13
+      },
+      "first": {
+        "alone": 23,
+        "beats_one_or_more": 153,
+        "clips": 315,
+        "loss": 41,
+        "reference": 286,
+        "rival_1_loss": 23,
+        "rival_1_recurrent": 233,
+        "rival_1_tie": 216,
+        "rival_1_win": 76,
+        "rival_2_loss": 18,
+        "rival_2_recurrent": 204,
+        "rival_2_tie": 197,
+        "rival_2_win": 100,
+        "tie": 413,
+        "win": 176
+      },
+      "other_miss": {
+        "clips": 67
+      },
+      "overlap": {
+        "clips": 8
+      }
+    }
+  },
+  "unavailable_halves": 0
+}
