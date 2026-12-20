@@ -1,8 +1,8 @@
 # Native Rust migration
 
-**Next step, 2026-12-20.** [S458](S458-INVENTORY.md) found two chart
-proxies and two separate Harmonix 3/4 label candidates. S459 should bind
-authorized matching audio to event labels before whole-song scoring.
+**Next step, 2026-12-20.** [S459](S459-BINDING.md) remains incomplete.
+Neither Harmonix 3/4 recording was identified locally. Resume audio
+binding with authorized copies before S341 grading.
 Preserve S341 and native beat-only delivery.
 Keep the [S449](S449-ANCHORS.md) phase investigation closed.
 [S447](S447-USB.md) verified all four USB combinations.

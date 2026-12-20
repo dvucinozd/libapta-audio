@@ -1,6 +1,6 @@
 # Native Rust documentation
 
-Current handoff (2026-12-20) — [S458 inventory and S459 next step](S458-INVENTORY.md).
+Current handoff (2026-12-20) — [S459 audio binding and resume instructions](S459-BINDING.md).
 The JC1060P470C_I_W_Y has P4 v1.3. The earlier v3.2-minimum
 [native target package](PRODUCT-BOARD-ARRIVAL-20261031.md) remains
 incompatible with this unit. Current WAV work uses the Rust core on
