@@ -11,8 +11,17 @@ and one additional wrong DJ grid.
 [S467 MP3 owner](https://github.com/dvucinozd/ruzina-apta/blob/72b11e05704e005ca9700f74b724909924b87ef9/docs/reviews/2026-12-20-apta-mp3-owner.md)
 connects the opt-in stopped-deck reader. Six real MP3s matched playback
 PCM on the host. RISC-V Rust library built. MP3 prefix preview remains open.
-S468 should build and verify the full ESP-IDF image, check linked stack
-frames and prepare isolated MP3 USB controls before physical measurements.
+[S468 MP3 on COM3](https://github.com/dvucinozd/ruzina-apta/blob/481e3863ccf5c4e9907069ee87f2186f98f63ab3/docs/reviews/2026-12-20-apta-mp3-com3.md)
+matched 01's host hashes at 45.479 s while deck 2 played on the same
+stick. The grid was 94 ms early in the median against the MP3 DAT
+(see [S365](S365-PAIRS.md)). Tracks 02 and 03 failed at 60 s without
+native results. The imported control was preserved. PLAY released
+the job within 6.525 ms in two trials. In-flight read overlap remains open.
+Both trials returned to s315.
+
+**S469** should distinguish inner deadline expiry from decoder errors,
+profile MP3 work and time between turns with deck 2 idle and playing,
+then retest the same controls. Keep the 60 s cap and playback priority.
 Preserve S341 and native beat-only delivery.
 Keep the [S449](S449-ANCHORS.md) phase investigation closed.
 [S447](S447-USB.md) verified all four USB combinations.
