@@ -1,0 +1,528 @@
+{
+  "abstained": {
+    "ambiguous": {
+      "gains": 0,
+      "integrated": {
+        "half": 27,
+        "median_ms": 10.989,
+        "within50": 294
+      },
+      "losses": 0,
+      "mid": {
+        "half": 27,
+        "median_ms": 10.791,
+        "within50": 294
+      },
+      "pairs": 442
+    },
+    "clear": {
+      "gains": 1,
+      "integrated": {
+        "half": 0,
+        "median_ms": 3.745,
+        "within50": 151
+      },
+      "losses": 0,
+      "mid": {
+        "half": 0,
+        "median_ms": 4.28,
+        "within50": 150
+      },
+      "pairs": 163
+    },
+    "counts": {
+      "adjacent": 620,
+      "better": 1,
+      "candidates": 605,
+      "changed": 1,
+      "equal": 4,
+      "missing_windows": 0,
+      "tracks": 5,
+      "windows": 625
+    },
+    "overall": {
+      "gains": 1,
+      "integrated": {
+        "half": 27,
+        "median_ms": 10.714,
+        "within50": 445
+      },
+      "losses": 0,
+      "mid": {
+        "half": 27,
+        "median_ms": 10.714,
+        "within50": 444
+      },
+      "pairs": 605
+    },
+    "strong": {
+      "gains": 1,
+      "integrated": {
+        "half": 27,
+        "median_ms": 10.714,
+        "within50": 445
+      },
+      "losses": 0,
+      "mid": {
+        "half": 27,
+        "median_ms": 10.714,
+        "within50": 444
+      },
+      "pairs": 605
+    },
+    "weak_interior": {
+      "gains": 0,
+      "integrated": {
+        "half": 0,
+        "median_ms": null,
+        "within50": 0
+      },
+      "losses": 0,
+      "mid": {
+        "half": 0,
+        "median_ms": null,
+        "within50": 0
+      },
+      "pairs": 0
+    }
+  },
+  "all": {
+    "ambiguous": {
+      "gains": 0,
+      "integrated": {
+        "half": 348,
+        "median_ms": 21.321,
+        "within50": 1204
+      },
+      "losses": 0,
+      "mid": {
+        "half": 348,
+        "median_ms": 21.325,
+        "within50": 1204
+      },
+      "pairs": 1824
+    },
+    "clear": {
+      "gains": 1,
+      "integrated": {
+        "half": 111,
+        "median_ms": 5.348,
+        "within50": 4781
+      },
+      "losses": 0,
+      "mid": {
+        "half": 111,
+        "median_ms": 4.763,
+        "within50": 4780
+      },
+      "pairs": 4944
+    },
+    "counts": {
+      "adjacent": 6970,
+      "better": 1,
+      "candidates": 6928,
+      "changed": 1,
+      "equal": 56,
+      "missing_inside": 9,
+      "missing_windows": 32,
+      "tracks": 57,
+      "unsupported_endpoint": 151,
+      "windows": 7156
+    },
+    "overall": {
+      "gains": 1,
+      "integrated": {
+        "half": 459,
+        "median_ms": 10.604,
+        "within50": 5985
+      },
+      "losses": 0,
+      "mid": {
+        "half": 459,
+        "median_ms": 10.604,
+        "within50": 5984
+      },
+      "pairs": 6768
+    },
+    "strong": {
+      "gains": 1,
+      "integrated": {
+        "half": 457,
+        "median_ms": 10.604,
+        "within50": 5984
+      },
+      "losses": 0,
+      "mid": {
+        "half": 457,
+        "median_ms": 10.604,
+        "within50": 5983
+      },
+      "pairs": 6762
+    },
+    "weak_interior": {
+      "gains": 0,
+      "integrated": {
+        "half": 2,
+        "median_ms": 155.557,
+        "within50": 1
+      },
+      "losses": 0,
+      "mid": {
+        "half": 2,
+        "median_ms": 144.303,
+        "within50": 1
+      },
+      "pairs": 6
+    }
+  },
+  "bpm_only": {
+    "ambiguous": {
+      "gains": 0,
+      "integrated": {
+        "half": 54,
+        "median_ms": 21.349,
+        "within50": 206
+      },
+      "losses": 0,
+      "mid": {
+        "half": 54,
+        "median_ms": 21.349,
+        "within50": 206
+      },
+      "pairs": 260
+    },
+    "clear": {
+      "gains": 0,
+      "integrated": {
+        "half": 18,
+        "median_ms": 10.674,
+        "within50": 217
+      },
+      "losses": 0,
+      "mid": {
+        "half": 18,
+        "median_ms": 10.604,
+        "within50": 217
+      },
+      "pairs": 235
+    },
+    "counts": {
+      "adjacent": 507,
+      "candidates": 495,
+      "changed": 0,
+      "equal": 4,
+      "missing_windows": 0,
+      "tracks": 4,
+      "windows": 511
+    },
+    "overall": {
+      "gains": 0,
+      "integrated": {
+        "half": 72,
+        "median_ms": 21.09,
+        "within50": 423
+      },
+      "losses": 0,
+      "mid": {
+        "half": 72,
+        "median_ms": 21.09,
+        "within50": 423
+      },
+      "pairs": 495
+    },
+    "strong": {
+      "gains": 0,
+      "integrated": {
+        "half": 72,
+        "median_ms": 21.09,
+        "within50": 423
+      },
+      "losses": 0,
+      "mid": {
+        "half": 72,
+        "median_ms": 21.09,
+        "within50": 423
+      },
+      "pairs": 495
+    },
+    "weak_interior": {
+      "gains": 0,
+      "integrated": {
+        "half": 0,
+        "median_ms": null,
+        "within50": 0
+      },
+      "losses": 0,
+      "mid": {
+        "half": 0,
+        "median_ms": null,
+        "within50": 0
+      },
+      "pairs": 0
+    }
+  },
+  "decision": "investigate",
+  "failed": {
+    "ambiguous": {
+      "gains": 0,
+      "integrated": {
+        "half": 98,
+        "median_ms": 21.35,
+        "within50": 178
+      },
+      "losses": 0,
+      "mid": {
+        "half": 98,
+        "median_ms": 21.35,
+        "within50": 178
+      },
+      "pairs": 300
+    },
+    "clear": {
+      "gains": 0,
+      "integrated": {
+        "half": 17,
+        "median_ms": 21.325,
+        "within50": 337
+      },
+      "losses": 0,
+      "mid": {
+        "half": 17,
+        "median_ms": 21.325,
+        "within50": 337
+      },
+      "pairs": 357
+    },
+    "counts": {
+      "adjacent": 672,
+      "candidates": 677,
+      "changed": 0,
+      "equal": 5,
+      "missing_windows": 2,
+      "tracks": 5,
+      "unsupported_endpoint": 20,
+      "windows": 697
+    },
+    "overall": {
+      "gains": 0,
+      "integrated": {
+        "half": 115,
+        "median_ms": 21.325,
+        "within50": 515
+      },
+      "losses": 0,
+      "mid": {
+        "half": 115,
+        "median_ms": 21.325,
+        "within50": 515
+      },
+      "pairs": 657
+    },
+    "strong": {
+      "gains": 0,
+      "integrated": {
+        "half": 115,
+        "median_ms": 21.325,
+        "within50": 515
+      },
+      "losses": 0,
+      "mid": {
+        "half": 115,
+        "median_ms": 21.325,
+        "within50": 515
+      },
+      "pairs": 657
+    },
+    "weak_interior": {
+      "gains": 0,
+      "integrated": {
+        "half": 0,
+        "median_ms": null,
+        "within50": 0
+      },
+      "losses": 0,
+      "mid": {
+        "half": 0,
+        "median_ms": null,
+        "within50": 0
+      },
+      "pairs": 0
+    }
+  },
+  "nonpassing": {
+    "ambiguous": {
+      "gains": 0,
+      "integrated": {
+        "half": 179,
+        "median_ms": 21.325,
+        "within50": 678
+      },
+      "losses": 0,
+      "mid": {
+        "half": 179,
+        "median_ms": 21.329,
+        "within50": 678
+      },
+      "pairs": 1002
+    },
+    "clear": {
+      "gains": 1,
+      "integrated": {
+        "half": 35,
+        "median_ms": 12.821,
+        "within50": 705
+      },
+      "losses": 0,
+      "mid": {
+        "half": 35,
+        "median_ms": 15.831,
+        "within50": 704
+      },
+      "pairs": 755
+    },
+    "counts": {
+      "adjacent": 1799,
+      "better": 1,
+      "candidates": 1777,
+      "changed": 1,
+      "equal": 13,
+      "missing_windows": 2,
+      "tracks": 14,
+      "unsupported_endpoint": 20,
+      "windows": 1833
+    },
+    "overall": {
+      "gains": 1,
+      "integrated": {
+        "half": 214,
+        "median_ms": 21.09,
+        "within50": 1383
+      },
+      "losses": 0,
+      "mid": {
+        "half": 214,
+        "median_ms": 21.09,
+        "within50": 1382
+      },
+      "pairs": 1757
+    },
+    "strong": {
+      "gains": 1,
+      "integrated": {
+        "half": 214,
+        "median_ms": 21.09,
+        "within50": 1383
+      },
+      "losses": 0,
+      "mid": {
+        "half": 214,
+        "median_ms": 21.09,
+        "within50": 1382
+      },
+      "pairs": 1757
+    },
+    "weak_interior": {
+      "gains": 0,
+      "integrated": {
+        "half": 0,
+        "median_ms": null,
+        "within50": 0
+      },
+      "losses": 0,
+      "mid": {
+        "half": 0,
+        "median_ms": null,
+        "within50": 0
+      },
+      "pairs": 0
+    }
+  },
+  "passing": {
+    "ambiguous": {
+      "gains": 0,
+      "integrated": {
+        "half": 169,
+        "median_ms": 21.101,
+        "within50": 526
+      },
+      "losses": 0,
+      "mid": {
+        "half": 169,
+        "median_ms": 21.093,
+        "within50": 526
+      },
+      "pairs": 822
+    },
+    "clear": {
+      "gains": 0,
+      "integrated": {
+        "half": 76,
+        "median_ms": 0.0,
+        "within50": 4076
+      },
+      "losses": 0,
+      "mid": {
+        "half": 76,
+        "median_ms": 0.0,
+        "within50": 4076
+      },
+      "pairs": 4189
+    },
+    "counts": {
+      "adjacent": 5171,
+      "candidates": 5151,
+      "changed": 0,
+      "equal": 43,
+      "missing_inside": 9,
+      "missing_windows": 30,
+      "tracks": 43,
+      "unsupported_endpoint": 131,
+      "windows": 5323
+    },
+    "overall": {
+      "gains": 0,
+      "integrated": {
+        "half": 245,
+        "median_ms": 10.543,
+        "within50": 4602
+      },
+      "losses": 0,
+      "mid": {
+        "half": 245,
+        "median_ms": 10.543,
+        "within50": 4602
+      },
+      "pairs": 5011
+    },
+    "strong": {
+      "gains": 0,
+      "integrated": {
+        "half": 243,
+        "median_ms": 10.543,
+        "within50": 4601
+      },
+      "losses": 0,
+      "mid": {
+        "half": 243,
+        "median_ms": 10.543,
+        "within50": 4601
+      },
+      "pairs": 5005
+    },
+    "weak_interior": {
+      "gains": 0,
+      "integrated": {
+        "half": 2,
+        "median_ms": 155.557,
+        "within50": 1
+      },
+      "losses": 0,
+      "mid": {
+        "half": 2,
+        "median_ms": 144.303,
+        "within50": 1
+      },
+      "pairs": 6
+    }
+  }
+}

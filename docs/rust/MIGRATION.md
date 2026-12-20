@@ -1,8 +1,8 @@
 # Native Rust migration
 
-**Next step, 2026-12-20.** [S461](S461-PHASE.md) improved phase agreement
-on one of two supplied tracks. S462 should replay the fixed comparison
-on the remaining S446 DJ recordings. S459 alignment stays open.
+**Next step, 2026-12-20.** [S462](S462-DJ.md) gained one internal phase
+comparison across 57 DJ tracks. S463 should measure beat advance against
+S373 individual beat annotations. S459 alignment stays open.
 Preserve S341 and native beat-only delivery.
 Keep the [S449](S449-ANCHORS.md) phase investigation closed.
 [S447](S447-USB.md) verified all four USB combinations.
