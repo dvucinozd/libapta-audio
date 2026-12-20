@@ -1,6 +1,6 @@
 # Native Rust documentation
 
-Current handoff (2026-12-20) — [S459 supplied audio and S460 next step](S459-SUPPLIED.md).
+Current handoff (2026-12-20) — [S460 local pulse audit and S461 next step](S460-LOCAL.md).
 The JC1060P470C_I_W_Y has P4 v1.3. The earlier v3.2-minimum
 [native target package](PRODUCT-BOARD-ARRIVAL-20261031.md) remains
 incompatible with this unit. Current WAV work uses the Rust core on

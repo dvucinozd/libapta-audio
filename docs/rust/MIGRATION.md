@@ -1,8 +1,8 @@
 # Native Rust migration
 
-**Next step, 2026-12-20.** [S459 supplied audio](S459-SUPPLIED.md)
-reproduced two abstentions. Alignment and control pairing remain open.
-S460 should diagnose local tempo and phase support without reference labels.
+**Next step, 2026-12-20.** [S460](S460-LOCAL.md) found local pulse support
+but limited phase agreement. S461 should compare integrated tempo paths
+to midpoint phase estimates on gap-free pairs. S459 alignment stays open.
 Preserve S341 and native beat-only delivery.
 Keep the [S449](S449-ANCHORS.md) phase investigation closed.
 [S447](S447-USB.md) verified all four USB combinations.
