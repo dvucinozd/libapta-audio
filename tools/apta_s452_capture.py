@@ -41,7 +41,7 @@ def maxima(lines):
 def inputs(base, audio, tmp):
     for group, row, wav in sources(base, tmp):
         yield group, row['pcm'], row['raw'], wav
-    wav = tmp/'song.wav'
+    wav = tmp/'input.wav'
     for group, pcm, raw in songs(base, audio, wav):
         yield group, pcm, raw, wav
 

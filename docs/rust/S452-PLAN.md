@@ -24,3 +24,8 @@ S382 child timeouts. Synthetic checks before capture, commit clean source
 before measurement. Integrity or resource failure invalidates the run.
 Allow only documented technical repair and fresh output. Repeat scoring
 with identical digest. Keep inputs and individual traces private.
+
+Technical restart before grading. The first DJ input used song.wav,
+changing the track header. Restoring S446 input.wav reproduced exact
+stdout on that file. Repeat all inputs in a new directory with identical
+checks. No winners file was written and no reference grades were opened.
