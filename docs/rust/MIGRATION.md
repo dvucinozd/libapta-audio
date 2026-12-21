@@ -53,10 +53,14 @@ S474b reached 399.02 s idle and 232.78 s playing on the 600 s control
 before expiry. Full seek coverage arrived later and 03 was slower.
 Completed results matched S472. Both boots restored signed s316.
 
-**S475** should compare partial-index seek latency and PCM correctness
-against S472 inside and beyond coverage at equal elapsed positions.
-Start on host, check PLAY, cancellation and reload before COM3. Recheck
-untagged 03. Keep reuse experimental and preserve the 60 s cap.
+[S475](https://github.com/dvucinozd/ruzina-apta/blob/e8aaac5da3f498c35fc01a287ae231ecd9e3945e/docs/reviews/2026-12-21-apta-partial-seek.md) reproduced exact PCM in all 54 host seeks. Partial CBR indexes
+forced linear decoding even inside coverage. On 05 at 598 s, logical
+reads rose from 15 to 46,641. PLAY cancellation and reload checks passed
+on host. No P4 trial. Live s316 remained in ota_0.
+
+**S476** should test exact seeks inside a verified CBR prefix and
+interruptible on-demand indexing beyond it on host. Keep reuse opt-in,
+preserve the 60 s cap and recheck untagged 03 separately.
 Preserve S341 and native beat-only delivery.
 Keep the [S449](S449-ANCHORS.md) phase investigation closed.
 [S447](S447-USB.md) verified all four USB combinations.
