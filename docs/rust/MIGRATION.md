@@ -105,11 +105,15 @@ with playback. All five host PCM checks and 14 PLAY trials passed,
 worst 13.981 ms. One startup detach recovered before loads. No new
 audio faults during measurement. Signed s316 restored and verified.
 
-**S484** should separate MP3 PCM consumption from decoder ownership on
-host and test direct typed frames without S16 repacking. Require exact
-PCM and outputs on all five inputs plus mono/stereo fixtures, ordered
-blocks, bounded memory and cancellation. Keep WAV unchanged. Measure
-before adding worker overlap. Decoder throughput remains an open limit.
+[S484](https://github.com/dvucinozd/ruzina-apta/blob/7bbc098caed7a6117ef21776e30df090f6fcd1b9/docs/reviews/2026-12-21-apta-direct-pcm.md) isolated MP3 PCM consumption
+and removed S16 repacking with libapta 207cf0d. All five exports and a
+mono MP3 matched playback PCM and WAV analysis. Synthetic stereo feed
+time fell 48.57–50.63% on host. RISC-V Rust library built. No device
+trial. Ruzina s316 verified unchanged.
+
+**S485** should replay S483 on COM3 with S484 before worker changes.
+Compare event 238 per frame, 05 coverage idle and playing, 01–03 outputs,
+imported 04, memory, PLAY and audio faults. Decoder throughput remains open.
 Retain audio priority, 32 KiB demand ranges, 24 MiB cap, cancellation
 and Ruzina s316 recovery.
 Keep prefix seek opt-in. The 60 s MP3 analysis goal remains open.
