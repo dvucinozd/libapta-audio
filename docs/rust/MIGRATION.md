@@ -63,10 +63,16 @@ interruptible index extension. The 598 s jump on playing 05 fell from
 1042.445 to 2.013 ms in memory but still requests about 14.34 MB.
 Live s316 was verified unchanged. No board trial.
 
-**S477** should measure actual P4 seek latency on 02 and 05 with 03 as
-control. Check competing playback, PLAY, reload and audio health.
-Restore and verify Ruzina s316 after each trial. Keep reuse and prefix
-seek opt-in. The MP3 analysis deadline of 60 s remains open.
+[S477](https://github.com/dvucinozd/ruzina-apta/blob/7c297cdc63778c7e7fb1726a77380104aca6986d/docs/reviews/2026-12-21-apta-p4-seek.md) measured 18.749 and 45.481 s on P4 for uncovered 02/05
+jumps with playback. A new load waited for the old seek. PLAY drained
+analysis within 6.935 ms. One pre-load packet error, none added during
+measurement. Both boots restored signed s316 ota_0. Keep reuse and
+prefix seeking opt-in. The 60 s MP3 analysis deadline remains open.
+
+**S478** should test superseding loads at the USB owner boundary,
+validate permit and lease before replacing, cancel stale seeks exactly
+once and prevent old PCM delivery. Compare pausing native work during
+demand indexing. Check on host before P4 and always restore s316.
 Preserve S341 and native beat-only delivery.
 Keep the [S449](S449-ANCHORS.md) phase investigation closed.
 [S447](S447-USB.md) verified all four USB combinations.
