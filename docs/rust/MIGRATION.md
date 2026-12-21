@@ -85,8 +85,16 @@ Gaps between ranges accounted for 42.66/44.49%, physical driver service
 drained within 3.079 ms with read overlap on 05. One pre-load packet
 error, none added during measurement. Signed s316 restored.
 
-**S481** should separate decoder gap waits, peer deck service and other
-owner work before changing scheduling. Retain audio priority, exact PCM,
+[S481](https://github.com/dvucinozd/ruzina-apta/blob/f05859edd443bca6f5fb36dd3b650186c9cfb7f7/docs/reviews/2026-12-21-apta-turn-gaps.md) measured
+2.922/8.707 s to first block for the distant 02/05 jumps. Audio window
+waits took 51–53% of gaps and peer polls outside waits took 38–41%.
+All six positions and both replacements passed. PLAY drained within
+5.583 ms. Five packet errors before first load, none added under test.
+Signed Ruzina s316 restored and verified on COM3 and Web Remote.
+
+**S482** should test separating blocking demand I/O from guarded index
+work on the seeking deck. Compare repeated jumps with S481 and reject
+audio regressions or no repeatable gain. Retain audio priority, exact PCM,
 32 KiB demand ranges, 24 MiB cap, cancellation and Ruzina s316 recovery.
 Keep prefix seek opt-in. The 60 s MP3 analysis goal remains open.
 Preserve S341 and native beat-only delivery.
