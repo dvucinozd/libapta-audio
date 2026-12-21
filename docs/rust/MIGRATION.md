@@ -1,6 +1,6 @@
 # Native Rust migration
 
-**Next step, 2026-12-21.** [S463](S463-ADVANCE.md) improved beat advance
+**Next step, 2026-12-22.** [S463](S463-ADVANCE.md) improved beat advance
 on 34 variable-tempo recordings. Retain the diagnostic for future work.
 [S464 native MP3 reader](https://github.com/dvucinozd/ruzina-apta/blob/c42856e2b0080f5787cafbf20d48d2674d135bf2/docs/reviews/2026-12-20-apta-mp3.md)
 matched playback PCM through the WAV path on eight host inputs. S459 stays open.
@@ -161,9 +161,16 @@ blocks took 24.3% longer than serial on 05 and slowed every control.
 Stop queue experiments. Web Remote verified s316 in ota_0 throughout
 the handoff checks. No device change.
 
-**S493** should audit saved S490 traces and source against S488 CPU
-accounting for 05. Separate decoder, playback service and waits where
-measured. Quantify avoidable work before another optimization.
+[S493](https://github.com/dvucinozd/ruzina-apta/blob/b973acb4d70c3169f2ce3fff06438514d137f18e/docs/reviews/2026-12-22-apta-mp3-cost.md) reconciled four archived COM3 captures for 05.
+On S490 serial decoder and ingestion took 117.55 ms per second of
+audio before reads or playback. Deck 2 UAC gap 5.665 s is already
+inside producer service 15.007 s. Only S488 has CPU attribution.
+No device changes. Web Remote confirmed Ruzina s316 in ota_0.
+
+**S494** should check host feature compatibility and measure CPU with
+S490 IRAM and preview on 05 idle and with 04 playing. Compare probe
+overhead against clean S490 and preserve exact PCM, preview, PLAY
+under 50 ms, audio safety and verified return to Ruzina s316.
 S490 remains the device control. The 600 s in 60 s goal and
 provisional MP3 BPM remain open.
 Retain audio priority, 32 KiB demand ranges, 24 MiB cap, cancellation
