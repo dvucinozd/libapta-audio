@@ -156,11 +156,16 @@ The four-block FIFO took 2.02–2.29 times serial time. Full and empty
 cancellation passed 100 repeats. Reject per-block transfer. No device
 change. Ruzina s316 verified on ota_0.
 
-**S492** should compare two reusable four-block batches with serial
-and S491 on host only. Keep exact outputs and cancellation at each
-block, test partial batches and EOF. Stop queue work unless 05 beats
-serial without control regressions. S490 remains the device control.
-Provisional MP3 BPM remains open.
+[S492](https://github.com/dvucinozd/ruzina-apta/blob/54467c212065b116f0255e71ccb1e56ee70f0501/docs/reviews/2026-12-21-apta-batch.md) matched all six host inputs. Two reusable slots of four
+blocks took 24.3% longer than serial on 05 and slowed every control.
+Stop queue experiments. Web Remote verified s316 in ota_0 throughout
+the handoff checks. No device change.
+
+**S493** should audit saved S490 traces and source against S488 CPU
+accounting for 05. Separate decoder, playback service and waits where
+measured. Quantify avoidable work before another optimization.
+S490 remains the device control. The 600 s in 60 s goal and
+provisional MP3 BPM remain open.
 Retain audio priority, 32 KiB demand ranges, 24 MiB cap, cancellation
 and Ruzina s316 recovery.
 Keep prefix seek opt-in. The 60 s MP3 analysis goal remains open.
