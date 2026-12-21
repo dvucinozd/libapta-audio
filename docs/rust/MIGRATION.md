@@ -74,10 +74,15 @@ native work during demand reads reduced 02/05 jumps to 3.905/11.160 s.
 PLAY drained within 0.835 ms without observed read overlap. Four pre-load
 packet errors, none added during measurement. Signed s316 restored.
 
-**S479** should compare 4, 16 and 32 KiB demand reads in the existing buffer
-on host. Preserve the 24 MiB cap, exact PCM, audio reserve and cancellation
-between reads. Verify the best candidate on P4 and restore Ruzina s316.
-Keep prefix seek opt-in. The 60 s MP3 analysis goal remains open.
+[S479](https://github.com/dvucinozd/ruzina-apta/blob/1bc650ba2e4eb212c0620fc0d4793f32499d6a38/docs/reviews/2026-12-21-apta-demand-ranges.md) matched 216 host seeks. On P4, 32 KiB demand reads reduced
+02/05 jumps to 2.924/8.605 s. Both replacements passed. PLAY drained
+within 15.205 ms including a separate 4.374 ms read overlap. Five
+pre-load packet errors, none added during measurement. Restored s316.
+
+**S480** should separate scheduling, filesystem and physical read cost
+from frame walking on the same P4 workload. Preserve exact PCM, audio
+priority, cancellation and the 24 MiB cap. Keep prefix seek opt-in and
+restore Ruzina s316. Native MP3 analysis within 60 s remains open.
 Preserve S341 and native beat-only delivery.
 Keep the [S449](S449-ANCHORS.md) phase investigation closed.
 [S447](S447-USB.md) verified all four USB combinations.
