@@ -151,11 +151,16 @@ Rejected provisional tempo after 03 disagreed with the reference.
 released in 4.426 ms and cleared in 26.902 ms. No added audio faults.
 Minimum sampled free internal heap 94,268 bytes. Signed s316 restored.
 
-**S491** should assess bounded PCM handoff on host with S490 as opt-in
-serial control. Estimate overlap before implementation. Hiding ingestion
-alone would still miss 10x. Preserve exact PCM, output hashes, EOF,
-replacement and cancellation with full and empty buffers. No core move
-without audio safety measurements. Provisional MP3 BPM remains open.
+[S491](https://github.com/dvucinozd/ruzina-apta/blob/69e6d9ff9748b78c994293c44e37125fc1ff5b27/docs/reviews/2026-12-21-apta-host-handoff.md) matched PCM, preview and final results on all six host inputs.
+The four-block FIFO took 2.02–2.29 times serial time. Full and empty
+cancellation passed 100 repeats. Reject per-block transfer. No device
+change. Ruzina s316 verified on ota_0.
+
+**S492** should compare two reusable four-block batches with serial
+and S491 on host only. Keep exact outputs and cancellation at each
+block, test partial batches and EOF. Stop queue work unless 05 beats
+serial without control regressions. S490 remains the device control.
+Provisional MP3 BPM remains open.
 Retain audio priority, 32 KiB demand ranges, 24 MiB cap, cancellation
 and Ruzina s316 recovery.
 Keep prefix seek opt-in. The 60 s MP3 analysis goal remains open.
