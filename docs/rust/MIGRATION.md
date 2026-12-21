@@ -58,9 +58,15 @@ forced linear decoding even inside coverage. On 05 at 598 s, logical
 reads rose from 15 to 46,641. PLAY cancellation and reload checks passed
 on host. No P4 trial. Live s316 remained in ota_0.
 
-**S476** should test exact seeks inside a verified CBR prefix and
-interruptible on-demand indexing beyond it on host. Keep reuse opt-in,
-preserve the 60 s cap and recheck untagged 03 separately.
+[S476](https://github.com/dvucinozd/ruzina-apta/blob/626d8bf7ffc6a52ff41593198e9f6e72b9a25aa4/docs/reviews/2026-12-21-apta-prefix-seek.md) matched all 54 host seeks with an opt-in Info prefix and
+interruptible index extension. The 598 s jump on playing 05 fell from
+1042.445 to 2.013 ms in memory but still requests about 14.34 MB.
+Live s316 was verified unchanged. No board trial.
+
+**S477** should measure actual P4 seek latency on 02 and 05 with 03 as
+control. Check competing playback, PLAY, reload and audio health.
+Restore and verify Ruzina s316 after each trial. Keep reuse and prefix
+seek opt-in. The MP3 analysis deadline of 60 s remains open.
 Preserve S341 and native beat-only delivery.
 Keep the [S449](S449-ANCHORS.md) phase investigation closed.
 [S447](S447-USB.md) verified all four USB combinations.
