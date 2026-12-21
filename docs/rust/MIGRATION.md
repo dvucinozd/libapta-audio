@@ -37,10 +37,16 @@ Completed results matched S470. 28 PLAY releases passed, worst 42.458 ms.
 Startup packet counts were 4 and 1, flat during analysis. Both runs
 restored s316. Keep 8 as control and stop increasing the count.
 
-**S472** should isolate sequential MP3 decode and checkpoint costs.
-Require playback PCM parity, correct trim and short reads on host.
-On 05 with playback even the decoder interval ran at only 9.57x.
-Keep the 60 s cap, audio priority and 250 ms reserve.
+[S472](https://github.com/dvucinozd/ruzina-apta/blob/47c1097d8115d34636c3aba0490cda875daa76ce/docs/reviews/2026-12-21-apta-sequential.md) removed native MP3 seek snapshots.
+Five files matched playback PCM byte for byte. Free PSRAM at low water
+rose 109,700 bytes. Against S471 at eight advances, 05 reached 286.77 s
+idle and 153.87 s playing at expiry. PLAY 14/14 within 7.285 ms.
+Restored and verified s316.
+
+**S473** should benchmark sequential MP3 decode alone on P4. Separate
+codec, PCM block copies and media wait. Check whether 10x is feasible
+before more scheduler changes. Preserve playback parity, the 60 s cap,
+audio priority and 250 ms reserve.
 Preserve S341 and native beat-only delivery.
 Keep the [S449](S449-ANCHORS.md) phase investigation closed.
 [S447](S447-USB.md) verified all four USB combinations.
