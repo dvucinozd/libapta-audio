@@ -131,9 +131,18 @@ without stale delivery or added audio errors. 01/02 matched S485 in
 32.616/58.830 s. 03 expired in the control and first trigger attempt.
 Signed s316 restored and verified. Keep automatic PLAY diagnostic only.
 
-**S488** should test bounded overlap of MP3 decode and PCM processing
-on host. Compare ordered output and hashes against serial processing,
-including the 600 s track. Test cancellation with full and empty buffers.
+[S488](https://github.com/dvucinozd/ruzina-apta/blob/2dbdd53701de3368bebe83168eed30ca18816194/docs/reviews/2026-12-21-apta-core-budget.md) measured 442.28/235.44 s of 05 at expiry idle/playing.
+With 04 playing, 01 displayed at 33.417 s, 02 at 60.016 s (late)
+and 03 expired. Completed hashes matched S485. On playing 05,
+core 0/1 idle was 57%/12%. Codec used 19.038 of 21.908 s decoder
+CPU. No new audio faults during measurement, one PLAY drain 0.809 ms.
+Signed s316 restored and verified. Keep the serial path for now.
+
+**S489** should first test provisional MP3 waveform and, where supported,
+BPM from already decoded PCM on host. Keep exact final results, protect
+imports, test PLAY, replacement, expiry and media loss. On device measure
+both early draws separately against 5 s. Then target decoder cost before
+bounded overlap. Spare idle time alone does not qualify USB-core offload.
 Retain audio priority, 32 KiB demand ranges, 24 MiB cap, cancellation
 and Ruzina s316 recovery.
 Keep prefix seek opt-in. The 60 s MP3 analysis goal remains open.
