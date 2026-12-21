@@ -209,6 +209,21 @@ where
         Ok(())
     }
 
+    /// Feed signed 16-bit frames without interleaving them into a byte buffer.
+    /// Return the same sample twice for mono. The sum fits exactly in f32.
+    pub fn push_s16_frames<T>(
+        &mut self,
+        frames: &[T],
+        channels: impl Fn(&T) -> (i16, i16),
+    ) -> Fallible<(), Error> {
+        self.check_input(frames.len(), 1)?;
+        for frame in frames {
+            let (left, right) = channels(frame);
+            self.sample((i32::from(left) + i32::from(right)) as f32 * (0.5 / 32768.0));
+        }
+        Ok(())
+    }
+
     pub fn push_integer_pcm(
         &mut self,
         encoding: Encoding,
@@ -1265,6 +1280,49 @@ mod tests {
             assert_eq!(fast.pending, reference.pending);
             assert_eq!(fast.bins, reference.bins);
             assert_eq!(fast.strengths[..FFT], reference.strengths[..FFT]);
+        }
+    }
+
+    #[test]
+    fn typed_s16_matches_bytes_across_chunk_boundaries() {
+        let pairs = [(i16::MIN, i16::MAX), (0, 0), (1, -1), (-2345, 7890)];
+        for rate in [44_100, 48_000] {
+            for channels in [1, 2] {
+                let new = || {
+                    Analysis::<_, _, PortableSqrt>::new(
+                        rate,
+                        4096,
+                        [[0.0; 3]; 16],
+                        [0.0; MAX_BEATS],
+                    )
+                    .unwrap()
+                };
+                let (mut direct, mut bytes) = (new(), new());
+                for _ in 0..1024 {
+                    direct
+                        .push_s16_frames(&pairs, |&(l, r)| (l, if channels == 1 { l } else { r }))
+                        .unwrap();
+                    for (l, r) in pairs {
+                        let [a, b] = l.to_le_bytes();
+                        let [c, d] = r.to_le_bytes();
+                        bytes
+                            .push_integer_pcm(
+                                Encoding::S16,
+                                &[a, b, c, d][..channels * 2],
+                                channels,
+                            )
+                            .unwrap();
+                    }
+                }
+                assert_eq!(direct.bins, bytes.bins);
+                assert_eq!(direct.strengths, bytes.strengths);
+                assert_eq!(direct.input_sum, bytes.input_sum);
+                assert_eq!(
+                    direct.push_s16_frames(&pairs, |&pair| pair),
+                    Err(Error::InvalidArgument)
+                );
+                assert_eq!(direct.consumed, 4096);
+            }
         }
     }
 
