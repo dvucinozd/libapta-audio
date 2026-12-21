@@ -1,6 +1,22 @@
 # Native Rust migration
 
-**Next step, 2026-12-22.** [S463](S463-ADVANCE.md) improved beat advance
+## Native JC1060 migration, N00 (2026-12-22)
+
+Use the [N00 plan](https://github.com/dvucinozd/ruzina-apta/blob/f0bfe9a054ec677e998e1740edb3f79243164fda/docs/native-p4/README.md)
+and [live checklist](https://github.com/dvucinozd/ruzina-apta/blob/codex/p4-v3-native-rust/docs/native-p4/progress.md)
+on ruzina-apta branch codex/p4-v3-native-rust. Start with H01a shared HS
+hub policy on host. N01a is read-only identification when the new unit
+arrives. No physical native qualification yet. Minimum revision 302.
+Keep the DSP pin 207cf0d. S495 remains independent host profiling work.
+
+The s316 return policy below is specific to the original rev103 unit.
+Identify it by device, never by COM number alone. Its s316 app header
+allows 100-199 only. Preserve the new unit's own factory image and use
+a separate verified recovery path. Never cross-flash.
+
+## APTA analysis history and controls
+
+**S463 onward, 2026-12-22.** [S463](S463-ADVANCE.md) improved beat advance
 on 34 variable-tempo recordings. Retain the diagnostic for future work.
 [S464 native MP3 reader](https://github.com/dvucinozd/ruzina-apta/blob/c42856e2b0080f5787cafbf20d48d2674d135bf2/docs/reviews/2026-12-20-apta-mp3.md)
 matched playback PCM through the WAV path on eight host inputs. S459 stays open.
@@ -188,7 +204,7 @@ Keep [S445F](S445F-FOUR-BOOTS.md) as the WAV performance control.
 The repeated 52 s gate remains open.
 
 **APTA board policy, effective S471.** Restore and verify Ruzina **s316**
-after each JC1060 COM3 trial. S471 preflight observed s316 on ota_0
+after each trial on the original rev103 JC1060. S471 preflight observed s316 on ota_0
 (Dec 21 2026 00:19:37). Recheck before each trial. Keep historical
 records and scripts separate. Do not run older restore scripts unchanged.
 The signed s316.ddjota in D:/BoardEvidence/JC1060-20261030-COM3 verified
