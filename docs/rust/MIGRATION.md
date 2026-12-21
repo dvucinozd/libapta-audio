@@ -98,9 +98,18 @@ same guard after demand reads. Across two passes on one boot, 02 took
 All ten positions and both replacements passed. Seven PLAY drains within
 15.015 ms, zero audio errors during measurement. Signed s316 restored.
 
-**S483** should profile native MP3 analysis at 60 s on 05, idle and with
-04 playing. Compare coverage with S474 and separate input waits, decoder
-and DSP costs. Check 02/03, imported priority, exact PCM and PLAY.
+[S483](https://github.com/dvucinozd/ruzina-apta/blob/df956f893433676ff76ed332cc37bca2c48b1c3b/docs/reviews/2026-12-21-apta-analysis-budget.md) reused the
+S482 image. At 60 s, 05 reached 406.00 s idle and 223.37 s playing.
+Decoder plus ingestion alone achieved 8.13x and 6.16x. 02/03 expired
+with playback. All five host PCM checks and 14 PLAY trials passed,
+worst 13.981 ms. One startup detach recovered before loads. No new
+audio faults during measurement. Signed s316 restored and verified.
+
+**S484** should separate MP3 PCM consumption from decoder ownership on
+host and test direct typed frames without S16 repacking. Require exact
+PCM and outputs on all five inputs plus mono/stereo fixtures, ordered
+blocks, bounded memory and cancellation. Keep WAV unchanged. Measure
+before adding worker overlap. Decoder throughput remains an open limit.
 Retain audio priority, 32 KiB demand ranges, 24 MiB cap, cancellation
 and Ruzina s316 recovery.
 Keep prefix seek opt-in. The 60 s MP3 analysis goal remains open.
