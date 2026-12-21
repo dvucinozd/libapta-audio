@@ -43,10 +43,16 @@ rose 109,700 bytes. Against S471 at eight advances, 05 reached 286.77 s
 idle and 153.87 s playing at expiry. PLAY 14/14 within 7.285 ms.
 Restored and verified s316.
 
-**S473** should benchmark sequential MP3 decode alone on P4. Separate
-codec, PCM block copies and media wait. Check whether 10x is feasible
-before more scheduler changes. Preserve playback parity, the 60 s cap,
-audio priority and 250 ms reserve.
+[S473](https://github.com/dvucinozd/ruzina-apta/blob/af00a081b9befa847d04929cf5e91f6fbec8eaa4/docs/reviews/2026-12-21-apta-codec.md) isolated MP3 timing without DSP.
+Discard the duplicate-codec image. On corrected S473b, 05 with playback
+reached 10.83x inside codec calls, 9.43x inside decoder steps and 3.16x
+overall. Only 189.55 s of 600 s decoded. Both boots restored s316.
+
+**S474** should test reuse of contiguous native MP3 reads for the
+stopped deck seek index. It took 15.77 s of reads and waits on playing
+05. Validate anchor and seek PCM parity, partial reads, cancellation
+and fallback on host. Remeasure with full DSP, 60 s cap, audio priority
+and 250 ms reserve. Index savings alone cannot meet the target.
 Preserve S341 and native beat-only delivery.
 Keep the [S449](S449-ANCHORS.md) phase investigation closed.
 [S447](S447-USB.md) verified all four USB combinations.
