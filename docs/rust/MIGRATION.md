@@ -69,10 +69,15 @@ analysis within 6.935 ms. One pre-load packet error, none added during
 measurement. Both boots restored signed s316 ota_0. Keep reuse and
 prefix seeking opt-in. The 60 s MP3 analysis deadline remains open.
 
-**S478** should test superseding loads at the USB owner boundary,
-validate permit and lease before replacing, cancel stale seeks exactly
-once and prevent old PCM delivery. Compare pausing native work during
-demand indexing. Check on host before P4 and always restore s316.
+[S478](https://github.com/dvucinozd/ruzina-apta/blob/77aad9c05040c47588b66fc073ba938b7c775406/docs/reviews/2026-12-21-apta-owner-preemption.md) cancelled both seeks before replacement on P4. Pausing
+native work during demand reads reduced 02/05 jumps to 3.905/11.160 s.
+PLAY drained within 0.835 ms without observed read overlap. Four pre-load
+packet errors, none added during measurement. Signed s316 restored.
+
+**S479** should compare 4, 16 and 32 KiB demand reads in the existing buffer
+on host. Preserve the 24 MiB cap, exact PCM, audio reserve and cancellation
+between reads. Verify the best candidate on P4 and restore Ruzina s316.
+Keep prefix seek opt-in. The 60 s MP3 analysis goal remains open.
 Preserve S341 and native beat-only delivery.
 Keep the [S449](S449-ANCHORS.md) phase investigation closed.
 [S447](S447-USB.md) verified all four USB combinations.
