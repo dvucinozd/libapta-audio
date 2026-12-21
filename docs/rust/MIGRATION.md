@@ -92,10 +92,17 @@ All six positions and both replacements passed. PLAY drained within
 5.583 ms. Five packet errors before first load, none added under test.
 Signed Ruzina s316 restored and verified on COM3 and Web Remote.
 
-**S482** should test separating blocking demand I/O from guarded index
-work on the seeking deck. Compare repeated jumps with S481 and reject
-audio regressions or no repeatable gain. Retain audio priority, exact PCM,
-32 KiB demand ranges, 24 MiB cap, cancellation and Ruzina s316 recovery.
+[S482](https://github.com/dvucinozd/ruzina-apta/blob/42ab00385a2b1ce827bae39ab93d193d800d7ec5/docs/reviews/2026-12-21-apta-post-read.md) moved the
+same guard after demand reads. Across two passes on one boot, 02 took
+2.759–2.832 s and 05 took 8.016–8.058 s to first block. Both beat S481.
+All ten positions and both replacements passed. Seven PLAY drains within
+15.015 ms, zero audio errors during measurement. Signed s316 restored.
+
+**S483** should profile native MP3 analysis at 60 s on 05, idle and with
+04 playing. Compare coverage with S474 and separate input waits, decoder
+and DSP costs. Check 02/03, imported priority, exact PCM and PLAY.
+Retain audio priority, 32 KiB demand ranges, 24 MiB cap, cancellation
+and Ruzina s316 recovery.
 Keep prefix seek opt-in. The 60 s MP3 analysis goal remains open.
 Preserve S341 and native beat-only delivery.
 Keep the [S449](S449-ANCHORS.md) phase investigation closed.
