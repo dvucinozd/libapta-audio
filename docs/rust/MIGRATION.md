@@ -125,11 +125,15 @@ drains passed within 5.036 ms without stale delivery. No phase bracket
 on device. All 13 targeted host cancellations passed. Both boots restored
 signed s316.
 
-**S487** should use a separate diagnostic-only mixer PLAY trigger during
-correlation on 02/03. Bind to the load, disarm on exit, verify event 323
-and drain under 50 ms without stale delivery. Keep automatic PLAY out
-of clean images. Preserve deadlines and defer worker overlap. The 600 s
-MP3 still requires decoder throughput work.
+[S487](https://github.com/dvucinozd/ruzina-apta/blob/61974c773ec33802876e34377efb89380defb4e6/docs/reviews/2026-12-21-apta-correlation-play.md) confirmed mixer PLAY
+between correlation checks on 02/03. Drains took 0.339/1.073 ms
+without stale delivery or added audio errors. 01/02 matched S485 in
+32.616/58.830 s. 03 expired in the control and first trigger attempt.
+Signed s316 restored and verified. Keep automatic PLAY diagnostic only.
+
+**S488** should test bounded overlap of MP3 decode and PCM processing
+on host. Compare ordered output and hashes against serial processing,
+including the 600 s track. Test cancellation with full and empty buffers.
 Retain audio priority, 32 KiB demand ranges, 24 MiB cap, cancellation
 and Ruzina s316 recovery.
 Keep prefix seek opt-in. The 60 s MP3 analysis goal remains open.
