@@ -167,10 +167,15 @@ audio before reads or playback. Deck 2 UAC gap 5.665 s is already
 inside producer service 15.007 s. Only S488 has CPU attribution.
 No device changes. Web Remote confirmed Ruzina s316 in ota_0.
 
-**S494** should check host feature compatibility and measure CPU with
-S490 IRAM and preview on 05 idle and with 04 playing. Compare probe
-overhead against clean S490 and preserve exact PCM, preview, PLAY
-under 50 ms, audio safety and verified return to Ruzina s316.
+[S494](https://github.com/dvucinozd/ruzina-apta/blob/b2ac2972906a6230763ef4c9110bd355095fc8cc/docs/reviews/2026-12-22-apta-iram-cpu.md) measured 510.58 s idle and 315.85 s playing on 05
+in 60 s with IRAM and preview. Codec took 86.7% of playing decoder CPU.
+PLAY released in 6.076 ms and cleared in 24.124 ms. No new audio faults
+during measurement. Signed Ruzina s316 restored and verified in ota_0.
+
+**S495** should profile Layer III decoding versus synthesis and waveform
+versus rhythm ingestion on host. Keep exact playback PCM, previews and
+final results on the five exports plus mono. Compare with S494 budgets
+before any P4 prototype. Host shares cannot establish P4 timing.
 S490 remains the device control. The 600 s in 60 s goal and
 provisional MP3 BPM remain open.
 Retain audio priority, 32 KiB demand ranges, 24 MiB cap, cancellation
