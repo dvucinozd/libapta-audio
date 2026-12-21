@@ -79,10 +79,16 @@ packet errors, none added during measurement. Signed s316 restored.
 within 15.205 ms including a separate 4.374 ms read overlap. Five
 pre-load packet errors, none added during measurement. Restored s316.
 
-**S480** should separate scheduling, filesystem and physical read cost
-from frame walking on the same P4 workload. Preserve exact PCM, audio
-priority, cancellation and the 24 MiB cap. Keep prefix seek opt-in and
-restore Ruzina s316. Native MP3 analysis within 60 s remains open.
+[S480](https://github.com/dvucinozd/ruzina-apta/blob/bd19085d7bc2b251b14c75bb4d1f32f963c7dc6e/docs/reviews/2026-12-21-apta-seek-cost.md) measured 2.821/8.520 s for distant 02/05 seeks.
+Gaps between ranges accounted for 42.66/44.49%, physical driver service
+24.56/24.18% and index work about 1%. Both replacements passed. PLAY
+drained within 3.079 ms with read overlap on 05. One pre-load packet
+error, none added during measurement. Signed s316 restored.
+
+**S481** should separate decoder gap waits, peer deck service and other
+owner work before changing scheduling. Retain audio priority, exact PCM,
+32 KiB demand ranges, 24 MiB cap, cancellation and Ruzina s316 recovery.
+Keep prefix seek opt-in. The 60 s MP3 analysis goal remains open.
 Preserve S341 and native beat-only delivery.
 Keep the [S449](S449-ANCHORS.md) phase investigation closed.
 [S447](S447-USB.md) verified all four USB combinations.
