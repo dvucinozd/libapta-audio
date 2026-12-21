@@ -138,11 +138,17 @@ core 0/1 idle was 57%/12%. Codec used 19.038 of 21.908 s decoder
 CPU. No new audio faults during measurement, one PLAY drain 0.809 ms.
 Signed s316 restored and verified. Keep the serial path for now.
 
-**S489** should first test provisional MP3 waveform and, where supported,
-BPM from already decoded PCM on host. Keep exact final results, protect
-imports, test PLAY, replacement, expiry and media loss. On device measure
-both early draws separately against 5 s. Then target decoder cost before
-bounded overlap. Spare idle time alone does not qualify USB-core offload.
+[S489](https://github.com/dvucinozd/ruzina-apta/blob/fb9e9589dcbc955650c2c17aea946f91ee555fe1/docs/reviews/2026-12-21-apta-mp3-preview.md) added optional MP3 waveform preview from the first eight
+seconds of decoded PCM. All four first draws within 3.074 s on COM3.
+Rejected provisional tempo after 03 disagreed with the reference.
+01/02 matched S485 at 33.515/59.246 s. 03 expired during final work.
+05 covered 241.123 of 600 s. PLAY drained in 6.553 ms and cleared in
+25.597 ms. No new audio faults during measurement. Signed s316 restored.
+
+**S490** should isolate codec costs and target the dominant decode work
+before bounded overlap. Preserve exact gapless PCM and final outputs.
+Compare 05 with playback, 01–03 controls, first draw, PLAY and audio
+health. Early MP3 BPM remains open. Keep the waveform opt-in.
 Retain audio priority, 32 KiB demand ranges, 24 MiB cap, cancellation
 and Ruzina s316 recovery.
 Keep prefix seek opt-in. The 60 s MP3 analysis goal remains open.
