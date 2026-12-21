@@ -111,9 +111,18 @@ mono MP3 matched playback PCM and WAV analysis. Synthetic stereo feed
 time fell 48.57–50.63% on host. RISC-V Rust library built. No device
 trial. Ruzina s316 verified unchanged.
 
-**S485** should replay S483 on COM3 with S484 before worker changes.
-Compare event 238 per frame, 05 coverage idle and playing, 01–03 outputs,
-imported 04, memory, PLAY and audio faults. Decoder throughput remains open.
+[S485](https://github.com/dvucinozd/ruzina-apta/blob/6c64228a0cfd0c83e08eb46f35475cdcb50f1feb/docs/reviews/2026-12-21-apta-p4-direct.md) confirmed direct PCM on P4.
+Ingestion time per frame fell 37.93–40.34%. Playing 02/03 finished in
+57.306/59.128 s with matching outputs. At expiry 05 reached 474.18 s
+idle and 246.13 s playing. All 14 early PLAY drains passed within
+7.205 ms. One recovered startup detach, no new audio faults during
+measurement. Signed s316 restored and verified.
+
+**S486** should attribute intervals between cancellation checks by phase
+and verify late PLAY during final work on 02/03 under playback. Event 240
+reached 136.671 ms but does not measure cancellation latency. Check for
+stale publication and preserve outputs and deadlines before adding worker
+overlap. The 600 s MP3 still requires decoder throughput work.
 Retain audio priority, 32 KiB demand ranges, 24 MiB cap, cancellation
 and Ruzina s316 recovery.
 Keep prefix seek opt-in. The 60 s MP3 analysis goal remains open.
