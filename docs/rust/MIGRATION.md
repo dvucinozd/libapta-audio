@@ -48,11 +48,15 @@ Discard the duplicate-codec image. On corrected S473b, 05 with playback
 reached 10.83x inside codec calls, 9.43x inside decoder steps and 3.16x
 overall. Only 189.55 s of 600 s decoded. Both boots restored s316.
 
-**S474** should test reuse of contiguous native MP3 reads for the
-stopped deck seek index. It took 15.77 s of reads and waits on playing
-05. Validate anchor and seek PCM parity, partial reads, cancellation
-and fallback on host. Remeasure with full DSP, 60 s cap, audio priority
-and 250 ms reserve. Index savings alone cannot meet the target.
+[S474](https://github.com/dvucinozd/ruzina-apta/blob/fc85c3e60d79fb5b39f390cdd4e8ebde60374c95/docs/reviews/2026-12-21-apta-index-reuse.md) reused tagged MP3 reads under an opt-in flag.
+S474b reached 399.02 s idle and 232.78 s playing on the 600 s control
+before expiry. Full seek coverage arrived later and 03 was slower.
+Completed results matched S472. Both boots restored signed s316.
+
+**S475** should compare partial-index seek latency and PCM correctness
+against S472 inside and beyond coverage at equal elapsed positions.
+Start on host, check PLAY, cancellation and reload before COM3. Recheck
+untagged 03. Keep reuse experimental and preserve the 60 s cap.
 Preserve S341 and native beat-only delivery.
 Keep the [S449](S449-ANCHORS.md) phase investigation closed.
 [S447](S447-USB.md) verified all four USB combinations.
