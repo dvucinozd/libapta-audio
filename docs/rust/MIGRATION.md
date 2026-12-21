@@ -118,11 +118,18 @@ idle and 246.13 s playing. All 14 early PLAY drains passed within
 7.205 ms. One recovered startup detach, no new audio faults during
 measurement. Signed s316 restored and verified.
 
-**S486** should attribute intervals between cancellation checks by phase
-and verify late PLAY during final work on 02/03 under playback. Event 240
-reached 136.671 ms but does not measure cancellation latency. Check for
-stale publication and preserve outputs and deadlines before adding worker
-overlap. The 600 s MP3 still requires decoder throughput work.
+[S486](https://github.com/dvucinozd/ruzina-apta/blob/e5c39224740725506d9e4b301e5047e33002607c/docs/reviews/2026-12-21-apta-late-play.md) measured up to
+34.252 ms between owner checks. 03 expired on the first diagnostic.
+S486b completed playing 02/03 in 58.322/59.858 s. All six late PLAY
+drains passed within 5.036 ms without stale delivery. No phase bracket
+on device. All 13 targeted host cancellations passed. Both boots restored
+signed s316.
+
+**S487** should use a separate diagnostic-only mixer PLAY trigger during
+correlation on 02/03. Bind to the load, disarm on exit, verify event 323
+and drain under 50 ms without stale delivery. Keep automatic PLAY out
+of clean images. Preserve deadlines and defer worker overlap. The 600 s
+MP3 still requires decoder throughput work.
 Retain audio priority, 32 KiB demand ranges, 24 MiB cap, cancellation
 and Ruzina s316 recovery.
 Keep prefix seek opt-in. The 60 s MP3 analysis goal remains open.
