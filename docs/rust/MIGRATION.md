@@ -31,24 +31,29 @@ finished in 38.14–39.56 s and 02/03 still expired. All seven PLAY
 releases met 50 ms. Five packet errors before playback on boot one
 were absent on boot two. Both runs restored s315.
 
-**S471** should separate per-deck UAC waits from audio decode and
-other producer work. Test more steps per MP3 turn after indexing with
-the same 16 ms budget, 250 ms audio reserve and per-step checks.
-Repeat both startup sequences, 01–04 outcomes, PLAY and audio checks.
-Keep the 60 s cap and playback priority.
+[S471](https://github.com/dvucinozd/ruzina-apta/blob/631461222a20118ce87a9d209c4e462ccf434deb/docs/reviews/2026-12-21-apta-mp3-throughput.md) compared 8 and 16 advances on two boots.
+The 600 s MP3 reached 277/316 s idle and 152/184 s playing at expiry.
+Completed results matched S470. 28 PLAY releases passed, worst 42.458 ms.
+Startup packet counts were 4 and 1, flat during analysis. Both runs
+restored s316. Keep 8 as control and stop increasing the count.
+
+**S472** should isolate sequential MP3 decode and checkpoint costs.
+Require playback PCM parity, correct trim and short reads on host.
+On 05 with playback even the decoder interval ran at only 9.57x.
+Keep the 60 s cap, audio priority and 250 ms reserve.
 Preserve S341 and native beat-only delivery.
 Keep the [S449](S449-ANCHORS.md) phase investigation closed.
 [S447](S447-USB.md) verified all four USB combinations.
 Keep [S445F](S445F-FOUR-BOOTS.md) as the WAV performance control.
 The repeated 52 s gate remains open.
 
-**APTA board policy, effective S468.** Restore and verify Ruzina **s315**
-after each JC1060 COM3 trial. S468 preflight observed s315 on ota_0
-(Dec 20 2026 00:35:48). Recheck before each trial. Keep historical
+**APTA board policy, effective S471.** Restore and verify Ruzina **s316**
+after each JC1060 COM3 trial. S471 preflight observed s316 on ota_0
+(Dec 21 2026 00:19:37). Recheck before each trial. Keep historical
 records and scripts separate. Do not run older restore scripts unchanged.
-The signed s315.ddjota in D:/BoardEvidence/JC1060-20261030-COM3 verified
-with SHA-256 47c15162777290e7394994e4fe403b31e0cf507f7df127a1b1fb2696d96e25f7.
-App SHA-256 b141602e212bc7d13fbee387f54d607060d83ecc961e064fb3138158e5d8fcc3.
+The signed s316.ddjota in D:/BoardEvidence/JC1060-20261030-COM3 verified
+with SHA-256 4fd4b8f5e29fa7866e779ef4159682f66bb3516cd4027a1221fca261eaf8464e.
+App SHA-256 0bcfdce215b17b266098904b64c1067c7847302bc8cde2c8289b1430bbb89f44.
 Check boot, keep status, build identity, controller, media and idle decks on return.
 
 S341 is the frozen M1 WAV development control. C remains the release
