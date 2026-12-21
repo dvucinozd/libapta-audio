@@ -145,10 +145,17 @@ Rejected provisional tempo after 03 disagreed with the reference.
 05 covered 241.123 of 600 s. PLAY drained in 6.553 ms and cleared in
 25.597 ms. No new audio faults during measurement. Signed s316 restored.
 
-**S490** should isolate codec costs and target the dominant decode work
-before bounded overlap. Preserve exact gapless PCM and final outputs.
-Compare 05 with playback, 01–03 controls, first draw, PLAY and audio
-health. Early MP3 BPM remains open. Keep the waveform opt-in.
+[S490](https://github.com/dvucinozd/ruzina-apta/blob/ffc375bb9569407901cff92a96fe4e768ef18ef9/docs/reviews/2026-12-21-apta-codec-iram.md) moved six unchanged MP3 functions to IRAM (29,398 bytes).
+01–03 displayed at 25.755/44.959/50.027 s while 04 played. 05 covered
+314.541 s in 60 s (+30.45%). All early draws within 2.794 s. PLAY
+released in 4.426 ms and cleared in 26.902 ms. No added audio faults.
+Minimum sampled free internal heap 94,268 bytes. Signed s316 restored.
+
+**S491** should assess bounded PCM handoff on host with S490 as opt-in
+serial control. Estimate overlap before implementation. Hiding ingestion
+alone would still miss 10x. Preserve exact PCM, output hashes, EOF,
+replacement and cancellation with full and empty buffers. No core move
+without audio safety measurements. Provisional MP3 BPM remains open.
 Retain audio priority, 32 KiB demand ranges, 24 MiB cap, cancellation
 and Ruzina s316 recovery.
 Keep prefix seek opt-in. The 60 s MP3 analysis goal remains open.
